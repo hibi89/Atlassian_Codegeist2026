@@ -10,12 +10,12 @@ modules:
     - key: hae-trustflow-project
       resource: trustflow-project-ui
       resolver:
-        function: trustflow-project-resolver
+        function: trustflow-project-fn
       title: HAE TrustFlow Overview
   function:
     - key: trustflow-resolver
       handler: index.handler
-    - key: trustflow-project-resolver
+    - key: trustflow-project-fn
       handler: index.projectHandler
 resources:
   - key: trustflow-ui
