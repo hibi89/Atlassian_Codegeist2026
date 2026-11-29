@@ -224,3 +224,18 @@ test("matching report digest cannot establish a malformed or mismatched receipt 
   assert.equal(rejected.code,"REPORT_LINEAGE_SCHEMA_UNCONFIRMED");assert.equal(rejected.report,undefined);assert.equal(rejected.lineage,undefined);assert.deepEqual(unresolvedReports([],"generateReadOnlyReport",review,rejected),[review]);
  }
 });
+
+
+test("report navigation and overview agree on exact observed completion requirements",()=>{
+ const reviewId="a".repeat(64),requestId="b".repeat(64),reportRequest={review_id:reviewId,request_id:requestId},reportState={ok:true,request_id:requestId,status:"READ_ONLY_REPORT_GENERATED",run_state:"SUCCEEDED",report_digest:"c".repeat(64),report_integrity:"SHA256_MATCH"},base={context:{ok:true,key:"HTF-2"},reviewId,reportRequest,savedStatus:{ok:true,review_id:reviewId}};
+ for(const patch of [{run_state:"UNKNOWN"},{run_state:undefined},{report_digest:"invalid"},{report_digest:undefined},{report_integrity:"UNCONFIRMED"},{ok:false}]){
+  const result={...reportState,...patch},guide=workbenchGuide({...base,reportState:result});
+  assert.equal(overviewState({...base,reportState:result}).outcome.tone,"neutral");
+  assert.equal(requestStage("report",reportRequest,result,{ready:true}).tone,"neutral");
+  assert.notEqual(guide.steps.find(x=>x.key==="history").label,"Session result available");
+  assert.equal(guide.next,"report");
+ }
+ assert.equal(workbenchGuide({...base,reportState}).next,"history");
+ assert.equal(overviewState({...base,reportState}).outcome.tone,"observed");
+ assert.equal(requestStage("report",reportRequest,reportState,{ready:true}).tone,"observed");
+});
