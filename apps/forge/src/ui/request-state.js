@@ -8,9 +8,18 @@ const terminal=new Set(["OBSERVED_SUCCESS","DEFINITE_REJECTION","BLOCKED_BEFORE_
 // Never clear an existing unknown outcome merely because a later call is denied.
 const preDispatchDenials=new Set(["WRITE_CONTEXT_DENIED","WRITE_PERMISSION_DENIED","WRITE_REQUEST_PERMANENTLY_BLOCKED","WRITE_REVIEW_STALE_OR_UNKNOWN","WRITE_INVOCATION_TIME_BUDGET","APPROVAL_EXPIRED","DEVELOPMENT_DAILY_BUDGET_EXHAUSTED","DEVELOPMENT_BUDGET_DAY_CHANGED","SYNTHETIC_DEMO_SCOPE_REQUIRED"]);
 const validRequestId=id=>typeof id==="string"&&/^[a-f0-9]{64}$/.test(id);
+// Shape validation of the existing executor receipt, not independent proof of Jira or storage.
+export function observedCommentResult(r){
+ if(r?.ok!==true||r.status!=="OBSERVED_SUCCESS"||r.execution!=="JIRA_COMMENT_READBACK_OBSERVED"||!validRequestId(r.request_id)||typeof r.comment_id!=="string"||!/^[1-9][0-9]{0,30}$/.test(r.comment_id)||!validRequestId(r.receipt_digest)||!validRequestId(r.observation_digest))return false;
+ const l=r.lineage;
+ if(l?.schema_version!=="hae.comment.lineage.v1"||!validRequestId(l.base_graph_revision)||!Array.isArray(l.nodes)||l.nodes.length!==5||!Array.isArray(l.edges)||l.edges.length!==5)return false;
+ const kinds=["PLAN","POLICY","APPROVAL","STEP","RECEIPT"],relations=["BOUND_EVIDENCE_PLAN","WRITE_POLICY","EXACT_APPROVAL","APPROVED_COMMENT","JIRA_READBACK"];
+ if(!l.nodes.every((n,i)=>n?.kind===kinds[i]&&validRequestId(n.id)&&validRequestId(n.digest)&&n.ref===r.request_id)||new Set(l.nodes.map(n=>n.id)).size!==5||l.nodes[0].digest!==r.request_id||l.nodes[2].digest!==r.request_id||l.nodes[4].digest!==r.observation_digest)return false;
+ return l.edges.every((e,i)=>e?.relation===relations[i]&&e.to_dependent===l.nodes[i].id&&(i===0?validRequestId(e.from_dependency)&&!l.nodes.some(n=>n.id===e.from_dependency):e.from_dependency===l.nodes[i-1].id));
+}
 const exact=(id,r)=>validRequestId(id)&&r?.request_id===id;
 const exactTerminal=(id,r)=>exact(id,r)&&terminal.has(r.status)&&(
- r.status==="OBSERVED_SUCCESS"?r.ok===true&&r.execution==="JIRA_COMMENT_READBACK_OBSERVED":r.ok===false
+ r.status==="OBSERVED_SUCCESS"?observedCommentResult(r):r.ok===false
 );
 const knownBeforeDispatch=(id,r)=>validRequestId(id)&&r?.ok===false&&preDispatchDenials.has(r.code)&&!r.status&&(r.request_id===undefined||exact(id,r));
 export function unresolvedCommentId(previous,operation,id,result){

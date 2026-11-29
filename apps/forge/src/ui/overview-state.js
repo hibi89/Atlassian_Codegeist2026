@@ -1,3 +1,4 @@
+import {observedCommentResult} from "./request-state.js";
 const observedReport=result=>result?.ok===true&&result.report_integrity==="SHA256_MATCH"&&result.status==="READ_ONLY_REPORT_GENERATED"&&result.run_state==="SUCCEEDED"&&typeof result.request_id==="string"&&/^[a-f0-9]{64}$/.test(result.request_id)&&typeof result.report_digest==="string"&&/^[a-f0-9]{64}$/.test(result.report_digest);
 // Display state only; never grants authority.
 export function overviewState({context,issue,preview,savedStatus,commentState,reportState,unresolvedId,busy,selectedReportUnresolved=false}){
@@ -8,7 +9,7 @@ export function overviewState({context,issue,preview,savedStatus,commentState,re
  let outcome={label:"No outcome established",tone:"neutral"};
  if(unresolvedId||commentState?.status==="UNKNOWN_OUTCOME_REVIEW")outcome={label:"Reconciliation required",tone:"danger"};
  else if(selectedReportUnresolved||savedStatus?.ok===true&&(savedStatus.receipt_status==="UNCONFIRMED"||savedStatus.run_state==="REPORT_OUTCOME_REVIEW_REQUIRED"))outcome={label:"Report receipt review required",tone:"warning"};
- else if(commentState?.ok===true&&commentState.status==="OBSERVED_SUCCESS"&&commentState.execution==="JIRA_COMMENT_READBACK_OBSERVED")outcome={label:"Comment read-back observed",tone:"success"};
+ else if(observedCommentResult(commentState))outcome={label:"Comment read-back observed",tone:"success"};
  else if(observedReport(reportState))outcome={label:"Read-only report recorded",tone:"observed"};
  else if(commentState?.status==="BLOCKED_BEFORE_DISPATCH")outcome={label:"Blocked before dispatch",tone:"warning"};
  else if(commentState?.status==="DEFINITE_REJECTION")outcome={label:"Jira rejected request",tone:"warning"};
@@ -30,7 +31,7 @@ export function requestStage(kind,request,result,deadline,unresolvedId=""){
  const s=result.status;
  if(result.ok===true&&s===(kind==="comment"?"AWAITING_COMMENT_APPROVAL":"AWAITING_READ_ONLY_APPROVAL"))return {label:deadline?.ready?"Awaiting explicit approval":"Approval window unavailable or expired",tone:"warning"};
  if(result.ok===true&&s===(kind==="comment"?"COMMENT_APPROVED":"READ_ONLY_APPROVED"))return {label:deadline?.ready?"Approved · not executed":"Approval window unavailable or expired",tone:"warning"};
- if(kind==="comment"&&result.ok===true&&s==="OBSERVED_SUCCESS"&&result.execution==="JIRA_COMMENT_READBACK_OBSERVED")return {label:"Read-back observed",tone:"success"};
+ if(kind==="comment"&&observedCommentResult(result))return {label:"Read-back observed",tone:"success"};
  if(kind==="report"&&observedReport(result))return {label:"Read-only report recorded",tone:"observed"};
  if(s==="UNKNOWN_OUTCOME_REVIEW")return {label:"Reconciliation required",tone:"danger"};
  if(s==="BLOCKED_BEFORE_DISPATCH"||s==="DEFINITE_REJECTION"||s==="COMMENT_APPROVAL_REVOKED"||s==="READ_ONLY_APPROVAL_REVOKED")return {label:s,tone:"warning"};
@@ -55,7 +56,7 @@ export function workbenchGuide({context,issue,preview,savedStatus,reviewId,repor
  const reportUncertain=selectedReportUnresolved||saved&&(savedStatus.receipt_status==="UNCONFIRMED"||savedStatus.run_state==="REPORT_OUTCOME_REVIEW_REQUIRED");
  const commentUncertain=!!unresolvedId||commentState?.status==="UNKNOWN_OUTCOME_REVIEW"||saved&&["UNKNOWN_OUTCOME_REVIEW","JOURNAL_UNKNOWN"].includes(savedStatus.comment_journal?.status);
  const reportVerified=reportBound&&observedReport(reportState);
- const commentVerified=commentBound&&commentState.ok===true&&commentState.status==="OBSERVED_SUCCESS"&&commentState.execution==="JIRA_COMMENT_READBACK_OBSERVED";
+ const commentVerified=commentBound&&observedCommentResult(commentState);
  const steps=[
  {key:"issue",title:"Issue",href:"#issue-heading",label:issue?.ok===true?"Read observed":issue?.ok===false?"Read unavailable":"Not read",tone:issue?.ok===true?"observed":issue?.ok===false?"warning":"neutral"},
  {key:"evidence",title:"Evidence & plan",href:"#review-workspace",label:preview?.ok===false?"Preview unavailable":draft?preview.policy?.decision==="ALLOW_PREVIEW"?"Read-only draft": "Review or denial":observed?"Sources observed":"Not observed",tone:preview?.ok===false||draft&&preview.policy?.decision!=="ALLOW_PREVIEW"?"warning":observed?"observed":"neutral"},
