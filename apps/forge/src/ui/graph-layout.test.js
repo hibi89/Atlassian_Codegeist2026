@@ -266,3 +266,27 @@ test("incomplete comment readback cannot clear uncertainty or display an observe
  assert.equal(overviewState({commentState:valid}).outcome.tone,"success");
  assert.equal(workbenchGuide({...base,commentState:valid}).next,"history");
 });
+
+import {assessRelease as releaseShapeFixture} from "../evidence/release-assessment.js";
+import {assessIncident as incidentShapeFixture} from "../evidence/incident-assessment.js";
+test("report assessment rendering rejects unsupported certification states and malformed release fields",()=>{
+const uri="/browse/HTF-2",ref="a".repeat(64),evidence={sources:[{uri,source_ref:ref}],coverage:"BOUNDED_READ_COMPLETE",document_status:"NOT_CONFIGURED",unknown_count:0},checks=[{subject:"DEMO-1",predicate:"requirement.id",values:["DEMO-1"],status:"UNVERIFIED_CLAIM",source_refs:[ref]},{subject:"DEMO-1",predicate:"test.reported_result",values:["pass"],status:"UNVERIFIED_CLAIM",source_refs:[ref]},{subject:"DEMO-1",predicate:"ownership.reported_team",values:["OPS"],status:"UNVERIFIED_CLAIM",source_refs:[ref]},{subject:"DEMO",predicate:"policy.reported_version",values:["v1"],status:"UNVERIFIED_CLAIM",source_refs:[ref]}],review={checks,missing_predicates:[],status:"NO_CONFLICT_FOUND"},freshness={status:"CURRENT_OBSERVED"},base={policy:"cg-readonly-report-v1",generated_at:1000,sources:[{uri,version:"2026-11-24T11:00:00Z",status:"VERSION_OBSERVED"}],checks:[],missing:[]};
+const release=releaseShapeFixture(evidence,review,freshness),incident=incidentShapeFixture(evidence,review,freshness);
+
+ assert.equal(reportContentShape({...base,release_assessment:release}),true);
+ assert.equal(reportContentShape({...base,incident_assessment:incident}),true);
+ for(const patch of [{document_status:{}},{document_status:"CERTIFIED"},{unknown_count:{}},{unknown_count:-1},{unknown_count:1.5},{unknown_count:undefined},{status:"CERTIFIED"},{requirements:release.requirements.map(r=>({...r,state:"CERTIFIED"}))},{requirements:release.requirements.map(r=>({...r,ownership_state:"VERIFIED_OWNER"}))}]){
+  assert.equal(reportContentShape({...base,release_assessment:{...release,...patch}}),false);
+ }
+ for(const patch of [{status:"CERTIFIED"},{ownership:incident.ownership.map(r=>({...r,state:"VERIFIED_OWNER"}))},{policy_versions:incident.policy_versions.map(r=>({...r,state:"CERTIFIED"}))}]){
+  assert.equal(reportContentShape({...base,incident_assessment:{...incident,...patch}}),false);
+ }
+ for(const state of ["NOT_CONFIGURED","AUTHORIZED_PAGE_OBSERVED","CONFLUENCE_ACCESS_UNKNOWN","CONFLUENCE_NOT_VISIBLE_OR_MISSING","CONFLUENCE_RATE_LIMITED","CONFLUENCE_UNKNOWN"]){
+  assert.equal(reportContentShape({...base,release_assessment:{...release,document_status:state,unknown_count:null}}),true);
+ }
+ const missing=releaseShapeFixture(evidence,{checks:[],missing_predicates:[]},freshness);
+ assert.equal(reportContentShape({...base,release_assessment:missing}),true);
+ const stale=incidentShapeFixture(evidence,review,{status:"STALE_VERSION"});
+ assert.equal(reportContentShape({...base,incident_assessment:stale}),true);
+
+});
