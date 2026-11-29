@@ -322,3 +322,13 @@ test("comment non-effect terminal responses require matching rejection evidence"
   assert.equal(unresolvedCommentId(id,"reconcileDemoComment",id,bad),id);
  }
 });
+
+import {bundlePackageTrace} from "../../scripts/bundle-license-trace.mjs";
+test("P2 bundle license trace distinguishes actual output bytes and nested locked package paths",()=>{
+const lock={packages:{"":{},"node_modules/a":{version:"1"},"node_modules/a/node_modules/b":{version:"2"},"node_modules/b":{version:"3"},"node_modules/@x/y":{version:"4"}}};
+const meta={outputs:{"dist/app.js":{inputs:{"node_modules/a/index.js":{bytesInOutput:10},"node_modules/a/node_modules/b/index.js":{bytesInOutput:30},"node_modules/b/index.js":{bytesInOutput:0},"node_modules/@x/y/lib.js":{bytesInOutput:20},"node_modules/a/node_modules/unknown/a.js":{bytesInOutput:5},"src/app.tsx":{bytesInOutput:100}}},"dist/app.css":{inputs:{"node_modules/a/style.css":{bytesInOutput:7}}},"dist/app.js.LEGAL.txt":{inputs:{"node_modules/b/index.js":{bytesInOutput:100}}}}};
+const r=bundlePackageTrace(meta,lock);
+assert.equal(r.output_count,2);assert.equal(r.dependency_input_contributions,5);assert.equal(r.unmapped_input_count,1);assert.equal(r.packages.length,3);assert.equal(r.packages.find(x=>x.path==="node_modules/a").bytes_in_output,17);assert.equal(r.packages.find(x=>x.path==="node_modules/a").input_contributions,2);assert.equal(r.packages.find(x=>x.path==="node_modules/a/node_modules/b").version,"2");assert.equal(r.packages.find(x=>x.path==="node_modules/a/node_modules/b").bytes_in_output,30);assert.equal(r.packages.some(x=>x.path==="node_modules/b"),false);assert.equal(r.legal_status,"NOT_REVIEWED");
+assert.throws(()=>bundlePackageTrace({outputs:{}},lock));assert.throws(()=>bundlePackageTrace({outputs:{"app.js":{inputs:{"node_modules/a/x":{bytesInOutput:-1}}}}},lock));
+
+});
