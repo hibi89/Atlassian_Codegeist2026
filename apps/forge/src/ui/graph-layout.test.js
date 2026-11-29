@@ -290,3 +290,19 @@ const release=releaseShapeFixture(evidence,review,freshness),incident=incidentSh
  assert.equal(reportContentShape({...base,incident_assessment:stale}),true);
 
 });
+
+import {selectedCommentJournalUnknown} from "./overview-state.js";
+
+test("selected unknown comment journal overrides outcome display without blocking a different saved review",()=>{
+ const id="a".repeat(64),other="b".repeat(64),base={context:{ok:true,key:"HTF-2"},reviewId:id,savedStatus:{ok:true,review_id:id,comment_journal:{status:"JOURNAL_UNKNOWN"}}};
+ assert.equal(selectedCommentJournalUnknown(id,base.savedStatus),true);
+ assert.equal(overviewState(base).outcome.label,"Comment journal review required");
+ assert.equal(workbenchGuide(base).steps.find(s=>s.key==="comment").label,"Comment journal review required");
+ assert.equal(workbenchGuide(base).next,"comment");
+ assert.equal(overviewState({...base,unresolvedId:other}).outcome.label,"Reconciliation required");
+ assert.equal(selectedCommentJournalUnknown(other,base.savedStatus),false);
+ assert.equal(overviewState({...base,reviewId:other}).outcome.tone,"neutral");
+ assert.equal(selectedCommentJournalUnknown(id,{...base.savedStatus,ok:false}),false);
+ assert.equal(selectedCommentJournalUnknown(id,{...base.savedStatus,comment_journal:{status:"NO_COMMENT_ATTEMPT"}}),false);
+ assert.equal(selectedCommentJournalUnknown("bad",{...base.savedStatus,review_id:"bad"}),false);
+});

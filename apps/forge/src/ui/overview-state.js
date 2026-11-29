@@ -1,13 +1,18 @@
 import {observedCommentResult} from "./request-state.js";
 const observedReport=result=>result?.ok===true&&result.report_integrity==="SHA256_MATCH"&&result.status==="READ_ONLY_REPORT_GENERATED"&&result.run_state==="SUCCEEDED"&&typeof result.request_id==="string"&&/^[a-f0-9]{64}$/.test(result.request_id)&&typeof result.report_digest==="string"&&/^[a-f0-9]{64}$/.test(result.report_digest);
+// Selected saved-review journal is a historical lookup, not write authority.
+export function selectedCommentJournalUnknown(reviewId,savedStatus){
+ return typeof reviewId==="string"&&/^[a-f0-9]{64}$/.test(reviewId)&&savedStatus?.ok===true&&savedStatus.review_id===reviewId&&savedStatus.comment_journal?.status==="JOURNAL_UNKNOWN";
+}
 // Display state only; never grants authority.
-export function overviewState({context,issue,preview,savedStatus,commentState,reportState,unresolvedId,busy,selectedReportUnresolved=false}){
+export function overviewState({context,issue,preview,savedStatus,reviewId,commentState,reportState,unresolvedId,busy,selectedReportUnresolved=false}){
  const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
  const observed=preview!=null?(preview.ok?preview.evidence:null):issue?.ok?issue.evidence:null;
  const stale=savedStatus?.persisted_invalidation===true||savedStatus?.status==="STALE_REVIEW_REQUIRED";
  const policy=preview?.ok?preview.policy?.decision:null;
  let outcome={label:"No outcome established",tone:"neutral"};
  if(unresolvedId||commentState?.status==="UNKNOWN_OUTCOME_REVIEW")outcome={label:"Reconciliation required",tone:"danger"};
+ else if(selectedCommentJournalUnknown(reviewId,savedStatus))outcome={label:"Comment journal review required",tone:"danger"};
  else if(selectedReportUnresolved||savedStatus?.ok===true&&(savedStatus.receipt_status==="UNCONFIRMED"||savedStatus.run_state==="REPORT_OUTCOME_REVIEW_REQUIRED"))outcome={label:"Report receipt review required",tone:"warning"};
  else if(observedCommentResult(commentState))outcome={label:"Comment read-back observed",tone:"success"};
  else if(observedReport(reportState))outcome={label:"Read-only report recorded",tone:"observed"};
@@ -54,7 +59,8 @@ export function workbenchGuide({context,issue,preview,savedStatus,reviewId,repor
  const reportBound=hex(reviewId)&&reportRequest?.review_id===reviewId&&requestMatches(reportRequest,reportState);
  const commentBound=hex(reviewId)&&commentRequest?.review_id===reviewId&&requestMatches(commentRequest,commentState);
  const reportUncertain=selectedReportUnresolved||saved&&(savedStatus.receipt_status==="UNCONFIRMED"||savedStatus.run_state==="REPORT_OUTCOME_REVIEW_REQUIRED");
- const commentUncertain=!!unresolvedId||commentState?.status==="UNKNOWN_OUTCOME_REVIEW"||saved&&["UNKNOWN_OUTCOME_REVIEW","JOURNAL_UNKNOWN"].includes(savedStatus.comment_journal?.status);
+ const journalUnknown=selectedCommentJournalUnknown(reviewId,savedStatus);
+ const commentUncertain=!!unresolvedId||commentState?.status==="UNKNOWN_OUTCOME_REVIEW"||journalUnknown||saved&&savedStatus.comment_journal?.status==="UNKNOWN_OUTCOME_REVIEW";
  const reportVerified=reportBound&&observedReport(reportState);
  const commentVerified=commentBound&&observedCommentResult(commentState);
  const steps=[
@@ -62,11 +68,11 @@ export function workbenchGuide({context,issue,preview,savedStatus,reviewId,repor
  {key:"evidence",title:"Evidence & plan",href:"#review-workspace",label:preview?.ok===false?"Preview unavailable":draft?preview.policy?.decision==="ALLOW_PREVIEW"?"Read-only draft": "Review or denial":observed?"Sources observed":"Not observed",tone:preview?.ok===false||draft&&preview.policy?.decision!=="ALLOW_PREVIEW"?"warning":observed?"observed":"neutral"},
  {key:"saved",title:"Saved review",href:"#saved-workspace",label:stale?"Invalidated":saved?"Record observed":hex(reviewId)?"Lookup required":"Not selected",tone:stale?"danger":saved?"observed":"neutral"},
  {key:"report",title:"Evidence report",href:"#report-workspace",...(reportUncertain?{label:"Receipt review required",tone:"warning"}:reportBound?requestStage("report",reportRequest,reportState,reportDeadline):{label:"Not prepared",tone:"neutral"})},
- ...(context?.key==="HTF-2"?[{key:"comment",title:"Guarded action",href:"#comment-workspace",...(commentUncertain?{label:"Reconciliation required",tone:"danger"}:commentBound?requestStage("comment",commentRequest,commentState,commentDeadline):{label:"Not prepared",tone:"neutral"})}]:[]),
+ ...(context?.key==="HTF-2"?[{key:"comment",title:"Guarded action",href:"#comment-workspace",...(commentUncertain?{label:journalUnknown&&!unresolvedId?"Comment journal review required":"Reconciliation required",tone:"danger"}:commentBound?requestStage("comment",commentRequest,commentState,commentDeadline):{label:"Not prepared",tone:"neutral"})}]:[]),
  {key:"history",title:"ProofGraph",href:"#lineage-workspace",label:commentUncertain||reportUncertain?"Review recorded outcome":commentVerified||reportVerified?"Session result available":saved?"Saved reference available":"Not inspected",tone:commentUncertain||reportUncertain?"warning":saved||commentVerified||reportVerified?"observed":"neutral"}
  ];
  let next="issue",reason="Read the current issue or choose a supported intent.";
- if(commentUncertain){next=context?.key==="HTF-2"?"comment":"history";reason="Inspect the unresolved comment before further execution."}
+ if(commentUncertain){next=context?.key==="HTF-2"?"comment":"history";reason=journalUnknown&&!unresolvedId?"Recheck the saved comment journal before preparing an action; reconcile only a known exact request.":"Inspect the unresolved comment before further execution."}
  else if(reportUncertain){next="history";reason="Recover or inspect the existing report receipt rather than generate again."}
  else if(stale){next="saved";reason="Inspect invalidation and explicitly revalidate; old approval is not restored."}
  else if(commentVerified||reportVerified){next="history";reason="Inspect the recorded lineage and outcome."}

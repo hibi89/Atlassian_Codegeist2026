@@ -8,7 +8,7 @@ import {revisionView} from "./revision-view.js";
 import {verifyGeneratedReport} from "./report-integrity.js";
 import {GraphExplorer} from "./GraphExplorer";
 import {describePreviewNodes} from "./graph-layout.js";
-import {overviewState,countBreakdown,requestMatches,requestStage,evidenceDistribution,workbenchGuide} from "./overview-state.js";
+import {overviewState,countBreakdown,requestMatches,requestStage,evidenceDistribution,workbenchGuide,selectedCommentJournalUnknown} from "./overview-state.js";
 import {createRequestGate,unresolvedCommentId,commentResponse,requestDeadline,restoreUnresolvedComment,savedReviewResponse,environmentReadiness,budgetRetryAt,preparedRequest,savedLookupResponse,draftRepairHint,unresolvedReports} from "./request-state.js";
 type Draft = { title: string; steps: string[]; status: string; authorization: string };
 type Issue = { key: string; summary: string; status: string; issueType: string; updatedAt: string | null };
@@ -152,6 +152,7 @@ function App(){
   const [unresolvedReportIds,setUnresolvedReportIds]=useState<string[]>([]);
   const unresolvedReportId=unresolvedReportIds.includes(reviewId)?reviewId:unresolvedReportIds[0]??"";
   const selectedReportUnresolved=unresolvedReportIds.includes(reviewId);
+  const commentJournalUnknown=selectedCommentJournalUnknown(reviewId,savedStatus);
   const [localNow,setLocalNow]=useState(()=>Date.now());
   useEffect(()=>{if(!reportRequest&&!commentRequest)return;setLocalNow(Date.now());const timer=window.setInterval(()=>setLocalNow(Date.now()),1000);return()=>window.clearInterval(timer)},[reportRequest,commentRequest]);
   const reportDeadline=requestDeadline(reportRequest,reportState,"READ_ONLY_APPROVED",localNow),commentDeadline=requestDeadline(commentRequest,commentState,"COMMENT_APPROVED",localNow);
@@ -196,6 +197,7 @@ function App(){
     finally{if(gate.current.end(token))setBusy(false)}
   }
   async function commentAction(operation:"prepareDemoComment"|"approveDemoComment"|"executeDemoComment"|"revokeDemoComment"|"reconcileDemoComment"){
+    if(commentJournalUnknown&&["prepareDemoComment","approveDemoComment","executeDemoComment"].includes(operation))return;
     if(unresolvedId&&(operation!=="reconcileDemoComment"||commentId!==unresolvedId))return;
     if(operation==="reconcileDemoComment"&&!/^[a-f0-9]{64}$/.test(commentId))return;
     if(operation!=="prepareDemoComment"&&operation!=="reconcileDemoComment"&&!requestMatches(commentRequest,commentState))return;
@@ -240,7 +242,7 @@ function App(){
     catch{if(gate.current.current(token))setPreview({ok:false,code:"BACKEND_UNAVAILABLE"})}
     finally{if(gate.current.end(token))setBusy(false)}
   }
-  const overview=overviewState({context,issue,preview,savedStatus,commentState,reportState,unresolvedId,busy,selectedReportUnresolved});
+  const overview=overviewState({context,issue,preview,savedStatus,reviewId,commentState,reportState,unresolvedId,busy,selectedReportUnresolved});
   const guide=workbenchGuide({context,issue,preview,savedStatus,reviewId,reportRequest,reportState,reportDeadline,commentRequest,commentState,commentDeadline,unresolvedId,safety,selectedReportUnresolved});
   return <main className="shell" aria-busy={busy}><header className="hero"><div className="hero-top"><div className="brand"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30"><path d="M20 4 34 11v10c0 8-7 13-14 16C13 34 6 29 6 21V11z" fill="none" stroke="currentColor" strokeWidth="2"/><path d="m12 20 5 5 11-12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/></svg></span><div><div className="eyebrow">HAE / LA · TRUSTFLOW</div><h1>Decision assurance</h1></div></div><span className="environment-tag">{safety?.ok?safety.environment:"Environment unknown"}</span></div><p>Know why. Approve what. Revalidate what changes.</p><div className="hero-flow" aria-label="Workflow concept"><span>01 Evidence</span><span>02 Policy</span><span>03 Approval</span><span>04 Read-back</span></div></header>
     {context?.ok&&<><Overview state={overview}/><WorkbenchGuide guide={guide}/><nav className="section-nav" aria-label="Review workspace"><a href="#issue-heading">Issue</a><a href="#review-workspace">Review</a><a href="#saved-workspace">Saved review</a><a href="#lineage-workspace">ProofGraph</a><a href="#report-workspace">Report</a>{context.key==="HTF-2"&&<a href="#comment-workspace">Execution</a>}<a href="#settings-workspace">Settings</a></nav></>}
@@ -265,11 +267,12 @@ function App(){
         </section>
         {context.key==="HTF-2"&&<section id="comment-workspace" aria-label="Synthetic Jira comment approval" className="workspace-panel">
           <h3>Guarded demo comment</h3><p>One non-certifying annotation to the configured synthetic issue only. Required reported requirement, linked test and policy labels must be present; incident coordination also needs reported ownership for a tested requirement. Review the exact text, approve it, then execute. Source changes or permission loss block execution. A timeout must be reconciled; never retry a write blindly.</p>
+          {commentJournalUnknown&&<p role="alert">Saved comment journal is unconfirmed. Recheck the saved review before preparing another action. Reconcile only an exact known request ID; do not guess or retry a write.</p>}
           {unresolvedId&&<div role="alert"><p>Previous comment outcome is unresolved. Do not prepare or execute a replacement. Reconcile this exact request first.</p><code>{unresolvedId}</code><button type="button" disabled={busy} onClick={()=>setCommentId(unresolvedId)}>Use unresolved request ID</button></div>}
-          <button type="button" disabled={busy||!safety?.synthetic_storage_ready||!!unresolvedId||!/^[a-f0-9]{64}$/.test(reviewId)} onClick={()=>commentAction("prepareDemoComment")}>Prepare demo comment</button>
+          <button type="button" disabled={busy||!safety?.synthetic_storage_ready||!!unresolvedId||commentJournalUnknown||!/^[a-f0-9]{64}$/.test(reviewId)} onClick={()=>commentAction("prepareDemoComment")}>Prepare demo comment</button>
           {commentRequest?.ok&&<><RequestSummary kind="comment" request={commentRequest} result={commentState} deadline={commentDeadline} unresolvedId={unresolvedId}/><dl><dt>Target issue</dt><dd>{commentRequest.target}</dd><dt>Exact comment</dt><dd><pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{commentRequest.comment}</pre></dd><dt>Request digest</dt><dd><code>{commentRequest.request_id}</code></dd><dt>Request expires</dt><dd>{commentRequest.expires_at?new Date(commentRequest.expires_at).toLocaleString():"Unknown"}</dd></dl>{["AWAITING_COMMENT_APPROVAL","COMMENT_APPROVED"].includes(commentState?.status??"")&&<p role="status">{commentDeadline.ready?`Local remaining time: ${Math.ceil((commentDeadline.remaining??0)/1000)}s`:"Local deadline expired or unavailable. Prepare a fresh request if no previous execution is unresolved."}</p>}
-            <button type="button" disabled={busy||!requestMatches(commentRequest,commentState)||!!unresolvedId||!commentDeadline.ready||commentState?.status!=="AWAITING_COMMENT_APPROVAL"} onClick={()=>commentAction("approveDemoComment")}>Approve exact Jira comment</button>
-            <button type="button" disabled={busy||!requestMatches(commentRequest,commentState)||!!unresolvedId||!commentDeadline.ready||commentState?.status!=="COMMENT_APPROVED"} onClick={()=>commentAction("executeDemoComment")}>Execute approved comment</button>
+            <button type="button" disabled={busy||!requestMatches(commentRequest,commentState)||!!unresolvedId||commentJournalUnknown||!commentDeadline.ready||commentState?.status!=="AWAITING_COMMENT_APPROVAL"} onClick={()=>commentAction("approveDemoComment")}>Approve exact Jira comment</button>
+            <button type="button" disabled={busy||!requestMatches(commentRequest,commentState)||!!unresolvedId||commentJournalUnknown||!commentDeadline.ready||commentState?.status!=="COMMENT_APPROVED"} onClick={()=>commentAction("executeDemoComment")}>Execute approved comment</button>
             <button type="button" disabled={busy||!requestMatches(commentRequest,commentState)||!!unresolvedId||commentState?.status!=="COMMENT_APPROVED"} onClick={()=>commentAction("revokeDemoComment")}>Revoke comment approval</button></>}
           <label htmlFor="comment-request-id">Comment request ID for read-only reconciliation</label><input id="comment-request-id" value={commentId} maxLength={64} disabled={busy} onChange={e=>setCommentId(e.target.value)}/>
           <button type="button" disabled={busy||!safety?.synthetic_storage_ready||!/^[a-f0-9]{64}$/.test(commentId)||!!unresolvedId&&commentId!==unresolvedId} onClick={()=>commentAction("reconcileDemoComment")}>Reconcile observed comment</button>
