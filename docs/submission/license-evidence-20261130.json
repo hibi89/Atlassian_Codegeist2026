@@ -1,0 +1,46 @@
+{
+  "date_kst": "2026-11-30",
+  "inventory_source": "f001de03ac05bffd25a607795c4b1623bb595914",
+  "run_id": 46296571269,
+  "summary": {
+    "lock_entries": 164,
+    "installed": 139,
+    "optional_absent": 25,
+    "manual_paths": 10,
+    "manual_paths_remaining": 10,
+    "legal_status": "NOT_REVIEWED"
+  },
+  "additional_evidence": [
+    {
+      "name": "@statsig/client-core",
+      "version": "3.30.2",
+      "upstream_release_commit": "45d4ad73f29c7ee37a3f664c40c37c5551301d8b",
+      "package_json_blob": "999736cbee01e1f1b76612fd40292cef8dbc8fdf",
+      "license": "ISC",
+      "root_license_blob": "33cc2a24044aaaf52c77f103fbdd12dd4b24a446",
+      "license_url": "https://github.com/statsig-io/js-client-monorepo/blob/45d4ad73f29c7ee37a3f664c40c37c5551301d8b/LICENSE",
+      "package_url": "https://github.com/statsig-io/js-client-monorepo/blob/45d4ad73f29c7ee37a3f664c40c37c5551301d8b/packages/client-core/package.json",
+      "status": "EXACT_RELEASE_SOURCE_AND_ROOT_LICENSE_OBSERVED; PACKAGE_NOTICE_AND_LEGAL_CLEARANCE_UNVERIFIED"
+    },
+    {
+      "name": "headers-utils",
+      "version": "3.0.2",
+      "upstream_release_commit": "5c698733bbe1ee18d092e8faa7fa3934aa6d7d8f",
+      "package_json_blob": "6751053c37afca1abc398586b7d585cb4c715632",
+      "readme_blob": "97376f340a609b5467462505e061b36b16697b67",
+      "license": "MIT",
+      "package_url": "https://github.com/mswjs/headers-polyfill/blob/5c698733bbe1ee18d092e8faa7fa3934aa6d7d8f/package.json",
+      "status": "EXACT_RELEASE_DECLARATION_OBSERVED; LICENSE_LICENSE_MD_LICENSE_TXT_NOT_FOUND"
+    },
+    {
+      "name": "@atlaskit/platform-feature-flags",
+      "version": "2.2.2",
+      "license": "Apache-2.0",
+      "package_url": "https://app.unpkg.com/@atlaskit/platform-feature-flags@2.2.2/files/package.json",
+      "listing_url": "https://app.unpkg.com/@atlaskit/platform-feature-flags@2.2.2",
+      "status": "EXACT_CDN_PACKAGE_DECLARATION_AND_ROOT_LISTING_OBSERVED; NO_LICENSE_FILE_LISTED; PACKAGE_NOTICE_AND_LEGAL_CLEARANCE_UNVERIFIED"
+    }
+  ],
+  "other_exact_cdn_attempts": "headers-utils@3.0.2, @statsig/client-core@3.30.2, @atlaskit/adf-schema-generator@4.0.4, @atlaskit/platform-feature-flags@0.3.0 inaccessible",
+  "distribution": "HOLD"
+}

@@ -35,3 +35,6 @@ Finish development-site acceptance and separate independent reviews. Resolve jud
 - Independent technical and UX audits: NOT_RUN.
 
 Rules: https://codegeist2026.devpost.com/rules (checked 2026-11-24 KST). Do not paste this draft as a completed submission.
+
+## Supplementary evidence draft (2026-11-30)
+See [PDF content brief](PDF_DRAFT_20261130.md), [downloaded artifact verification](downloaded-artifact-verification-20261130.json), and [exact-version rights evidence](license-evidence-20261130.json). These are not live acceptance or legal clearance. All publication gates remain HOLD.
