@@ -1,3 +1,4 @@
+import {validCommentNonEffectEvidence} from "../state/comment-journal.js";
 // UI coordination only. Server-side approval, limits and deduplication remain authoritative.
 export function createRequestGate(){
  let sequence=0,active=null;
@@ -19,7 +20,7 @@ export function observedCommentResult(r){
 }
 const exact=(id,r)=>validRequestId(id)&&r?.request_id===id;
 const exactTerminal=(id,r)=>exact(id,r)&&terminal.has(r.status)&&(
- r.status==="OBSERVED_SUCCESS"?observedCommentResult(r):r.ok===false
+ r.status==="OBSERVED_SUCCESS"?observedCommentResult(r):r.ok===false&&validCommentNonEffectEvidence(r.status,r)&&r.execution===(r.status==="BLOCKED_BEFORE_DISPATCH"?"NO_JIRA_MUTATION":"REVIEW_REQUIRED")
 );
 const knownBeforeDispatch=(id,r)=>validRequestId(id)&&r?.ok===false&&preDispatchDenials.has(r.code)&&!r.status&&(r.request_id===undefined||exact(id,r));
 export function unresolvedCommentId(previous,operation,id,result){

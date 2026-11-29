@@ -326,3 +326,20 @@ test("P2 refresh journal refuses success with missing or contradictory comment l
  assert.equal((await f.writes.reconcile(f.ctx,r.request_id)).ok,true);
  const reconciled=[...f.map.values()].find(v=>v.schema_version==="hae.comment.reconciliation.v1");reconciled.lineage=null;await check();assert.equal(f.posts(),1);
 });
+
+
+test("P2 malformed persisted non-effect receipt cannot establish rejection or clear uncertainty",async()=>{
+ const f=fixture(),r=await f.request();await f.writes.approve(f.ctx,r.request_id,r.request_id);f.setMode("reject");assert.equal((await f.writes.execute(f.ctx,r.request_id)).status,"DEFINITE_REJECTION");
+ const p=principal(f.ctx,digest),receipt=[...f.map.values()].find(v=>v.schema_version==="hae.comment.receipt.v1"),original=structuredClone(receipt);
+ for(const patch of [{http_status:undefined},{http_status:500},{http_status:"403"},{lineage:{}},{observation_digest:"a".repeat(64)}]){
+  Object.assign(receipt,original,patch);
+  assert.equal((await readCommentJournal(f.store,p,r.review_id,f.deps.clock)).status,"JOURNAL_UNKNOWN");
+  assert.equal((await f.writes.reconcile(f.ctx,r.request_id)).status,"UNKNOWN_OUTCOME_REVIEW");
+  for(const k of Object.keys(patch))if(!Object.hasOwn(original,k))delete receipt[k];
+ }
+ Object.assign(receipt,original);assert.equal((await readCommentJournal(f.store,p,r.review_id,f.deps.clock)).status,"DEFINITE_REJECTION");assert.equal((await f.writes.reconcile(f.ctx,r.request_id)).status,"DEFINITE_REJECTION");assert.equal(f.posts(),1);
+ const b=fixture(),q=await b.request();await b.writes.approve(b.ctx,q.request_id,q.request_id);b.changeOnFinal();assert.equal((await b.writes.execute(b.ctx,q.request_id)).status,"BLOCKED_BEFORE_DISPATCH");
+ const blocked=[...b.map.values()].find(v=>v.schema_version==="hae.comment.receipt.v1");delete blocked.code;
+ assert.equal((await readCommentJournal(b.store,principal(b.ctx,digest),q.review_id,b.deps.clock)).status,"JOURNAL_UNKNOWN");
+ assert.equal((await b.writes.reconcile(b.ctx,q.request_id)).status,"UNKNOWN_OUTCOME_REVIEW");assert.equal(b.posts(),0);
+});

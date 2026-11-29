@@ -6,8 +6,17 @@ const hex=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 export function receiptTimingValid(attempt,outcome,now){
  return Number.isSafeInteger(now)&&Number.isSafeInteger(attempt?.at)&&attempt.at<=now&&(!outcome||(outcome.at===attempt.at&&Number.isSafeInteger(outcome.observed_at)&&outcome.observed_at>=attempt.at&&outcome.observed_at<=now));
 }
+// A terminal non-effect state needs evidence of the actual rejection or
+// pre-dispatch block. A label alone cannot resolve an ambiguous attempt.
+export function validCommentNonEffectEvidence(state,r){
+ if(state!=="BLOCKED_BEFORE_DISPATCH"&&state!=="DEFINITE_REJECTION")return false;
+ if(!r||["comment_id","known_comment_id","observation_digest","lineage"].some(k=>r[k]!==undefined))return false;
+ if(state==="DEFINITE_REJECTION")return [400,401,403,404,405,413,415,422,429].includes(r.http_status);
+ return r.http_status===undefined&&typeof r.code==="string"&&/^[A-Z][A-Z0-9_]{0,95}$/.test(r.code);
+}
+
 export function rejectionContradictsRemote(outcome,remote){
- return (outcome?.state==="BLOCKED_BEFORE_DISPATCH"||outcome?.state==="DEFINITE_REJECTION")&&(remote!=null||outcome.comment_id!==undefined||outcome.known_comment_id!==undefined);
+ return (outcome?.state==="BLOCKED_BEFORE_DISPATCH"||outcome?.state==="DEFINITE_REJECTION")&&(remote!=null||!validCommentNonEffectEvidence(outcome.state,outcome));
 }
 
 

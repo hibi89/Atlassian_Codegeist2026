@@ -9,7 +9,7 @@ function commentReceiptFixture(request_id){
 }
 
 test("UI synchronous request gate rejects repeated clicks and stale completion",()=>{const g=createRequestGate(),a=g.begin();assert.ok(a);assert.equal(g.begin(),null);assert.equal(g.current(a),true);assert.equal(g.end(a),true);const b=g.begin();assert.notEqual(a,b);assert.equal(g.end(a),false);assert.equal(g.current(b),true);assert.equal(g.end(b),true)});
-test("UI unknown comment outcome survives unrelated, malformed and mismatched terminal responses",()=>{const a="a".repeat(64),b="b".repeat(64),success=commentReceiptFixture(a);let id=unresolvedCommentId("","executeDemoComment",a,null);assert.equal(id,a);assert.equal(commentResponse("executeDemoComment",a,{ok:false,code:"BACKEND_UNAVAILABLE"}).status,"UNKNOWN_OUTCOME_REVIEW");for(const [operation,request,result] of [["prepareDemoComment",b,{ok:true}],["reconcileDemoComment",b,{...success,request_id:b}],["reconcileDemoComment",a,{...success,request_id:b}],["reconcileDemoComment",a,{status:"OBSERVED_SUCCESS"}],["reconcileDemoComment",a,{...success,execution:"UNKNOWN"}],["reconcileDemoComment",a,{ok:false,code:"BACKEND_UNAVAILABLE"}]])assert.equal(unresolvedCommentId(id,operation,request,result),a);assert.equal(unresolvedCommentId(id,"reconcileDemoComment",a,success),"");assert.equal(unresolvedCommentId("","executeDemoComment",a,{ok:false,request_id:a,status:"BLOCKED_BEFORE_DISPATCH"}),"");assert.equal(unresolvedCommentId("","executeDemoComment",a,{...success,request_id:b}),a);assert.equal(commentResponse("executeDemoComment",a,{...success,request_id:b}).status,"UNKNOWN_OUTCOME_REVIEW");assert.equal(commentResponse("reconcileDemoComment",a,{...success,request_id:b}).status,"UNKNOWN_OUTCOME_REVIEW");assert.deepEqual(commentResponse("reconcileDemoComment",a,success),success)});
+test("UI unknown comment outcome survives unrelated, malformed and mismatched terminal responses",()=>{const a="a".repeat(64),b="b".repeat(64),success=commentReceiptFixture(a);let id=unresolvedCommentId("","executeDemoComment",a,null);assert.equal(id,a);assert.equal(commentResponse("executeDemoComment",a,{ok:false,code:"BACKEND_UNAVAILABLE"}).status,"UNKNOWN_OUTCOME_REVIEW");for(const [operation,request,result] of [["prepareDemoComment",b,{ok:true}],["reconcileDemoComment",b,{...success,request_id:b}],["reconcileDemoComment",a,{...success,request_id:b}],["reconcileDemoComment",a,{status:"OBSERVED_SUCCESS"}],["reconcileDemoComment",a,{...success,execution:"UNKNOWN"}],["reconcileDemoComment",a,{ok:false,code:"BACKEND_UNAVAILABLE"}]])assert.equal(unresolvedCommentId(id,operation,request,result),a);assert.equal(unresolvedCommentId(id,"reconcileDemoComment",a,success),"");assert.equal(unresolvedCommentId("","executeDemoComment",a,{ok:false,request_id:a,status:"BLOCKED_BEFORE_DISPATCH",execution:"NO_JIRA_MUTATION",code:"FINAL_PREFLIGHT_DENIED"}),"");assert.equal(unresolvedCommentId("","executeDemoComment",a,{...success,request_id:b}),a);assert.equal(commentResponse("executeDemoComment",a,{...success,request_id:b}).status,"UNKNOWN_OUTCOME_REVIEW");assert.equal(commentResponse("reconcileDemoComment",a,{...success,request_id:b}).status,"UNKNOWN_OUTCOME_REVIEW");assert.deepEqual(commentResponse("reconcileDemoComment",a,success),success)});
 
 test("UI definite pre-dispatch rejection is not a new unknown outcome; later rejection cannot erase an old unknown",()=>{const a="a".repeat(64),b="b".repeat(64),r={ok:false,code:"WRITE_PERMISSION_DENIED"};assert.equal(unresolvedCommentId("","executeDemoComment",a,r),"");assert.equal(commentResponse("executeDemoComment",a,r).code,"WRITE_PERMISSION_DENIED");assert.equal(unresolvedCommentId(a,"reconcileDemoComment",a,r),a);assert.equal(unresolvedCommentId("","executeDemoComment",a,{...r,request_id:b}),a);assert.equal(unresolvedCommentId("","executeDemoComment",a,{ok:false,code:"WRITE_RESERVATION_CONFLICT_OR_UNKNOWN"}),a)});
 
@@ -305,4 +305,20 @@ test("selected unknown comment journal overrides outcome display without blockin
  assert.equal(selectedCommentJournalUnknown(id,{...base.savedStatus,ok:false}),false);
  assert.equal(selectedCommentJournalUnknown(id,{...base.savedStatus,comment_journal:{status:"NO_COMMENT_ATTEMPT"}}),false);
  assert.equal(selectedCommentJournalUnknown("bad",{...base.savedStatus,review_id:"bad"}),false);
+});
+
+
+test("comment non-effect terminal responses require matching rejection evidence",()=>{
+ const id="a".repeat(64),reject={ok:false,request_id:id,status:"DEFINITE_REJECTION",execution:"REVIEW_REQUIRED",http_status:403},blocked={ok:false,request_id:id,status:"BLOCKED_BEFORE_DISPATCH",execution:"NO_JIRA_MUTATION",code:"FINAL_PREFLIGHT_DENIED"};
+ for(const good of [reject,blocked]){
+  assert.deepEqual(commentResponse("reconcileDemoComment",id,good),good);
+  assert.equal(unresolvedCommentId(id,"reconcileDemoComment",id,good),"");
+  assert.equal(unresolvedCommentId("","executeDemoComment",id,good),"");
+ }
+ for(const bad of [{...reject,http_status:undefined},{...reject,http_status:500},{...reject,http_status:"403"},{...reject,execution:"NO_JIRA_MUTATION"},{...reject,observation_digest:id},{...blocked,code:undefined},{...blocked,code:""},{...blocked,http_status:403},{...blocked,execution:"REVIEW_REQUIRED"},{...blocked,lineage:{}}]){
+  assert.equal(commentResponse("executeDemoComment",id,bad).status,"UNKNOWN_OUTCOME_REVIEW");
+  assert.equal(commentResponse("reconcileDemoComment",id,bad).status,"UNKNOWN_OUTCOME_REVIEW");
+  assert.equal(unresolvedCommentId("","executeDemoComment",id,bad),id);
+  assert.equal(unresolvedCommentId(id,"reconcileDemoComment",id,bad),id);
+ }
 });
