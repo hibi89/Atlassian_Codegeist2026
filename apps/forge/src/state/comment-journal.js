@@ -10,6 +10,25 @@ export function rejectionContradictsRemote(outcome,remote){
  return (outcome?.state==="BLOCKED_BEFORE_DISPATCH"||outcome?.state==="DEFINITE_REJECTION")&&(remote!=null||outcome.comment_id!==undefined||outcome.known_comment_id!==undefined);
 }
 
+
+// Cheap structural screening of stored success records. Full cryptographic
+// binding to the saved plan remains the responsibility of history/reconcile.
+function successLineageValid(p,r){
+ const l=r.lineage;
+ if(l?.schema_version!=="hae.comment.lineage.v1"||!hex(l.base_graph_revision)||!Array.isArray(l.nodes)||l.nodes.length!==5||!Array.isArray(l.edges)||l.edges.length!==5)return false;
+ const kinds=["PLAN","POLICY","APPROVAL","STEP","RECEIPT"],relations=["BOUND_EVIDENCE_PLAN","WRITE_POLICY","EXACT_APPROVAL","APPROVED_COMMENT","JIRA_READBACK"];
+ for(let i=0;i<5;i++){
+  const n=l.nodes[i];
+  if(n?.kind!==kinds[i]||!hex(n.id)||!hex(n.digest)||n.installation_ref!==p.tenant||n.ref!==r.request_id)return false;
+ }
+ if(new Set(l.nodes.map(n=>n.id)).size!==5||l.nodes[0].digest!==r.request_id||l.nodes[2].digest!==r.request_id||l.nodes[4].digest!==r.observation_digest)return false;
+ for(let i=0;i<5;i++){
+  const e=l.edges[i];
+  if(e?.relation!==relations[i]||e.to_dependent!==l.nodes[i].id||(i===0?(!hex(e.from_dependency)||l.nodes.some(n=>n.id===e.from_dependency)):e.from_dependency!==l.nodes[i-1].id))return false;
+ }
+ return true;
+}
+
 export async function readCommentJournal(store,p,reviewId,clock=Date.now){
  if(!p||!hex(p.tenant)||!hex(p.actor)||!hex(reviewId))return {status:"JOURNAL_UNKNOWN"};
  try{
@@ -22,8 +41,8 @@ export async function readCommentJournal(store,p,reviewId,clock=Date.now){
   if(outcome!=null&&(!scoped(outcome)||outcome.schema_version!=="hae.comment.receipt.v1"||outcome.review_id!==reviewId||!["OBSERVED_SUCCESS","DEFINITE_REJECTION","BLOCKED_BEFORE_DISPATCH","UNKNOWN_OUTCOME_REVIEW"].includes(outcome.state)))return {status:"JOURNAL_UNKNOWN"};
   if(!receiptTimingValid(a,outcome,clock())||rejectionContradictsRemote(outcome,remote))return {status:"JOURNAL_UNKNOWN"};
   if(outcome?.known_comment_id!==undefined&&(typeof outcome.known_comment_id!=="string"||!/^[1-9][0-9]{0,30}$/.test(outcome.known_comment_id)||outcome.comment_id!==undefined&&outcome.comment_id!==outcome.known_comment_id))return {status:"JOURNAL_UNKNOWN"};
-  if(outcome?.state==="OBSERVED_SUCCESS"&&(!hex(outcome.observation_digest)||typeof outcome.comment_id!=="string"||!/^[1-9][0-9]{0,30}$/.test(outcome.comment_id)))return {status:"JOURNAL_UNKNOWN"};
-  if(reconciled!=null&&(!scoped(reconciled)||reconciled.schema_version!=="hae.comment.reconciliation.v1"||!hex(reconciled.observation_digest)||typeof reconciled.comment_id!=="string"||!/^[1-9][0-9]{0,30}$/.test(reconciled.comment_id)))return {status:"JOURNAL_UNKNOWN"};
+  if(outcome?.state==="OBSERVED_SUCCESS"&&(!successLineageValid(p,outcome)||!hex(outcome.observation_digest)||typeof outcome.comment_id!=="string"||!/^[1-9][0-9]{0,30}$/.test(outcome.comment_id)))return {status:"JOURNAL_UNKNOWN"};
+  if(reconciled!=null&&(!scoped(reconciled)||reconciled.schema_version!=="hae.comment.reconciliation.v1"||!successLineageValid(p,reconciled)||!hex(reconciled.observation_digest)||typeof reconciled.comment_id!=="string"||!/^[1-9][0-9]{0,30}$/.test(reconciled.comment_id)))return {status:"JOURNAL_UNKNOWN"};
   if(reconciled&&(outcome?.known_comment_id!==undefined&&outcome.known_comment_id!==reconciled.comment_id||outcome?.state==="BLOCKED_BEFORE_DISPATCH"||outcome?.state==="DEFINITE_REJECTION"||outcome?.state==="OBSERVED_SUCCESS"&&(outcome.comment_id!==reconciled.comment_id||outcome.observation_digest!==reconciled.observation_digest)))return {status:"JOURNAL_UNKNOWN"};
   if(remote!=null&&(!scoped(remote)||remote.schema_version!=="hae.comment.remote-id.v1"||typeof remote.comment_id!=="string"||!/^[1-9][0-9]{0,30}$/.test(remote.comment_id)||outcome?.comment_id!==undefined&&outcome.comment_id!==remote.comment_id||outcome?.known_comment_id!==undefined&&outcome.known_comment_id!==remote.comment_id||reconciled&&reconciled.comment_id!==remote.comment_id))return {status:"JOURNAL_UNKNOWN"};
   if(reconciled||outcome?.state==="OBSERVED_SUCCESS"||outcome?.state==="DEFINITE_REJECTION"){

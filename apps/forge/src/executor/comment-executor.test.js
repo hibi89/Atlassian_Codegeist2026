@@ -315,3 +315,14 @@ test("incident comment gate requires a reported owner of the same tested require
  assert.equal((await valid.writes.execute(valid.ctx,request.request_id)).status,"OBSERVED_SUCCESS");
  assert.equal(valid.posts(),1);
 });
+
+
+test("P2 refresh journal refuses success with missing or contradictory comment lineage",async()=>{
+ const f=fixture(),r=await f.request();await f.writes.approve(f.ctx,r.request_id,r.request_id);assert.equal((await f.writes.execute(f.ctx,r.request_id)).ok,true);
+ const p=principal(f.ctx,digest),receipt=[...f.map.values()].find(v=>v.schema_version==="hae.comment.receipt.v1"),good=structuredClone(receipt.lineage);
+ const check=async()=>{assert.equal((await readCommentJournal(f.store,p,r.review_id,f.deps.clock)).status,"JOURNAL_UNKNOWN");assert.equal((await f.reviews.refresh(f.ctx,r.review_id)).comment_journal.status,"JOURNAL_UNKNOWN")};
+ for(const bad of [null,{...good,nodes:[]},{...good,nodes:good.nodes.map((n,i)=>i===4?{...n,digest:"f".repeat(64)}:n)},{...good,nodes:good.nodes.map((n,i)=>i===0?{...n,installation_ref:"f".repeat(64)}:n)},{...good,edges:good.edges.map((e,i)=>i===4?{...e,relation:"FORGED"}:e)}]){receipt.lineage=bad;await check()}
+ receipt.lineage=good;assert.equal((await readCommentJournal(f.store,p,r.review_id,f.deps.clock)).status,"HISTORICAL_OBSERVED_SUCCESS");
+ assert.equal((await f.writes.reconcile(f.ctx,r.request_id)).ok,true);
+ const reconciled=[...f.map.values()].find(v=>v.schema_version==="hae.comment.reconciliation.v1");reconciled.lineage=null;await check();assert.equal(f.posts(),1);
+});
