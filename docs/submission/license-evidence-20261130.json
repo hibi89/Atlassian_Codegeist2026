@@ -39,6 +39,17 @@
       "package_url": "https://app.unpkg.com/@atlaskit/platform-feature-flags@2.2.2/files/package.json",
       "listing_url": "https://app.unpkg.com/@atlaskit/platform-feature-flags@2.2.2",
       "status": "EXACT_CDN_PACKAGE_DECLARATION_AND_ROOT_LISTING_OBSERVED; NO_LICENSE_FILE_LISTED; PACKAGE_NOTICE_AND_LEGAL_CLEARANCE_UNVERIFIED"
+    },
+    {
+      "name": "iframe-resizer",
+      "version": "4.4.5",
+      "upstream_release_commit": "55f23929f00a7fd09e8d6f515c57c503cfce19a9",
+      "package_json_blob": "6563baf8db939270757d9d36a6de9111729886b5",
+      "readme_blob": "12d565a1ec45d95f284ffbe298ec544fdcb09889",
+      "license": "MIT",
+      "package_url": "https://github.com/davidjbradshaw/iframe-resizer/blob/55f23929f00a7fd09e8d6f515c57c503cfce19a9/package.json",
+      "readme_url": "https://github.com/davidjbradshaw/iframe-resizer/blob/55f23929f00a7fd09e8d6f515c57c503cfce19a9/README.md",
+      "status": "EXACT_RELEASE_DECLARATION_AND_README_COPYRIGHT_OBSERVED; LICENSE_LICENSE_MD_LICENSE_TXT_NOT_FOUND; PACKAGE_NOTICE_AND_LEGAL_CLEARANCE_UNVERIFIED"
     }
   ],
   "other_exact_cdn_attempts": "headers-utils@3.0.2, @statsig/client-core@3.30.2, @atlaskit/adf-schema-generator@4.0.4, @atlaskit/platform-feature-flags@0.3.0 inaccessible",
