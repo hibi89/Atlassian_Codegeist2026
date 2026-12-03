@@ -1,0 +1,80 @@
+// ISOLATED ONLY: not imported by the Forge resolver or existing admission.
+// All identity/permission observations must come from a trusted server adapter,
+// never bridge payload. No production authority is returned by this module.
+import {createHash,createPublicKey,verify} from "node:crypto";
+const hex=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
+const id=x=>typeof x==="string"&&/^[1-9][0-9]{0,29}$/.test(x);
+const ascii=x=>typeof x==="string"&&x.length>0&&x.length<=256&&/^[A-Za-z0-9:._/-]+$/.test(x);
+const hash=x=>createHash("sha256").update(JSON.stringify(x)).digest("hex");
+const fields=["schema_version","profile","audience","actor_ref","target_ref","nonce","issued_at","expires_at","enrollment_expires_at"];
+const exact=(x,keys)=>x&&Object.getPrototypeOf(x)===Object.prototype&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+const denied=code=>({ok:false,code,authorization:"NONE",execution:"DISABLED"});
+const success=(status,expires_at)=>({ok:true,status,expires_at,authorization:"NONE",execution:"DISABLED"});
+const MAX_GRANT=600000,MAX_ENROLLMENT=86400000,MAX_OBSERVATION=5000;
+export function judgeBinding(observation,now,{admin=false}={}){
+ if(!Number.isSafeInteger(now)||!Number.isSafeInteger(observation?.observed_at)||observation.observed_at>now||now-observation.observed_at>MAX_OBSERVATION||observation.environment_type!=="PRODUCTION"||![observation.app_ari,observation.environment_ari,observation.installation_ari,observation.install_context,observation.account_id].every(ascii)||!id(observation.project_id)||!id(observation.issue_id)||observation.browse_projects!==true||observation.issue_access!==true||(admin&&observation.administer_projects!==true))return null;
+ if(!observation.app_ari.startsWith("ari:")||!observation.environment_ari.startsWith("ari:")||!observation.installation_ari.startsWith("ari:")||!/^ari:cloud:jira::site\/[0-9a-f-]{36}$/i.test(observation.install_context))return null;
+ const audience=hash(["hae.judge.audience.v1",observation.app_ari,observation.environment_ari,observation.installation_ari,observation.install_context]);
+ return {audience,actor_ref:hash(["hae.judge.actor.v1",audience,observation.account_id]),target_ref:hash(["hae.judge.target.v1",audience,observation.project_id,observation.issue_id])};
+}
+function validGrant(g){
+ return exact(g,fields)&&g.schema_version==="hae.judge.grant.v1"&&g.profile==="SYNTHETIC_JUDGE"&&[g.audience,g.actor_ref,g.target_ref,g.nonce].every(hex)&&[g.issued_at,g.expires_at,g.enrollment_expires_at].every(Number.isSafeInteger)&&g.issued_at>=0&&g.expires_at>g.issued_at&&g.expires_at-g.issued_at<=MAX_GRANT&&g.enrollment_expires_at>=g.expires_at&&g.enrollment_expires_at-g.issued_at<=MAX_ENROLLMENT;
+}
+// Fixed field order, fixed schema, no algorithm selection from input.
+export function judgeGrantBytes(grant){
+ if(!validGrant(grant))throw Error("JUDGE_GRANT_INVALID");
+ return Buffer.from(JSON.stringify(fields.map(k=>grant[k])),"utf8");
+}
+function keyFor(pem){
+ if(typeof pem!=="string"||pem.length>1024||!/^-----BEGIN PUBLIC KEY-----\r?\n[A-Za-z0-9+/=\r\n]+-----END PUBLIC KEY-----\r?\n?$/.test(pem))return null;
+ try{const key=createPublicKey(pem);return key.asymmetricKeyType==="ed25519"?key:null}catch{return null}
+}
+function signed(grant,signature,key){
+ if(!key||!validGrant(grant)||typeof signature!=="string"||!/^[A-Za-z0-9_-]{86}$/.test(signature))return false;
+ try{const bytes=Buffer.from(signature,"base64url");return bytes.length===64&&bytes.toString("base64url")===signature&&verify(null,judgeGrantBytes(grant),key,bytes)}catch{return false}
+}
+function matches(binding,g){return binding&&binding.audience===g.audience&&binding.actor_ref===g.actor_ref&&binding.target_ref===g.target_ref}
+const enrollmentKey=(g)=>"cg:judge:isolated:"+g.audience+":"+g.nonce+":enrollment";
+const revokedKey=(g)=>"cg:judge:isolated:"+g.audience+":"+g.nonce+":revoked";
+// Storage interface: get returns undefined ONLY for confirmed absence;
+// throws on unknown. create must atomically fail if a key already exists.
+// No resolver, config switch, live store or write executor is attached.
+export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,observe,clock=Date.now}={}){
+ const key=enabled===true?keyFor(publicKey):null;
+ const available=()=>!!key&&typeof store?.get==="function"&&typeof store?.create==="function"&&typeof observe==="function";
+ const observed=async admin=>{const value=await observe();return judgeBinding(value,clock(),{admin})};
+ async function enroll(grant,signature){
+  if(!available())return denied("JUDGE_ISOLATED_DISABLED");
+  try{
+   if(!signed(grant,signature,key))return denied("JUDGE_SIGNATURE_OR_GRANT_INVALID");
+   // Copy verified data before the first await; a caller cannot mutate it.
+   const g=Object.freeze({...grant});
+   const initial=clock();if(!Number.isSafeInteger(initial)||initial<g.issued_at||initial>=g.expires_at)return denied("JUDGE_GRANT_EXPIRED_OR_NOT_YET_VALID");
+   if(!matches(await observed(true),g))return denied("JUDGE_SCOPE_OR_ADMIN_UNKNOWN");
+   if(await store.get(revokedKey(g))!==undefined)return denied("JUDGE_REVOKED_OR_UNKNOWN");
+   const created_at=clock();if(!Number.isSafeInteger(created_at)||created_at<initial||created_at>=g.expires_at)return denied("JUDGE_GRANT_EXPIRED_OR_NOT_YET_VALID");
+   const record={schema_version:"hae.judge.enrollment.v1",grant:g,signature,created_at};
+   // Never retry ambiguous or replayed reservation, even with same signature.
+   try{await store.create(enrollmentKey(g),record)}catch{return denied("JUDGE_REPLAY_OR_RESERVATION_UNKNOWN")}
+   if(await store.get(revokedKey(g))!==undefined)return denied("JUDGE_REVOKED_OR_UNKNOWN");
+   if(!matches(await observed(true),g)||clock()>=g.expires_at)return denied("JUDGE_POST_RESERVATION_UNKNOWN");
+   return success("ISOLATED_ENROLLMENT_VALIDATED",g.enrollment_expires_at);
+  }catch{return denied("JUDGE_STORAGE_OR_ACCESS_UNKNOWN")}
+ }
+ async function inspect(nonce){
+  if(!available())return denied("JUDGE_ISOLATED_DISABLED");
+  if(!hex(nonce))return denied("JUDGE_NONCE_INVALID");
+  try{
+   const binding=await observed(false);if(!binding)return denied("JUDGE_SCOPE_OR_ACCESS_UNKNOWN");
+   const probe={audience:binding.audience,nonce};
+   if(await store.get(revokedKey(probe))!==undefined)return denied("JUDGE_REVOKED_OR_UNKNOWN");
+   const r=await store.get(enrollmentKey(probe));
+   if(!exact(r,["schema_version","grant","signature","created_at"])||r.schema_version!=="hae.judge.enrollment.v1"||!signed(r.grant,r.signature,key)||r.grant.nonce!==nonce||!Number.isSafeInteger(r.created_at)||r.created_at<r.grant.issued_at||r.created_at>=r.grant.expires_at||!matches(binding,r.grant))return denied("JUDGE_ENROLLMENT_UNKNOWN");
+   if(!Number.isSafeInteger(clock())||clock()<r.created_at||clock()>=r.grant.enrollment_expires_at)return denied("JUDGE_ENROLLMENT_EXPIRED");
+   if(await store.get(revokedKey(probe))!==undefined)return denied("JUDGE_REVOKED_OR_UNKNOWN");
+   if(!matches(await observed(false),r.grant)||clock()>=r.grant.enrollment_expires_at)return denied("JUDGE_ACCESS_OR_EXPIRY_CHANGED");
+   return success("ISOLATED_ENROLLMENT_CURRENT",r.grant.enrollment_expires_at);
+  }catch{return denied("JUDGE_STORAGE_OR_ACCESS_UNKNOWN")}
+ }
+ return {enroll,inspect};
+}

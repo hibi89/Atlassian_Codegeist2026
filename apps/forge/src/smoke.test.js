@@ -127,3 +127,43 @@ test("bilingual bounded requests and clarification never grant write authority",
     const result=contextPreview(ctx,input);assert.equal(result.ok,false);assert.equal(result.code,code);assert.equal(result.draft,undefined);
   }
 });
+
+
+test("isolated judge grant: signed binding, default deny, replay, rights, expiry and revocation",async()=>{
+ const {generateKeyPairSync,sign}=await import("node:crypto");
+ const {judgeBinding,judgeGrantBytes,createIsolatedJudgeAdmission}=await import("./security/judge-admission.js");
+ const {publicKey,privateKey}=generateKeyPairSync("ed25519");
+ const pem=publicKey.export({type:"spki",format:"pem"});
+ let now=Date.parse("2026-12-03T03:00:00Z");
+ const valid={environment_type:"PRODUCTION",app_ari:"ari:cloud:ecosystem::app/test",environment_ari:"ari:cloud:ecosystem::environment/test",installation_ari:"ari:cloud:ecosystem::installation/test",install_context:"ari:cloud:jira::site/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",account_id:"judge-1",project_id:"100",issue_id:"200",browse_projects:true,issue_access:true,administer_projects:true};
+ let observation={...valid};
+ const rows=new Map();
+ const store={get:async k=>rows.get(k),create:async(k,v)=>{if(rows.has(k))throw Error("exists");rows.set(k,structuredClone(v))}};
+ const deps={publicKey:pem,store,observe:async()=>({...observation,observed_at:now}),clock:()=>now};
+ const makeGrant=(nonce="a".repeat(64))=>({schema_version:"hae.judge.grant.v1",profile:"SYNTHETIC_JUDGE",...judgeBinding({...valid,observed_at:now},now,{admin:true}),nonce,issued_at:now,expires_at:now+60000,enrollment_expires_at:now+3600000});
+ const signature=g=>sign(null,judgeGrantBytes(g),privateKey).toString("base64url");
+ const grant=makeGrant(),sig=signature(grant);
+ const disabled=createIsolatedJudgeAdmission(deps);
+ assert.equal((await disabled.enroll(grant,sig)).code,"JUDGE_ISOLATED_DISABLED");
+ assert.equal(rows.size,0);
+ const service=createIsolatedJudgeAdmission({...deps,enabled:true});
+ assert.equal((await service.enroll({...grant,nonce:"b".repeat(64)},sig)).code,"JUDGE_SIGNATURE_OR_GRANT_INVALID");
+ assert.equal((await service.enroll({...grant,extra:true},sig)).ok,false);
+ assert.equal((await service.enroll(grant,"x".repeat(86))).ok,false);
+ for(const patch of [{account_id:"other"},{issue_id:"201"},{project_id:"101"},{environment_type:"DEVELOPMENT"},{installation_ari:"ari:cloud:ecosystem::installation/other"},{administer_projects:false},{browse_projects:false},{issue_access:false}]){
+  observation={...valid,...patch};assert.equal((await service.enroll(grant,sig)).ok,false);assert.equal(rows.size,0);
+ }
+ observation={...valid};
+ const pair=await Promise.all([service.enroll(grant,sig),service.enroll(grant,sig)]);
+ assert.equal(pair.filter(x=>x.ok).length,1);assert.equal(rows.size,1);assert.ok(pair.every(x=>x.authorization==="NONE"&&x.execution==="DISABLED"));
+ assert.equal((await service.inspect(grant.nonce)).status,"ISOLATED_ENROLLMENT_CURRENT");
+ observation={...valid,account_id:"other"};assert.equal((await service.inspect(grant.nonce)).ok,false);
+ observation={...valid,issue_access:false};assert.equal((await service.inspect(grant.nonce)).ok,false);
+ observation={...valid};
+ const key=[...rows.keys()][0],saved=rows.get(key);
+ rows.set(key,{...saved,grant:{...saved.grant,enrollment_expires_at:saved.grant.enrollment_expires_at+1}});assert.equal((await service.inspect(grant.nonce)).ok,false);rows.set(key,saved);
+ const unknown=createIsolatedJudgeAdmission({...deps,enabled:true,store:{...store,get:async()=>{throw Error("unknown")}}});assert.equal((await unknown.inspect(grant.nonce)).ok,false);
+ rows.set(key.replace(/:enrollment$/,":revoked"),{revoked:true});assert.equal((await service.inspect(grant.nonce)).code,"JUDGE_REVOKED_OR_UNKNOWN");
+ const other=makeGrant("c".repeat(64)),otherSig=signature(other);now=other.expires_at;assert.equal((await service.enroll(other,otherSig)).ok,false);
+ const fresh=makeGrant("d".repeat(64));assert.equal((await service.enroll(fresh,signature(fresh))).ok,true);now=fresh.enrollment_expires_at;assert.equal((await service.inspect(fresh.nonce)).code,"JUDGE_ENROLLMENT_EXPIRED");
+});
