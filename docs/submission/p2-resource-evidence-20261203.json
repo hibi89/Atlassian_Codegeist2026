@@ -1,0 +1,378 @@
+{
+  "date_kst": "2026-12-03",
+  "source_sha": "2514f19bfbfc019e8c4201d71089b78cf5973687",
+  "workflow_run": 47048967677,
+  "first_job": {
+    "id": 144055730750,
+    "result": "FAIL",
+    "reason": "Chrome version query timed out; native tests passed"
+  },
+  "retry_job": {
+    "id": 144056122178,
+    "result": "SUCCESS"
+  },
+  "tests": {
+    "smoke": 125,
+    "regression": 71,
+    "submission": 4,
+    "fail": 0,
+    "skip": 0
+  },
+  "usage": {
+    "schema_version": "hae.synthetic.kvs.usage.v1",
+    "scope": "ONE_SYNTHETIC_INSTALLATION_ABC_DAY",
+    "empty_read_proxy_bytes": 1024,
+    "actions_including_denials": 25,
+    "totals": {
+      "read_value_bytes": 532736,
+      "write_value_bytes": 76909,
+      "empty_reads": 237,
+      "read_requests": 482,
+      "write_requests": 71
+    },
+    "peak": {
+      "read_value_bytes": 51420,
+      "write_value_bytes": 17401
+    },
+    "per_action": [
+      {
+        "operation": "binding",
+        "read_value_bytes": 5120,
+        "write_value_bytes": 57,
+        "empty_reads": 5,
+        "read_requests": 5,
+        "write_requests": 1
+      },
+      {
+        "operation": "enroll",
+        "read_value_bytes": 7225,
+        "write_value_bytes": 871,
+        "empty_reads": 7,
+        "read_requests": 8,
+        "write_requests": 3
+      },
+      {
+        "operation": "saveCurrentReview",
+        "read_value_bytes": 13973,
+        "write_value_bytes": 17209,
+        "empty_reads": 12,
+        "read_requests": 17,
+        "write_requests": 5
+      },
+      {
+        "operation": "prepareReadOnlyReport",
+        "read_value_bytes": 29134,
+        "write_value_bytes": 869,
+        "empty_reads": 10,
+        "read_requests": 20,
+        "write_requests": 2
+      },
+      {
+        "operation": "approveReadOnlyReport",
+        "read_value_bytes": 30913,
+        "write_value_bytes": 834,
+        "empty_reads": 11,
+        "read_requests": 21,
+        "write_requests": 2
+      },
+      {
+        "operation": "generateReadOnlyReport",
+        "read_value_bytes": 51228,
+        "write_value_bytes": 6160,
+        "empty_reads": 24,
+        "read_requests": 46,
+        "write_requests": 10
+      },
+      {
+        "operation": "readSavedGraph",
+        "read_value_bytes": 36825,
+        "write_value_bytes": 57,
+        "empty_reads": 10,
+        "read_requests": 29,
+        "write_requests": 1
+      },
+      {
+        "operation": "saveCurrentReview",
+        "read_value_bytes": 13973,
+        "write_value_bytes": 17401,
+        "empty_reads": 12,
+        "read_requests": 17,
+        "write_requests": 5
+      },
+      {
+        "operation": "prepareReadOnlyReport",
+        "read_value_bytes": 29326,
+        "write_value_bytes": 869,
+        "empty_reads": 10,
+        "read_requests": 20,
+        "write_requests": 2
+      },
+      {
+        "operation": "approveReadOnlyReport",
+        "read_value_bytes": 29114,
+        "write_value_bytes": 834,
+        "empty_reads": 9,
+        "read_requests": 20,
+        "write_requests": 2
+      },
+      {
+        "operation": "generateReadOnlyReport",
+        "read_value_bytes": 51420,
+        "write_value_bytes": 6160,
+        "empty_reads": 24,
+        "read_requests": 46,
+        "write_requests": 10
+      },
+      {
+        "operation": "readSavedGraph",
+        "read_value_bytes": 37074,
+        "write_value_bytes": 57,
+        "empty_reads": 10,
+        "read_requests": 30,
+        "write_requests": 1
+      },
+      {
+        "operation": "saveCurrentReview",
+        "read_value_bytes": 11015,
+        "write_value_bytes": 17212,
+        "empty_reads": 9,
+        "read_requests": 16,
+        "write_requests": 5
+      },
+      {
+        "operation": "prepareReadOnlyReport",
+        "read_value_bytes": 30104,
+        "write_value_bytes": 869,
+        "empty_reads": 11,
+        "read_requests": 20,
+        "write_requests": 2
+      },
+      {
+        "operation": "approveReadOnlyReport",
+        "read_value_bytes": 29949,
+        "write_value_bytes": 834,
+        "empty_reads": 10,
+        "read_requests": 21,
+        "write_requests": 2
+      },
+      {
+        "operation": "generateReadOnlyReport",
+        "read_value_bytes": 50207,
+        "write_value_bytes": 6160,
+        "empty_reads": 23,
+        "read_requests": 45,
+        "write_requests": 10
+      },
+      {
+        "operation": "readSavedGraph",
+        "read_value_bytes": 37852,
+        "write_value_bytes": 57,
+        "empty_reads": 11,
+        "read_requests": 30,
+        "write_requests": 1
+      },
+      {
+        "operation": "executeDemoComment",
+        "read_value_bytes": 5081,
+        "write_value_bytes": 57,
+        "empty_reads": 4,
+        "read_requests": 9,
+        "write_requests": 1
+      },
+      {
+        "operation": "generateReadOnlyReport",
+        "read_value_bytes": 4057,
+        "write_value_bytes": 57,
+        "empty_reads": 3,
+        "read_requests": 8,
+        "write_requests": 1
+      },
+      {
+        "operation": "readCurrentIssue",
+        "read_value_bytes": 3186,
+        "write_value_bytes": 57,
+        "empty_reads": 3,
+        "read_requests": 5,
+        "write_requests": 1
+      },
+      {
+        "operation": "foreign_actor_denied",
+        "read_value_bytes": 3894,
+        "write_value_bytes": 57,
+        "empty_reads": 3,
+        "read_requests": 7,
+        "write_requests": 1
+      },
+      {
+        "operation": "readCurrentIssue",
+        "read_value_bytes": 6919,
+        "write_value_bytes": 57,
+        "empty_reads": 5,
+        "read_requests": 12,
+        "write_requests": 1
+      },
+      {
+        "operation": "readCurrentIssue",
+        "read_value_bytes": 7943,
+        "write_value_bytes": 57,
+        "empty_reads": 6,
+        "read_requests": 13,
+        "write_requests": 1
+      },
+      {
+        "operation": "readCurrentIssue",
+        "read_value_bytes": 6976,
+        "write_value_bytes": 57,
+        "empty_reads": 5,
+        "read_requests": 13,
+        "write_requests": 1
+      },
+      {
+        "operation": "readCurrentIssue",
+        "read_value_bytes": 228,
+        "write_value_bytes": 0,
+        "empty_reads": 0,
+        "read_requests": 4,
+        "write_requests": 0
+      }
+    ],
+    "platform_billing": "NOT_MEASURED"
+  },
+  "abc": {
+    "journeys": 3,
+    "admission_slots": 24,
+    "peak_physical_reads": 46,
+    "peak_physical_writes": 10,
+    "live_forge": "NOT_RUN",
+    "transport": "SYNTHETIC"
+  },
+  "benchmark": [
+    {
+      "scenario": "unchanged",
+      "pairs": 20,
+      "full_ms": 35.419,
+      "selective_ms": 62.012,
+      "reused_groups": 8,
+      "decision_equal": true
+    },
+    {
+      "scenario": "changed",
+      "pairs": 20,
+      "full_ms": 30.786,
+      "selective_ms": 40.262,
+      "reused_groups": 4,
+      "decision_equal": true
+    },
+    {
+      "scenario": "denied",
+      "pairs": 20,
+      "full_ms": 14.954,
+      "selective_ms": 15.097,
+      "reused_groups": 0,
+      "decision_equal": true
+    }
+  ],
+  "browser": {
+    "ok": true,
+    "scope": "LOCAL_SYNTHETIC_REPLAY_INTERACTIONS_ONLY",
+    "cases": [
+      {
+        "scenario": "stable",
+        "view": "issue",
+        "checks": [
+          "KEYBOARD_READ",
+          "PREVIEW",
+          "SAVE",
+          "RECHECK",
+          "DECISION_DELTA",
+          "NO_PAGE_OVERFLOW"
+        ]
+      },
+      {
+        "scenario": "changed",
+        "view": "issue",
+        "checks": [
+          "KEYBOARD_READ",
+          "PREVIEW",
+          "SAVE",
+          "RECHECK",
+          "DECISION_DELTA",
+          "NO_PAGE_OVERFLOW",
+          "NEW_REVIEW_ID",
+          "FRESH_APPROVAL_NOTICE"
+        ]
+      },
+      {
+        "scenario": "changed",
+        "view": "project",
+        "checks": [
+          "KEYBOARD_LOAD",
+          "THREE_ROWS",
+          "REPORT_FILTER_EMPTY",
+          "NO_PAGE_OVERFLOW"
+        ]
+      },
+      {
+        "scenario": "conflict",
+        "view": "issue",
+        "checks": [
+          "KEYBOARD_READ",
+          "CONFLICT_VISIBLE"
+        ]
+      },
+      {
+        "scenario": "denied",
+        "view": "issue",
+        "checks": [
+          "KEYBOARD_READ",
+          "DENIAL_VISIBLE"
+        ]
+      },
+      {
+        "scenario": "judge-recovery",
+        "view": "issue",
+        "checks": [
+          "LOST_RESPONSE_VISIBLE",
+          "EXACT_NONCE_RETAINED",
+          "GRANT_CLEARED",
+          "EXPLICIT_VERIFY_NO_ACTIVATION",
+          "NO_PAGE_OVERFLOW"
+        ]
+      }
+    ],
+    "live_forge": "NOT_RUN",
+    "reference_comparison": "NOT_RUN",
+    "independent_ux": "NOT_RUN"
+  },
+  "projection": {
+    "basis": "repeat this exact synthetic fixture workload once per day for 31 days, decimal GB; not bound or billing forecast",
+    "days": 31,
+    "read_bytes": 16514816,
+    "write_bytes": 2384179,
+    "official_monthly_free_read_gb": 0.1,
+    "official_monthly_free_write_gb": 0.1,
+    "official_price_source": "https://developer.atlassian.com/platform/forge/forge-platform-pricing/",
+    "checked_kst": "2026-12-03",
+    "actual_console": "NOT_RUN"
+  },
+  "p1": {
+    "implemented_unverified": 28,
+    "total": 28
+  },
+  "p2": {
+    "pass": 1,
+    "partial": 11,
+    "not_run": 3,
+    "weighted": "UNASSESSED"
+  },
+  "live_forge": "NOT_RUN",
+  "independent_review": "NOT_RUN",
+  "pdf_draft": {
+    "filename": "HAE_TrustFlow_Codegeist2026_Evidence_Brief_20261203.pdf",
+    "pages": 5,
+    "bytes": 94497,
+    "sha256": "17795de159bcf368b3085973b76327793df7523c4948539a017e3687d992b0bc",
+    "delivery": "LOCAL_CHAT_ARTIFACT_ONLY",
+    "published": false
+  }
+}

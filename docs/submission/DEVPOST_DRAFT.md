@@ -38,3 +38,7 @@ Rules: https://codegeist2026.devpost.com/rules (checked 2026-11-24 KST). Do not 
 
 ## Supplementary evidence draft (2026-11-30)
 See [PDF content brief](PDF_DRAFT_20261130.md), [downloaded artifact verification](downloaded-artifact-verification-20261130.json), and [exact-version rights evidence](license-evidence-20261130.json). These are not live acceptance or legal clearance. All publication gates remain HOLD.
+
+
+## 2026-12-03 — current evidence supplement (not submitted)
+Exact source 2514f19bfbfc019e8c4201d71089b78cf5973687, [CI 47048967677](https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47048967677) successful retry, 125 smoke +71 regression +4 submission =200 PASS, six offline Chrome scenarios. First attempt native tests passed but Chrome version query timed out. P1 28/28 candidates, P2 1 PASS / 11 PARTIAL / 3 NOT_RUN, weighted UNASSESSED. Signed synthetic judge integration exists; live judge installation and enrollment NOT_RUN. Three Korean-intent report journeys exercise real core against synthetic transports; not a full live A/B/C demonstration. See [measured usage and comparison](p2-resource-evidence-20261203.json) and [judge access packet](JUDGE_ACCESS_RUNBOOK_20261203.md). 60/60 paired decisions agree, no measured speed advantage. No free-tier guarantee. Current enrollment expires after at most 24h; secure access during official January/February judging needs a confirmed process. Installation link, independent review, actual footage and final submission remain HOLD. Supplementary PDF delivered locally, not uploaded/public.
