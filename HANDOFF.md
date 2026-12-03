@@ -1,5 +1,8 @@
 # Handoff — Codegeist 2026 (2026-11-24 KST)
 
+## 2026-12-03 KST — SWU-28 bilingual intent implementation candidate
+Source SHA f8d59f5cb377eb5753dc8e55ded1d3beed2b15e6; CG-25/02/05/11. Existing resolver template path expanded via exact finite English/Korean phrases, fail-closed negation/ambiguity/unsupported input, bilingual help and recognized intent ID in issue panel. Local V8 48 assertions PASS on fetched template/context and new test body (not native full suite); native smoke/React build Actions run 47034140333 in progress at observation. Live Forge, browser, independent reviews NOT_RUN. P1 26/28 candidates; P2 historical 2 PASS/10 PARTIAL/3 NOT_RUN; new acceptance NOT_RUN; weighted UNASSESSED. SWU-27 next read-only Decision Delta; SWU-26 isolated policy only, security/activation HOLD. Reference selection pending; no visual acceptance, deployment, permission, paid call or main merge. No failed SWU attempt recorded.
+
 ## 2026-12-03 KST — reference fidelity workflow CG-DEC-20261203-02
 Owner requested frontend reference decomposition → code → actual screenshot comparison → targeted corrections. Adopt docs/FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md as controlling UX execution protocol; final reference not selected, tooling pending, screenshot comparison/live Forge/independent UX NOT_RUN. Existing 25/28 implementation candidates and historical P2 gates preserved. No code, deployment, scope change or new acceptance credit. Continue other READY work; once reference selected, implement token/component spec and deterministic visual harness; defer real Forge browser checks to owner PC batch unless immediate safety requirement. Baseline 36107d540fc57e023c71d66c1a327e69fb80f14f.
 
