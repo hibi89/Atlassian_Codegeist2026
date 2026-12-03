@@ -271,3 +271,34 @@ test("isolated judge transport uses shared quota, strict payloads and conditiona
  const key=[...rows.keys()].find(k=>k.endsWith(":revoked"));rows.get(key).expireTime=new Date(now).toISOString();
  await assert.rejects(store.get(key),/EXPIRY_UNKNOWN/);
 });
+
+
+test("offline owner CLI writes exclusive private artifacts outside repository and verifies original grant",async()=>{
+ const {generateKeyPairSync}=await import("node:crypto");
+ const {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync}=await import("node:fs");
+ const {tmpdir}=await import("node:os");const {join}=await import("node:path");
+ const {runOwnerCommand,parseOwnerArgs}=await import("./security/judge-owner-cli.mjs");
+ const tmp=mkdtempSync(join(tmpdir(),"cg-judge-owner-"));
+ try{
+  const root=join(tmp,"repo");mkdirSync(root);
+  const {privateKey}=generateKeyPairSync("ed25519");
+  const key=join(tmp,"private.pem");writeFileSync(key,privateKey.export({type:"pkcs8",format:"pem"}),{mode:0o600});
+  const binding={audience:"a".repeat(64),actor_ref:"b".repeat(64),target_ref:"c".repeat(64)};
+  const input=join(tmp,"binding.json"),grantFile=join(tmp,"grant.json"),revocationFile=join(tmp,"revocation.json");
+  writeFileSync(input,JSON.stringify(binding));
+  const clock=()=>Date.parse("2026-12-03T03:00:00Z");
+  const args=(op,src,out,target=binding.target_ref)=>[op,"--input",src,"--key-file",key,"--output",out,"--confirm-target",target,"--confirm-offline-private-files"];
+  assert.equal(parseOwnerArgs(args("issue",input,grantFile).slice(0,-1)),null);
+  assert.throws(()=>runOwnerCommand(args("issue",input,grantFile,"d".repeat(64)),{root,clock}),/BINDING_INVALID/);
+  assert.throws(()=>runOwnerCommand(args("issue",input,join(root,"grant.json")),{root,clock}),/INSIDE_REPO/);
+  assert.equal(runOwnerCommand(args("issue",input,grantFile),{root,clock}).status,"OFFLINE_GRANT_FILE_CREATED");
+  const original=readFileSync(grantFile,"utf8");
+  assert.throws(()=>runOwnerCommand(args("issue",input,grantFile),{root,clock}),/EEXIST/);
+  assert.equal(readFileSync(grantFile,"utf8"),original);
+  assert.equal(runOwnerCommand(args("revoke",grantFile,revocationFile),{root,clock}).status,"OFFLINE_REVOCATION_FILE_CREATED");
+  const grant=JSON.parse(original),revocation=JSON.parse(readFileSync(revocationFile,"utf8"));
+  assert.equal(revocation.revocation.nonce,grant.grant.nonce);assert.equal(revocation.grant_signature,grant.signature);
+  const modified=join(tmp,"modified.json");writeFileSync(modified,JSON.stringify({...grant,grant:{...grant.grant,actor_ref:"e".repeat(64)}}));
+  assert.throws(()=>runOwnerCommand(args("revoke",modified,join(tmp,"bad.json")),{root,clock}),/SIGNATURE_INVALID/);
+ }finally{rmSync(tmp,{recursive:true,force:true})}
+});
