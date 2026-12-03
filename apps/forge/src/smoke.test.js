@@ -442,3 +442,18 @@ test("judge source scope rejects foreign linked project, missing project, oversi
  assert.equal((await judgeProjectResponse({status:200,text:async()=>"x".repeat(131073)},"100")).status,413);
  assert.equal((await judgeProjectResponse({status:200,text:async()=>"{bad"},"100")).status,403);
 });
+
+test("P2 judge UI gate fails closed at exact enrollment deadline, on lost access and malformed deadline",async()=>{
+ const {judgeSessionCurrent,environmentReadiness,unresolvedCommentId}=await import("./ui/request-state.js");
+ const now=1000,s={current:true,expires:1001};
+ assert.equal(judgeSessionCurrent(s,now),true);
+ assert.equal(judgeSessionCurrent(s,1001),false);
+ for(const invalid of [null,{current:false,expires:1001},{current:true,expires:Infinity},{current:true,expires:1000},{current:true,expires:"1001"},{current:true,expires:8640000000000001}])assert.equal(judgeSessionCurrent(invalid,now),false);
+ const safety={ok:true,environment:"SYNTHETIC_JUDGE",judge_enrollment_current:true,judge_expires_at:1001};
+ assert.equal(environmentReadiness(safety,now).ready,true);
+ assert.deepEqual(environmentReadiness(safety,1001),{ready:false,code:"JUDGE_ADMISSION_CHANGED"});
+ assert.equal(environmentReadiness({...safety,judge_enrollment_current:false},now).ready,false);
+ const id="a".repeat(64);
+ assert.equal(unresolvedCommentId("","executeDemoComment",id,{ok:false,code:"JUDGE_OUTCOME_ACCESS_UNKNOWN"}),id);
+ assert.equal(unresolvedCommentId(id,"reconcileDemoComment",id,{ok:false,code:"JUDGE_ADMISSION_CHANGED"}),id);
+});
