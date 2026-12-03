@@ -25,6 +25,18 @@ export function judgeGrantBytes(grant){
  if(!validGrant(grant))throw Error("JUDGE_GRANT_INVALID");
  return Buffer.from(JSON.stringify(fields.map(k=>grant[k])),"utf8");
 }
+const revokeFields=["schema_version","audience","actor_ref","target_ref","nonce","grant_digest","issued_at","expires_at"];
+function validRevocation(v){
+ return exact(v,revokeFields)&&v.schema_version==="hae.judge.revocation.v1"&&[v.audience,v.actor_ref,v.target_ref,v.nonce,v.grant_digest].every(hex)&&Number.isSafeInteger(v.issued_at)&&Number.isSafeInteger(v.expires_at)&&v.issued_at>=0&&v.expires_at>v.issued_at&&v.expires_at-v.issued_at<=MAX_GRANT;
+}
+export function judgeRevocationBytes(v){
+ if(!validRevocation(v))throw Error("JUDGE_REVOCATION_INVALID");
+ return Buffer.from(JSON.stringify(revokeFields.map(k=>v[k])),"utf8");
+}
+export function judgeGrantDigest(g){
+ if(!validGrant(g))throw Error("JUDGE_GRANT_INVALID");
+ return createHash("sha256").update(judgeGrantBytes(g)).digest("hex");
+}
 function keyFor(pem){
  if(typeof pem!=="string"||pem.length>1024||!/^-----BEGIN PUBLIC KEY-----\r?\n[A-Za-z0-9+/=\r\n]+-----END PUBLIC KEY-----\r?\n?$/.test(pem))return null;
  try{const key=createPublicKey(pem);return key.asymmetricKeyType==="ed25519"?key:null}catch{return null}
@@ -32,6 +44,10 @@ function keyFor(pem){
 function signed(grant,signature,key){
  if(!key||!validGrant(grant)||typeof signature!=="string"||!/^[A-Za-z0-9_-]{86}$/.test(signature))return false;
  try{const bytes=Buffer.from(signature,"base64url");return bytes.length===64&&bytes.toString("base64url")===signature&&verify(null,judgeGrantBytes(grant),key,bytes)}catch{return false}
+}
+function signedRevocation(v,signature,key){
+ if(!key||!validRevocation(v)||typeof signature!=="string"||!/^[A-Za-z0-9_-]{86}$/.test(signature))return false;
+ try{const bytes=Buffer.from(signature,"base64url");return bytes.length===64&&bytes.toString("base64url")===signature&&verify(null,judgeRevocationBytes(v),key,bytes)}catch{return false}
 }
 function matches(binding,g){return binding&&binding.audience===g.audience&&binding.actor_ref===g.actor_ref&&binding.target_ref===g.target_ref}
 const reservationDigest=r=>hash([r.schema_version,fields.map(k=>r.grant[k]),r.signature,r.created_at]);
@@ -86,5 +102,33 @@ export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,obse
    return success("ISOLATED_ENROLLMENT_CURRENT",r.grant.enrollment_expires_at);
   }catch{return denied("JUDGE_STORAGE_OR_ACCESS_UNKNOWN")}
  }
- return {enroll,inspect};
+ // Owner-signed revocation can be delivered by a scoped project admin even
+ // if the enrolled actor has lost access. No permission is granted by it.
+ // The marker may precede enrollment: a revoked nonce cannot be enrolled.
+ async function revoke(grant,grantSignature,revocation,signature){
+  if(!available())return denied("JUDGE_ISOLATED_DISABLED");
+  try{
+   if(!signed(grant,grantSignature,key)||!signedRevocation(revocation,signature,key))return denied("JUDGE_REVOCATION_SIGNATURE_INVALID");
+   const g=Object.freeze({...grant}),v=Object.freeze({...revocation});
+   if(!matches(v,g)||v.nonce!==g.nonce||v.grant_digest!==judgeGrantDigest(g))return denied("JUDGE_REVOCATION_BINDING_INVALID");
+   const now=clock();
+   if(!Number.isSafeInteger(now)||now<v.issued_at||now>=v.expires_at||now>=g.enrollment_expires_at)return denied("JUDGE_REVOCATION_EXPIRED");
+   const scope=await observed(true);
+   if(!scope||scope.audience!==g.audience||scope.target_ref!==g.target_ref)return denied("JUDGE_REVOCATION_SCOPE_UNKNOWN");
+   const markerKey=revokedKey(g);
+   const validMarker=m=>exact(m,["schema_version","revocation","signature","recorded_at"])&&m.schema_version==="hae.judge.revoked.v1"&&signedRevocation(m.revocation,m.signature,key)&&matches(m.revocation,g)&&m.revocation.nonce===g.nonce&&m.revocation.grant_digest===judgeGrantDigest(g)&&Number.isSafeInteger(m.recorded_at)&&m.recorded_at>=m.revocation.issued_at&&m.recorded_at<m.revocation.expires_at&&m.recorded_at<g.enrollment_expires_at&&m.recorded_at<=clock();
+   let existing=await store.get(markerKey);
+   if(existing!==undefined)return validMarker(existing)?success("ISOLATED_REVOCATION_CONFIRMED",g.enrollment_expires_at):denied("JUDGE_REVOCATION_OUTCOME_UNKNOWN");
+   const recorded_at=clock();
+   if(!Number.isSafeInteger(recorded_at)||recorded_at<now||recorded_at>=v.expires_at||recorded_at>=g.enrollment_expires_at)return denied("JUDGE_REVOCATION_EXPIRED");
+   const marker={schema_version:"hae.judge.revoked.v1",revocation:v,signature,recorded_at};
+   try{await store.create(markerKey,marker)}catch{/* Read back; never blindly repeat the conditional write. */}
+   existing=await store.get(markerKey);
+   if(!validMarker(existing))return denied("JUDGE_REVOCATION_OUTCOME_UNKNOWN");
+   const latest=await observed(true);
+   if(!latest||latest.audience!==g.audience||latest.target_ref!==g.target_ref)return denied("JUDGE_REVOCATION_ACCESS_CHANGED");
+   return success("ISOLATED_REVOCATION_CONFIRMED",g.enrollment_expires_at);
+  }catch{return denied("JUDGE_STORAGE_OR_ACCESS_UNKNOWN")}
+ }
+ return {enroll,inspect,revoke};
 }

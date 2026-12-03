@@ -197,3 +197,37 @@ test("isolated judge observer uses server context, exact immutable IDs and scope
  const noBrowse=await readJudgeObservation(ctx,{...deps,readIssuePermissions:async()=>response({permissions:{BROWSE_PROJECTS:perm("BROWSE_PROJECTS",false)}})});assert.equal(judgeBinding(noBrowse,now),null);
  assert.equal(await readJudgeObservation(ctx,{...deps,readIssuePermissions:async()=>{now+=5001;return response({permissions:{BROWSE_PROJECTS:perm("BROWSE_PROJECTS")}})}}),null);
 });
+
+
+test("isolated owner signing and revocation flow, including pre-enrollment revocation and lost acknowledgement",async()=>{
+ const {generateKeyPairSync}=await import("node:crypto");
+ const {judgeBinding,createIsolatedJudgeAdmission}=await import("./security/judge-admission.js");
+ const {signJudgeGrant,signJudgeRevocation}=await import("./security/judge-owner-signing.js");
+ const {publicKey,privateKey}=generateKeyPairSync("ed25519"),pem=publicKey.export({type:"spki",format:"pem"});
+ let now=Date.parse("2026-12-03T03:00:00Z");
+ const valid={environment_type:"PRODUCTION",app_ari:"ari:cloud:ecosystem::app/test",environment_ari:"ari:cloud:ecosystem::environment/test",installation_ari:"ari:cloud:ecosystem::installation/test",install_context:"ari:cloud:jira::site/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",account_id:"judge-1",project_id:"100",issue_id:"200",browse_projects:true,issue_access:true,administer_projects:true};
+ let observation={...valid};
+ const rows=new Map();let loseAck=false;
+ const store={get:async k=>rows.get(k),create:async(k,v)=>{if(rows.has(k))throw Error("exists");rows.set(k,structuredClone(v));if(loseAck&&k.endsWith(":revoked"))throw Error("lost acknowledgement")}};
+ const service=createIsolatedJudgeAdmission({enabled:true,publicKey:pem,store,observe:async()=>({...observation,observed_at:now}),clock:()=>now});
+ const binding=judgeBinding({...valid,observed_at:now},now,{admin:true});
+ const issue=()=>signJudgeGrant({binding,privateKey,issuedAt:now,confirm:true});
+ const revoke=g=>signJudgeRevocation({grant:g,privateKey,issuedAt:now,confirm:true});
+ assert.throws(()=>signJudgeGrant({binding,privateKey,issuedAt:now}),/CONFIRMATION/);
+ assert.throws(()=>signJudgeGrant({binding,privateKey:publicKey,issuedAt:now,confirm:true}),/KEY_INVALID/);
+ const a=issue(),b=issue();assert.notEqual(a.grant.nonce,b.grant.nonce);
+ const rv=revoke(a.grant);
+ assert.equal((await service.revoke(a.grant,a.signature,{...rv.revocation,nonce:b.grant.nonce},rv.signature)).ok,false);
+ assert.equal((await service.revoke(b.grant,b.signature,rv.revocation,rv.signature)).ok,false);
+ observation={...valid,issue_id:"201"};assert.equal((await service.revoke(a.grant,a.signature,rv.revocation,rv.signature)).ok,false);
+ observation={...valid,administer_projects:false};assert.equal((await service.revoke(a.grant,a.signature,rv.revocation,rv.signature)).ok,false);
+ observation={...valid,account_id:"admin-2"};loseAck=true;
+ assert.equal((await service.revoke(a.grant,a.signature,rv.revocation,rv.signature)).status,"ISOLATED_REVOCATION_CONFIRMED");
+ assert.equal((await service.revoke(a.grant,a.signature,rv.revocation,rv.signature)).status,"ISOLATED_REVOCATION_CONFIRMED");
+ observation={...valid};assert.equal((await service.enroll(a.grant,a.signature)).code,"JUDGE_REVOKED_OR_UNKNOWN");
+ assert.equal((await service.enroll(b.grant,b.signature)).ok,true);
+ const rb=revoke(b.grant);assert.equal((await service.revoke(b.grant,b.signature,rb.revocation,rb.signature)).ok,true);
+ assert.equal((await service.inspect(b.grant.nonce)).code,"JUDGE_REVOKED_OR_UNKNOWN");
+ const c=issue(),rc=revoke(c.grant);now=rc.revocation.expires_at;
+ assert.equal((await service.revoke(c.grant,c.signature,rc.revocation,rc.signature)).code,"JUDGE_REVOCATION_EXPIRED");
+});
