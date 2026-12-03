@@ -1,4 +1,4 @@
-// ISOLATED ONLY: not imported by the Forge resolver or existing admission.
+// Separate judge admission; existing development admission is untouched.
 // All identity/permission observations must come from a trusted server adapter,
 // never bridge payload. No production authority is returned by this module.
 import {createHash,createPublicKey,verify} from "node:crypto";
@@ -56,7 +56,7 @@ const confirmedKey=(g)=>"cg:judge:isolated:"+g.audience+":"+g.nonce+":confirmed"
 const revokedKey=(g)=>"cg:judge:isolated:"+g.audience+":"+g.nonce+":revoked";
 // Storage interface: get returns undefined ONLY for confirmed absence;
 // throws on unknown. create must atomically fail if a key already exists.
-// No resolver, config switch, live store or write executor is attached.
+// The caller must supply a scoped, bounded store and server observations.
 export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,observe,clock=Date.now}={}){
  const key=enabled===true?keyFor(publicKey):null;
  const available=()=>!!key&&typeof store?.get==="function"&&typeof store?.create==="function"&&typeof observe==="function";

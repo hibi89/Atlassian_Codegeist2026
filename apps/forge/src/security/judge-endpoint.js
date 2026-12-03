@@ -1,4 +1,4 @@
-// Isolated transport boundary, NOT mounted in the product resolver.
+// Judge transport boundary; mounted only by default-off server configuration.
 // No production activation, environment variables or existing policy changes.
 import {createPublicKey} from "node:crypto";
 import {createIsolatedJudgeAdmission,judgeBinding,judgeGrantBytes,judgeRevocationBytes} from "./judge-admission.js";
@@ -47,7 +47,7 @@ function validPayload(operation,payload){
 }
 // Dependencies are exclusively server-provided. Payload never selects profile,
 // key, storage, clock, context, permissions or operation outside this allowlist.
-// A future integration must share the installation daily cap with business
+// The runtime shares the installation daily cap with business
 // operations and perform current enrollment/rights checks before each effect.
 export function createIsolatedJudgeEndpoint({enabled=false,publicKey,kvs,observe,clock=Date.now}={}){
  const ready=enabled===true&&validKey(publicKey)&&typeof kvs?.get==="function"&&typeof kvs?.set==="function"&&typeof observe==="function";

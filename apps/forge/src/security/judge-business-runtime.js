@@ -35,7 +35,6 @@ export function boundedJudgeKvs(kvs){
 }
 export function judgeBusinessStore(store,nonce){
  if(!hex(nonce))throw Error("JUDGE_NONCE_INVALID");
- const allowed=key=>typeof key==="string"&&/^cg:[a-z0-9-]+:[a-f0-9:]+$/.test(key);
  // Service keys contain literal suffixes such as snapshot/receipt/record.
  const scoped=key=>{
   if(typeof key!=="string"||key.length>400||!/^cg:[a-z0-9:-]+$/.test(key))throw Error("JUDGE_BUSINESS_KEY_INVALID");
@@ -70,7 +69,7 @@ export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,
    let expires=0;
    const checkAdmission=async()=>{
     const status=await service.inspect(nonce);
-    if(status?.ok!==true||status.status!=="ISOLATED_ENROLLMENT_CURRENT"||!identity||!Number.isSafeInteger(status.expires_at)||status.expires_at<=clock())return false;
+    if(status?.ok!==true||status.status!=="ISOLATED_ENROLLMENT_CURRENT"||!identity||!Number.isSafeInteger(status.expires_at)||status.expires_at<=clock()){expires=0;return false;}
     if(expires&&expires!==status.expires_at)return false;
     expires=status.expires_at;return true;
    };

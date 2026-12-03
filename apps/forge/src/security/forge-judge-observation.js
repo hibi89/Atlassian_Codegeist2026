@@ -1,4 +1,4 @@
-// Isolated feasibility adapter. No current resolver imports this module.
+// Server-only judge observation adapter. No client-supplied identity.
 // All reads are asUser, fixed Jira paths, metadata only, no new scope or write.
 import apiModule,{route,getAppContext} from "@forge/api";
 import {resolveForgeApi} from "../forge-interop.js";
