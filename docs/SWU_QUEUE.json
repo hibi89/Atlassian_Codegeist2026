@@ -828,12 +828,12 @@
       "attempts_before_redesign": 0,
       "attempts_after_redesign": 0,
       "acceptance": "Isolated default-deny signed enrollment, actual installation/actor/immutable target, replay/expiry/revoke/rights; unchanged development path; activation separately approved.",
-      "tests": "PASS_ACTIONS_47035049162_47035121499_47035195728_47035337811; LIVE_FORGE_KVS_INSTALLATION_ADMIN_PERMISSION_AND_INDEPENDENT_SECURITY_NOT_RUN",
-      "code_sha": "8a8b07c3249c4bfad979566c21b4de2efcf33cd9",
+      "tests": "PASS_ACTIONS_47035049162_47035121499_47035195728_47035337811; LIVE_FORGE_KVS_INSTALLATION_ADMIN_PERMISSION_AND_INDEPENDENT_SECURITY_NOT_RUN; PASS_ACTIONS_47036112365_47036245280; ACTIONS_47036320540_SUCCESS",
+      "code_sha": "cdd2e987d294a04b048cb97614a82ed2e0f0babf",
       "side_effect_gate": "SECURITY_REVIEW_AND_OWNER_ACTIVATION_GO",
       "retry_stage": "INITIAL",
       "retry_evidence": [],
-      "evidence_scope": "Isolated Ed25519 fixed-schema audience/actor/immutable issue+project binding, default disabled, short signed grant max 10 min and enrollment max 24h (implementation defaults subject to owner review), atomic nonce reservation plus canonical confirmation, revocation lookup, current rights and expiry. Separate Forge server-context and read-only asUser observation adapter uses existing classic read:jira-work, validated metadata and project/issue permissions; synthetic transport tests. No resolver or live store connection, no new runtime authority. Actual production judge enrollment, signed grant issuance/owner revocation procedure, integrated current operations, quota/tenant and clean installation remain blocked by security review and owner GO."
+      "evidence_scope": "Isolated Ed25519 fixed-schema audience/actor/immutable issue+project binding, default disabled, short signed grant max 10 min and enrollment max 24h (implementation defaults subject to owner review), atomic nonce reservation plus canonical confirmation, revocation lookup, current rights and expiry. Separate Forge server-context and read-only asUser observation adapter uses existing classic read:jira-work, validated metadata and project/issue permissions; synthetic transport tests. No resolver or live store connection, no new runtime authority. Actual production judge enrollment, signed grant issuance/owner revocation procedure, integrated current operations, quota/tenant and clean installation remain blocked by security review and owner GO. Added offline owner signing (explicit confirmation, caller-held key), separately signed grant-bound revocation with scoped administrator observation, conditional marker create/readback, pre-enrollment and lost acknowledgement cases, isolated typed endpoint and bounded KVS with reused 24/day admission quota. Revocation lifetime bounded to original grant lifetime. No live resolver mounting, real key issuance, scope or production authorization. Remaining risk: actual Forge identity and KVS semantics, trusted owner binding delivery and revocation operation, runtime-wide integration with existing approval/prewrite guards, total quota and clean-site A/B/C verification. Security review and separate owner GO remain mandatory."
     },
     {
       "id": "CG-SWU-27",
@@ -863,12 +863,12 @@
       "attempts_before_redesign": 0,
       "attempts_after_redesign": 0,
       "acceptance": "Actual scoped saved/current reasons, affected/unaffected, previous/current checks, unmet prerequisites and explicit reapproval; redaction and unknown HOLD; no authority.",
-      "tests": "PASS_ACTIONS_47034824982; PASS_JS_SYNTAX_LOCAL; LOGICAL_GROUP_EXTENSION_ACTIONS_47035530910_IN_PROGRESS; LIVE_FORGE_INDEPENDENT_REVIEW_NOT_RUN",
+      "tests": "PASS_ACTIONS_47034824982; PASS_JS_SYNTAX_LOCAL; PASS_LOGICAL_GROUP_EXTENSION_ACTIONS_47035530910; LIVE_FORGE_INDEPENDENT_REVIEW_NOT_RUN",
       "code_sha": "764d50996919849403f673e956d4fe1ef1637158",
       "side_effect_gate": "NONE_FOR_READ_ONLY_CODE",
       "retry_stage": "INITIAL",
       "retry_evidence": [],
-      "evidence_scope": "Actual authorized history resolver returns scoped Decision Delta saved/current policy and check classifications, immutable invalidation counts and real dependency witness paths; old approval not revived; unknown HOLD. Optional stable logical group metadata for new v3 snapshots within existing 60 KiB cap; legacy exact-ref matching honestly labeled. UI read-only. Baseline native smoke/CI passed; latest logical group change pending CI at observation."
+      "evidence_scope": "Actual authorized history resolver returns scoped Decision Delta saved/current policy and check classifications, immutable invalidation counts and real dependency witness paths; old approval not revived; unknown HOLD. Optional stable logical group metadata for new v3 snapshots within existing 60 KiB cap; legacy exact-ref matching honestly labeled. UI read-only. Baseline native smoke/CI passed; latest logical group change CI 47035530910 SUCCESS."
     },
     {
       "id": "CG-SWU-28",
