@@ -172,3 +172,28 @@ test("isolated judge grant: signed binding, default deny, replay, rights, expiry
  assert.equal((await service.inspect(interrupted.nonce)).code,"JUDGE_CONFIRMATION_UNKNOWN");
  const fresh=makeGrant("d".repeat(64));assert.equal((await service.enroll(fresh,signature(fresh))).ok,true);now=fresh.enrollment_expires_at;assert.equal((await service.inspect(fresh.nonce)).code,"JUDGE_ENROLLMENT_EXPIRED");
 });
+
+
+test("isolated judge observer uses server context, exact immutable IDs and scoped permissions",async()=>{
+ const {readJudgeObservation}=await import("./security/forge-judge-observation.js");
+ const {judgeBinding}=await import("./security/judge-admission.js");
+ const app="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",env="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",ins="cccccccc-cccc-cccc-cccc-cccccccccccc",site="ari:cloud:jira::site/dddddddd-dddd-dddd-dddd-dddddddddddd";
+ const ctx={accountId:"actor",environmentId:env,installContext:site,extension:{issue:{key:"DEMO-1",id:"200"},project:{id:"100"}}};
+ const a="ari:cloud:ecosystem::app/"+app,e="ari:cloud:ecosystem::environment/"+app+"/"+env,i="ari:cloud:ecosystem::installation/"+ins;
+ const runtime={environmentType:"PRODUCTION",appAri:a,environmentAri:e,installationAri:i,installation:{ari:i,contexts:[site]}};
+ const response=(body,status=200)=>({status,text:async()=>JSON.stringify(body)});
+ const perm=(key,havePermission=true)=>({key,type:"PROJECT",havePermission});
+ const calls=[];let now=1000000;
+ const deps={clock:()=>now,getContext:()=>runtime,readIssue:async key=>{calls.push(["issue",key]);return response({key,id:"200",fields:{project:{id:"100"}}})},readProjectPermissions:async id=>{calls.push(["project",id]);return response({permissions:{ADMINISTER_PROJECTS:perm("ADMINISTER_PROJECTS"),BROWSE_PROJECTS:perm("BROWSE_PROJECTS")}})},readIssuePermissions:async id=>{calls.push(["permission",id]);return response({permissions:{BROWSE_PROJECTS:perm("BROWSE_PROJECTS")}})}};
+ const o=await readJudgeObservation(ctx,deps);assert.ok(judgeBinding(o,now,{admin:true}));assert.deepEqual(calls,[["issue","DEMO-1"],["project","100"],["permission","200"]]);
+ assert.equal(await readJudgeObservation({...ctx,accountType:"anonymous"},deps),null);
+ assert.equal(await readJudgeObservation({...ctx,installContext:site.replaceAll("d","e")},deps),null);
+ assert.equal(await readJudgeObservation(ctx,{...deps,getContext:()=>({...runtime,environmentType:"DEVELOPMENT"})}),null);
+ assert.equal(await readJudgeObservation({...ctx,extension:{issue:{key:"DEMO-1",id:"201"}}},deps),null);
+ assert.equal(await readJudgeObservation(ctx,{...deps,readIssue:async()=>response({},403)}),null);
+ assert.equal(await readJudgeObservation(ctx,{...deps,readIssuePermissions:async()=>response({permissions:{}})}),null);
+ const noAdmin=await readJudgeObservation(ctx,{...deps,readProjectPermissions:async()=>response({permissions:{ADMINISTER_PROJECTS:perm("ADMINISTER_PROJECTS",false),BROWSE_PROJECTS:perm("BROWSE_PROJECTS")}})});
+ assert.equal(judgeBinding(noAdmin,now,{admin:true}),null);assert.ok(judgeBinding(noAdmin,now));
+ const noBrowse=await readJudgeObservation(ctx,{...deps,readIssuePermissions:async()=>response({permissions:{BROWSE_PROJECTS:perm("BROWSE_PROJECTS",false)}})});assert.equal(judgeBinding(noBrowse,now),null);
+ assert.equal(await readJudgeObservation(ctx,{...deps,readIssuePermissions:async()=>{now+=5001;return response({permissions:{BROWSE_PROJECTS:perm("BROWSE_PROJECTS")}})}}),null);
+});
