@@ -231,3 +231,36 @@ test("isolated owner signing and revocation flow, including pre-enrollment revoc
  const c=issue(),rc=revoke(c.grant);now=rc.revocation.expires_at;
  assert.equal((await service.revoke(c.grant,c.signature,rc.revocation,rc.signature)).code,"JUDGE_REVOCATION_EXPIRED");
 });
+
+
+test("isolated judge transport uses shared quota, strict payloads and conditional KVS expiry",async()=>{
+ const {generateKeyPairSync}=await import("node:crypto");
+ const {createIsolatedJudgeEndpoint,createJudgeKvsStore}=await import("./security/judge-endpoint.js");
+ const {signJudgeGrant,signJudgeRevocation}=await import("./security/judge-owner-signing.js");
+ const {publicKey,privateKey}=generateKeyPairSync("ed25519");
+ const pem=publicKey.export({type:"spki",format:"pem"});
+ let now=Date.parse("2026-12-03T03:00:00Z");
+ const observation={environment_type:"PRODUCTION",app_ari:"ari:cloud:ecosystem::app/test",environment_ari:"ari:cloud:ecosystem::environment/test",installation_ari:"ari:cloud:ecosystem::installation/test",install_context:"ari:cloud:jira::site/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",account_id:"judge-1",project_id:"100",issue_id:"200",browse_projects:true,issue_access:true,administer_projects:true};
+ const rows=new Map();let requests=0;
+ const kvs={get:async(k,opts)=>{requests++;const row=rows.get(k);return opts?row:row?.value},set:async(k,v,o)=>{requests++;assert.equal(o.keyPolicy,"FAIL_IF_EXISTS");assert.equal(o.ttl.unit,"DAYS");if(rows.has(k))throw Error("exists");rows.set(k,{key:k,value:structuredClone(v),expireTime:new Date(now+o.ttl.value*86400000).toISOString()})}};
+ const deps={publicKey:pem,kvs,observe:async()=>({...observation,observed_at:now}),clock:()=>now};
+ const disabled=createIsolatedJudgeEndpoint(deps);
+ assert.equal((await disabled("binding",{})).code,"JUDGE_ENDPOINT_DISABLED");assert.equal(requests,0);
+ const endpoint=createIsolatedJudgeEndpoint({...deps,enabled:true});
+ assert.equal((await endpoint("execute",{})).code,"JUDGE_ENDPOINT_INPUT_INVALID");
+ assert.equal((await endpoint("binding",{actor:"other"})).code,"JUDGE_ENDPOINT_INPUT_INVALID");assert.equal(requests,0);
+ const binding=await endpoint("binding",{});assert.equal(binding.ok,true);assert.equal(binding.authorization,"NONE");
+ const a=signJudgeGrant({binding:binding.binding,privateKey,issuedAt:now,confirm:true});
+ assert.equal((await endpoint("enroll",a)).status,"ISOLATED_ENROLLMENT_VALIDATED");
+ assert.equal((await endpoint("inspect",{nonce:a.grant.nonce})).status,"ISOLATED_ENROLLMENT_CURRENT");
+ const rv=signJudgeRevocation({grant:a.grant,privateKey,issuedAt:now,confirm:true});
+ assert.equal((await endpoint("revoke",{grant:a.grant,grant_signature:a.signature,...rv})).status,"ISOLATED_REVOCATION_CONFIRMED");
+ assert.equal((await endpoint("inspect",{nonce:a.grant.nonce})).code,"JUDGE_REVOKED_OR_UNKNOWN");
+ for(let i=0;i<19;i++)assert.equal((await endpoint("binding",{})).ok,true);
+ assert.equal((await endpoint("binding",{})).code,"DEVELOPMENT_DAILY_BUDGET_EXHAUSTED");
+ assert.equal([...rows.keys()].filter(k=>k.startsWith("cg:dev-budget:")).length,24);
+ const store=createJudgeKvsStore(kvs,()=>now);
+ await assert.rejects(store.get("cg:review:foreign"),/LIMIT/);
+ const key=[...rows.keys()].find(k=>k.endsWith(":revoked"));rows.get(key).expireTime=new Date(now).toISOString();
+ await assert.rejects(store.get(key),/EXPIRY_UNKNOWN/);
+});
