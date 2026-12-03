@@ -46,3 +46,6 @@ CG-DEC-20261124-01 adds 24 and 25, preserves 01–23. 17 requires 07; 12 require
 
 ## Active v2.1 DAG
 See [v2.1 completion architecture](COMPLETION_ARCHITECTURE_V2_1_20261203.md). 19+23+25→26 (isolated policy code only; security activation HOLD); 24+25+18→27; 03+05+17→28. Conditional 07+23+25→STRETCH-05 after external auth/cost/GO. Original DAG intact. 25/28 candidates; no new completion. Owner-PC batch after code/CI; immediate mandatory safety checks retained.
+
+## UX reference fidelity workflow
+Apply [FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md](FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md) to 17/18/27/28 and project UI; reference freeze gates visual redesign only, not other safe READY work. Original IDs and dependency DAG unchanged. Actual Forge browser and owner decisions batched; automated local/CI checks where available.

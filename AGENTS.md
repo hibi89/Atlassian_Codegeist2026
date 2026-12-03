@@ -1,5 +1,7 @@
 # AGENTS — Atlassian Codegeist 2026 product-local instructions
 
+> Frontend execution rule (CG-DEC-20261203-02): follow docs/FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md. Freeze owner-approved reference, decompose tokens/components, implement connected UI, compare actual deterministic screenshots, correct deviations and regressions; no fake screenshots/score, reference pending. Batch owner PC live checks without waiving safety.
+
 > Active completion design: docs/COMPLETION_ARCHITECTURE_V2_1_20261203.md (CG-DEC-20261203-01). Mobile-first safe waves; batch owner PC work, not safety waivers; 26–28 added, conditional integrations gated. Original permissions and central policy unchanged.
 
 ## Identity / mission lock

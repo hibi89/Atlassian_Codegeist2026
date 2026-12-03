@@ -24,3 +24,6 @@ Each ㄱ: latest HEAD + CPAA/WE 1–6 actual READY units, local minimum safety c
 
 ## Priority / counts
 W-A: isolated SWU-26 design/pure policy feasibility (security changes/activation HOLD), SWU-27 projection. W-B: SWU-28 and UI/PC preflight packaging. W-C: exact-source CI, 10 outstanding manual license paths, cost/rights, dev batch, independent audits. W-D: approved production/distribution, fresh judge install and submission. Bitbucket/Rovo only if net value and no critical delay. Original 25/25 implementation candidates preserved; revised core 25/28 candidates, 3 new NOT_RUN. Original P2 2 PASS/10 PARTIAL/3 NOT_RUN historical; new cases NOT_RUN, changed behavior requires revalidation; weighted rates UNASSESSED. Baseline run 46307611328: 102 smoke +68 regression +4 submission PASS, no fail/skip; not live. No code or new verification credit from this document.
+
+## Reference-driven frontend execution (CG-DEC-20261203-02)
+Follow [FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md](FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md): reference freeze, measured design specification, React tokens/components, actual screenshot comparison, targeted correction and regression, actual Forge PC batch and independent UX audit. Reference selection pending. No new scope/denominator or operational permissions.

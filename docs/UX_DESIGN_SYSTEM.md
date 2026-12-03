@@ -1,5 +1,7 @@
 # UX / design system — evidence-native Enterprise Control Tower
 
+> Controlling reference-driven implementation workflow: [FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md](FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md). Existing tokens are provisional until reference approved; functional/state/accessibility gates remain mandatory.
+
 ## Goals
 Contest Design 20% and Presentation 20% reward clarity, consistency and credible product value. A sophisticated dashboard must be grounded in real API state, not fake charts. Working label: "HAE TrustFlow — Know why. Approve what. Trace every step."
 

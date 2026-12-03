@@ -73,3 +73,6 @@ See [v2.1 completion architecture](COMPLETION_ARCHITECTURE_V2_1_20261203.md). Pr
 - P2-10/15: conditional provider CI and Rovo authorization/cost/rights; no bonus claim without actual proof.
 - P2-07: isolate stale change from expiry; observe zero write then fresh approval/readback; respect daily cap.
 Historical ledger unchanged (2 PASS/10 PARTIAL/3 NOT_RUN).
+
+## Reference fidelity extension (P2-11/13/14) — NOT_RUN
+[FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md](FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md) governs reference/version/hash, viewport, actual capture, overlay/diff, region tolerances fixed before acceptance, state truth, responsive/accessibility and regression. Local synthetic browser evidence is distinct from actual Forge deployment and independent UX review. No score or PASS from concept images; final reference pending.

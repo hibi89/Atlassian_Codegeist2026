@@ -1,5 +1,8 @@
 # Handoff — Codegeist 2026 (2026-11-24 KST)
 
+## 2026-12-03 KST — reference fidelity workflow CG-DEC-20261203-02
+Owner requested frontend reference decomposition → code → actual screenshot comparison → targeted corrections. Adopt docs/FRONTEND_REFERENCE_FIDELITY_PROTOCOL.md as controlling UX execution protocol; final reference not selected, tooling pending, screenshot comparison/live Forge/independent UX NOT_RUN. Existing 25/28 implementation candidates and historical P2 gates preserved. No code, deployment, scope change or new acceptance credit. Continue other READY work; once reference selected, implement token/component spec and deterministic visual harness; defer real Forge browser checks to owner PC batch unless immediate safety requirement. Baseline 36107d540fc57e023c71d66c1a327e69fb80f14f.
+
 ## 2026-12-03 KST — controlling design revision CG-DEC-20261203-01
 Owner approved revised final design and mobile-first work. Baseline 7fcce3ac0f52a631657aa58b21f26e56799423ba; current design commit identified by Git HEAD. See docs/COMPLETION_ARCHITECTURE_V2_1_20261203.md. Original 25/25 implementation candidates retained; revised 25/28, SWU-26/27/28 NOT_RUN; P2 historical 2 PASS/10 PARTIAL/3 NOT_RUN, new cases NOT_RUN, weighted UNASSESSED. Baseline exact CI 170 product +4 submission PASS. Next safe READY: 27, 28 and isolated 26 feasibility/pure policy, no runtime authority changes. CI connector and Rovo conditional. PC batch deferred, not waived. No source change, new functional credit, permissions, paid calls, deployment or main merge. Independent reviews NOT_RUN.
 
