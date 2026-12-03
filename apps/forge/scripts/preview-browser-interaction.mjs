@@ -115,6 +115,22 @@ export async function browserInteraction(browser){
     cases.push({scenario,view:"project",checks:["KEYBOARD_LOAD","THREE_ROWS","REPORT_FILTER_EMPTY","NO_PAGE_OVERFLOW"]});
    }
   }
+  const judgeDir=await exportPreview("stable",{judgeRecovery:true});dirs.push(judgeDir);
+  await navigate(judgeDir,"issue",420,900);
+  const judgeSection='[aria-label="Synthetic judge enrollment"]';
+  await until(()=>ev("Boolean(document.querySelector('#judge-grant'))"),"INTERACTION_JUDGE_ENROLLMENT_MISSING");
+  const lookup="a".repeat(64),grant=JSON.stringify({grant:{nonce:lookup},signature:"synthetic-ui-fixture"});
+  await ev("document.querySelector('#judge-grant').focus()");
+  await c("Input.insertText",{text:grant});
+  await activate("Submit exact signed grant");
+  await waitText(judgeSection,"Enrollment outcome unknown","INTERACTION_JUDGE_UNKNOWN_NOT_VISIBLE");
+  const recovered=await ev("({nonce:document.querySelector('#judge-nonce')?.value,grant:document.querySelector('#judge-grant')?.value})");
+  if(recovered?.nonce!==lookup||recovered?.grant!=="")throw Error("INTERACTION_JUDGE_REFERENCE_LOST");
+  await activate("Verify and open workbench",true);
+  await waitText(judgeSection,"JUDGE_ENROLLMENT_UNKNOWN","INTERACTION_JUDGE_VERIFY_NOT_VISIBLE");
+  if(!await ev("Boolean(document.querySelector('#judge-nonce'))&&document.querySelector('#judge-nonce').value==="+JSON.stringify(lookup)))throw Error("INTERACTION_JUDGE_REFERENCE_LOST");
+  await noOverflow();
+  cases.push({scenario:"judge-recovery",view:"issue",checks:["LOST_RESPONSE_VISIBLE","EXACT_NONCE_RETAINED","GRANT_CLEARED","EXPLICIT_VERIFY_NO_ACTIVATION","NO_PAGE_OVERFLOW"]});
   return {ok:true,scope:"LOCAL_SYNTHETIC_REPLAY_INTERACTIONS_ONLY",cases,live_forge:"NOT_RUN",reference_comparison:"NOT_RUN",independent_ux:"NOT_RUN"};
  }finally{
   connection?.close();child.kill();
