@@ -62,6 +62,7 @@ export function savedReviewResponse(previousId,result,replacing=false){
 // Display gate only. Never infer an enabled environment from a visible Jira panel.
 export function environmentReadiness(safety){
  if(safety?.ok!==true)return {ready:false,code:"ENVIRONMENT_NOT_CONFIRMED"};
+ if(safety.environment==="SYNTHETIC_JUDGE"&&safety.judge_enrollment_current===true&&Number.isSafeInteger(safety.judge_expires_at)&&safety.judge_expires_at>Date.now())return {ready:true,code:"JUDGE_ENROLLMENT_OBSERVED"};
  if(safety.environment!=="DEVELOPMENT")return {ready:false,code:"DEVELOPMENT_ENVIRONMENT_REQUIRED"};
  return {ready:true,code:"DEVELOPMENT_CONFIRMED"};
 }

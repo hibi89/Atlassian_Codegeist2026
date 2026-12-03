@@ -19,8 +19,11 @@ export function createForgeCommentTransport({rootIssueId=null,checkAdmission=asy
    if(res.status!==200)return {browse:false,add:false};
    const body=await json(res,32768);return {browse:body.permissions?.BROWSE_PROJECTS?.havePermission===true,add:body.permissions?.ADD_COMMENTS?.havePermission===true};
   },
-  async post(key,body){
-   if(!await checkAdmission())throw Error("JUDGE_ADMISSION_CHANGED");
+  async post(key,body,deadline){
+   if(rootIssueId!==null){
+    if(!await checkAdmission())throw Error("JUDGE_ADMISSION_CHANGED");
+    const now=Date.now();if(!deadline||!Number.isSafeInteger(deadline.expiresAt)||now>=deadline.expiresAt||new Date(now).toISOString().slice(0,10)!==deadline.day||typeof deadline.canDispatch!=="function"||!deadline.canDispatch())throw Error("JUDGE_DISPATCH_DEADLINE");
+   }
    const res=await api.asUser().requestJira(route`/rest/api/3/issue/${locator(key)}/comment`,{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({body})});
    if(res.status!==201)return {status:res.status};
    try{return {status:201,id:String((await json(res)).id??"")}}catch{return {status:201}}

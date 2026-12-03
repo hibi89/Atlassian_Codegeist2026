@@ -74,7 +74,7 @@ export function createCommentExecutor({store,p,clock,digest,transport,accountId,
   if(dispatchAt<reservedAt||new Date(dispatchAt).toISOString().slice(0,10)!==day)return persist("BLOCKED_BEFORE_DISPATCH",{code:"DEMO_WRITE_DAY_CHANGED"});
   if(!canDispatch())return persist("BLOCKED_BEFORE_DISPATCH",{code:"WRITE_INVOCATION_TIME_BUDGET"});
   let response;
-  try{response=await transport.post(plan.target,adfComment(plan.typed_args.comment))}catch{response=null}
+  try{response=await transport.post(plan.target,adfComment(plan.typed_args.comment),{expiresAt:Math.min(Date.parse(new Date(plan.expires_at).toISOString()),approvalExpiresAt),day,canDispatch})}catch{response=null}
   const status=response?.status;
   // Persist the remote ID independently before GET. A failed final outcome write must not discard a known ID.
   if(status===201&&validId(response?.id)){
