@@ -392,6 +392,18 @@ test("mounted judge business runtime: signed enrollment, real services, scoped r
  const fresh=await call("revalidateSavedReview",{review_id:a.saved_review.review_id});assert.equal(fresh.ok,true,JSON.stringify(fresh));
  const next=await call("prepareDemoComment",{review_id:fresh.saved_review.review_id});assert.equal(next.ok,true,JSON.stringify(next));
  assert.equal((await call("approveDemoComment",{request_id:next.request_id,expected_digest:next.request_id})).ok,true);
+ // Clone the pre-execution synthetic installation. A concurrent revocation
+ // during the actual executor final preflight must not allow a POST.
+ const raceRows=new Map([...rows].map(([k,v])=>[k,structuredClone(v)]));let raceObservations=0;
+ const raceKvs={get:async(k,o)=>o?raceRows.get(k):raceRows.get(k)?.value,set:async(k,v,o)=>{if(raceRows.has(k))throw Error("exists");raceRows.set(k,{key:k,value:structuredClone(v),expireTime:new Date(now+o.ttl.value*86400000).toISOString()})}};
+ const revocationKey="cg:judge:isolated:"+signed.grant.audience+":"+signed.grant.nonce+":revoked";
+ const raceRun=createJudgeBusinessRuntime({...deps,kvs:raceKvs,observe:async()=>{
+  if(++raceObservations===6)raceRows.set(revocationKey,{key:revocationKey,value:{revoked:true},expireTime:new Date(now+86400000).toISOString()});
+  return {...observed,observed_at:now};
+ }});
+ const race=await raceRun(signed.grant.nonce,"executeDemoComment",{request_id:next.request_id});
+ assert.equal(race.ok,false);assert.equal(postCount,0);assert.ok(raceObservations>=6);
+ assert.ok([...raceRows].some(([k,v])=>k.endsWith(":outcome")&&v.value?.request_id===next.request_id&&v.value.state==="BLOCKED_BEFORE_DISPATCH"));
  const effect=await call("executeDemoComment",{request_id:next.request_id});assert.equal(effect.ok,true,JSON.stringify(effect));assert.equal(effect.status,"OBSERVED_SUCCESS");assert.equal(postCount,1);
  assert.equal((await call("executeDemoComment",{request_id:next.request_id})).ok,false);assert.equal(postCount,1);
  assert.equal((await call("reconcileDemoComment",{request_id:next.request_id})).ok,true);

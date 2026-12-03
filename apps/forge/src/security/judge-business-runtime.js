@@ -92,11 +92,12 @@ export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,
     identity=next;return o;
    };
    const service=createIsolatedJudgeAdmission({enabled:true,publicKey,store:createJudgeKvsStore(physical,clock),observe:tracked,clock});
-   let expires=0;
+   let expires=0,admissionLost=false;
    const checkAdmission=async()=>{
+    if(admissionLost)return false;
     const status=await service.inspect(nonce);
-    if(status?.ok!==true||status.status!=="ISOLATED_ENROLLMENT_CURRENT"||!identity||!Number.isSafeInteger(status.expires_at)||status.expires_at<=clock()){expires=0;return false;}
-    if(expires&&expires!==status.expires_at)return false;
+    if(status?.ok!==true||status.status!=="ISOLATED_ENROLLMENT_CURRENT"||!identity||!Number.isSafeInteger(status.expires_at)||status.expires_at<=clock()){expires=0;admissionLost=true;return false;}
+    if(expires&&expires!==status.expires_at){expires=0;admissionLost=true;return false;}
     expires=status.expires_at;return true;
    };
    if(!await checkAdmission())return denied("JUDGE_ENROLLMENT_NOT_CURRENT");
