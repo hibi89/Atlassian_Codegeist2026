@@ -1,5 +1,7 @@
 # AGENTS — Atlassian Codegeist 2026 product-local instructions
 
+> Active completion design: docs/COMPLETION_ARCHITECTURE_V2_1_20261203.md (CG-DEC-20261203-01). Mobile-first safe waves; batch owner PC work, not safety waivers; 26–28 added, conditional integrations gated. Original permissions and central policy unchanged.
+
 ## Identity / mission lock
 CURRENT_MISSION = `hibi89/Atlassian_Codegeist2026` · HAE TrustFlow Forge hackathon entry; no central hub automation or unrelated product coding.
 Owner's current explicit instructions > contest rules and owner-locked blueprint > central `hibi89/hackathon-command-center-2026@kmong-productization` `docs/strategy/OWNER_DEV_EXECUTION_CANONICAL_20261116.md` `0J and `GPT6_HIGH_STANDARD_WORK_UNIT_20261117.md` `0E > actual source SHA/tests > STATUS/HANDOFF > historical notes. Do not copy outdated model-switch policy. Until owner approves real December change, current P0/P1 executor is web GPT-6 Sol High.

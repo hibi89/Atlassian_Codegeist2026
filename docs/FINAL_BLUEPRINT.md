@@ -1,4 +1,6 @@
 # CODEGEIST 2026 — HAE TrustFlow final architecture baseline v2.0 — OWNER_LOCKED
+
+> **Controlling 2026-12-03 revision CG-DEC-20261203-01:** [v2.1 completion architecture](COMPLETION_ARCHITECTURE_V2_1_20261203.md). Previous design remains historical baseline. New completion scope and sequence supersede earlier roadmap wording; no operational GO.
 **Date:** 2026-11-24 KST · **Status:** P0 owner-locked innovation architecture; AI choice, product name, public deployment and submission remain separately gated · **P1/P2:** NOT_RUN
 
 ## 0. Purpose and final product boundary

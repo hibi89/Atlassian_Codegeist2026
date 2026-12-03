@@ -64,3 +64,12 @@ Official rules: https://codegeist2026.devpost.com/rules
 | P2-13/14 | Independent technical and design reviewers actually run; judge fresh site install; normal + stale-source denial + new approval/readback demo, video/English/installation link |
 | P2-15 | Versioned rights/NOTICE, cost console/approval; optional bonus separately proved |
 Suggested fixtures minimum: 20 mixed change scenarios (include unrelated, same-result version change, access revoke, policy update, multiple affected nodes and broken graph), 10 unauthorized/replay/timeout cases plus 3 complete customer journeys. Counts are planned test scope, not current PASS. Independent oracle from explicitly authored fixture expected affected nodes/decisions, not the engine itself. Record actual confusion counts and sample size. Full P2 remains separate from P1; no independent audit until real execution.
+
+## v2.1 additional cases — NOT_RUN
+See [v2.1 completion architecture](COMPLETION_ARCHITECTURE_V2_1_20261203.md). Preserve P2 IDs and historical results; changed behavior requires fresh evidence.
+- P2-02/06/09/14: independent judge enrollment and installation, forged/replayed/expired/revoked/foreign target denied, exact A/B/C and stale-before-expiry no effect; actual link and separate GO.
+- P2-05/08/11/12: Decision Delta same-result/changed/unrelated/access/policy/graph unknown; accessible before/after reasons and next actions; no approval revival.
+- P2-04/11: bilingual aliases, ambiguity, negation, injection, unsupported; actual preview only.
+- P2-10/15: conditional provider CI and Rovo authorization/cost/rights; no bonus claim without actual proof.
+- P2-07: isolate stale change from expiry; observe zero write then fresh approval/readback; respect daily cap.
+Historical ledger unchanged (2 PASS/10 PARTIAL/3 NOT_RUN).

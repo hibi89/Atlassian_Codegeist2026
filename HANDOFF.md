@@ -1,5 +1,8 @@
 # Handoff — Codegeist 2026 (2026-11-24 KST)
 
+## 2026-12-03 KST — controlling design revision CG-DEC-20261203-01
+Owner approved revised final design and mobile-first work. Baseline 7fcce3ac0f52a631657aa58b21f26e56799423ba; current design commit identified by Git HEAD. See docs/COMPLETION_ARCHITECTURE_V2_1_20261203.md. Original 25/25 implementation candidates retained; revised 25/28, SWU-26/27/28 NOT_RUN; P2 historical 2 PASS/10 PARTIAL/3 NOT_RUN, new cases NOT_RUN, weighted UNASSESSED. Baseline exact CI 170 product +4 submission PASS. Next safe READY: 27, 28 and isolated 26 feasibility/pure policy, no runtime authority changes. CI connector and Rovo conditional. PC batch deferred, not waived. No source change, new functional credit, permissions, paid calls, deployment or main merge. Independent reviews NOT_RUN.
+
 1. **Mission:** Finish real Codegeist 2026 Forge installable product before 2026-12-23 05:00 KST. One app, five logical modules, three customer scenarios; differentiate evidence→policy→approval→change-aware selective revalidation→bounded execution→readback/provenance.
 2. **Scope/authority:** User explicitly asked to set up this new repo and detailed canonical blueprint. New P0 design branch and bootstrap main okay. No production, paid AI, granted scopes, sensitive content, changes to source repos or main merge authorized.
 3. **Exact branch/repo:** §hibi89/Atlassian_Codegeist2026@design/codegeist-2026-canonical§ (verify exact current remote HEAD before coding). §main§ bootstrap, §develop§ empty baseline as of initial setup.

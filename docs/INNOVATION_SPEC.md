@@ -1,4 +1,6 @@
 # HAE TrustFlow v2 — normative innovation implementation specification
+
+> **v2.1:** [v2.1 completion architecture](COMPLETION_ARCHITECTURE_V2_1_20261203.md). Three innovation brands remain locked; Decision Delta mandatory; provider-observed CI conditional.
 **Owner locked 2026-11-24 KST · CG-DEC-20261124-01 · P1 NOT_RUN.** This document is normative with FINAL_BLUEPRINT and ARCHITECTURE_CONTRACTS. Existing requirements, safety, full DataPassport lineage and original source histories preserved.
 Owner decision CG-DEC-20261124-01 (2026-11-24 KST): TruthGate 2.0, SovereignGuard 2.0 and ProofGraph are LOCKED. HAE + LA remain the two foundation modules; DataPassport lineage is retained inside ProofGraph, bounded recovery in LA, dependency-impact analysis in ProofGraph. No scope deletion; full ImpactTwin/RecoveryPilot remain stretch. This approval locks design, not paid calls, granted scopes, live writes, production, distribution, main merge or submission.
 

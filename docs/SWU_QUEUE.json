@@ -3,8 +3,8 @@
   "created_kst": "2026-11-24",
   "project": "hibi89/Atlassian_Codegeist2026",
   "canonical_ref": "design/codegeist-2026-canonical",
-  "notes": "Planning candidates, not implementation; all P1 0 completed and P2 NOT_RUN. S/C/I/D/U tags are dominant dimensions, complexity integers 1-3 are effort heuristic not progress weights. Reassess critical path on each ㄱ. Permission/production/customer rights always explicit owner GO. Owner-locked v2 2026-11-24: preserve IDs 01-23, add 24/25; no implementation claimed. Mandatory ProofGraph preflight before bounded writer. Day 1: code-only candidates 02/03/05; 01 partial build-blocked; no P2 verified. Next 04/09/11. Latest tested feature code SHA 0e88296084db28608c060ce8cdbaecded47ea18c. Day 1 wave 2: eac161dfeefb76dedbc84d6a899b773540361ec7; 04/06/07/09 candidates; 11 partial (KVS and execution integration pending), 01 partial (build blocked). Exact remote V8 module smoke 11/11 PASS; live/Node/Forge build NOT_RUN. Next 10/17 and independent safe work. Day 1 build unblock: verified Actions 45379366426 and 45379450637, lockfile SHA256 41cd6932eec353c0865d2c7ce7aa4b6f0bed98649fc7a99c4e4ecc90e8cc7c62 at 76b94520814a537d38dfa9b93eb8f65b614947f1; LOCKED_HEAD_CI_PASS. P1 remains 7/25. 01 registration/lint/install gate outstanding. Day1: owner CLI reports actual development v2.0.0 deployment and successful demo Jira installation after icon correction. 01 candidate; browser/API acceptance pending; P2 unchanged. Day1 live resolver initialization failed; SWU-01 temporarily partial pending live recheck; fixed source CI 12/12 PASS. Day1: owner-reported deployment 2.1.0 and actual HTF-2 browser read/preview PASS restore SWU-01 candidate; no P2 gate acceptance. Day 1 evidence UI 17 candidate after Actions 45389711123; approval 10 partial broker; P1 9/25, P2 0/15. Day 1 observed ProofGraph and step reservation partial; P1 9/25, P2 0/15. Day 1 observed impact 24 partial, actual durable invalidation not enabled; P1 9/25, P2 0/15. Day 1 owner-approved development-only storage:app code scope; exact locked @forge/kvs 2.1.0, persisted review/revalidation, read-only approval and run/receipt lineage connected. P1 10/25; P2 0/15. Actual dev redeploy and KVS runtime activation not performed. Day 1 owner approved development-only bounded synthetic Jira comment scope and continued implementation; write approval, preflight, POST/readback, immutable attempt/receipt/lineage and UI integrated. P1 12/25, P2 0/15. Actual installed scope, demo tenant config and live write NOT_RUN. Whole-bundle reread remains; selective revalidation and remaining dependencies not credited. Day 1 selective review reuse, durable per-review reverse index and historical graph, explicit revalidation/reapproval, critical evidence gate, change and incident vertical slices completed as P1 candidates. P1 21/25; P2 0/15; live Forge unchanged. Day 1 remaining 08/21/22/23 connected; P1 25/25 implementation candidates, P2 0/15, weighted UNASSESSED. Actual Forge lint/deploy/upgrade, optional Confluence connection, real KVS/Jira write/browser and external provider qualification remain P2. No paid or production action.",
-  "core_swu_count": 25,
+  "notes": "Planning candidates, not implementation; all P1 0 completed and P2 NOT_RUN. S/C/I/D/U tags are dominant dimensions, complexity integers 1-3 are effort heuristic not progress weights. Reassess critical path on each ㄱ. Permission/production/customer rights always explicit owner GO. Owner-locked v2 2026-11-24: preserve IDs 01-23, add 24/25; no implementation claimed. Mandatory ProofGraph preflight before bounded writer. Day 1: code-only candidates 02/03/05; 01 partial build-blocked; no P2 verified. Next 04/09/11. Latest tested feature code SHA 0e88296084db28608c060ce8cdbaecded47ea18c. Day 1 wave 2: eac161dfeefb76dedbc84d6a899b773540361ec7; 04/06/07/09 candidates; 11 partial (KVS and execution integration pending), 01 partial (build blocked). Exact remote V8 module smoke 11/11 PASS; live/Node/Forge build NOT_RUN. Next 10/17 and independent safe work. Day 1 build unblock: verified Actions 45379366426 and 45379450637, lockfile SHA256 41cd6932eec353c0865d2c7ce7aa4b6f0bed98649fc7a99c4e4ecc90e8cc7c62 at 76b94520814a537d38dfa9b93eb8f65b614947f1; LOCKED_HEAD_CI_PASS. P1 remains 7/25. 01 registration/lint/install gate outstanding. Day1: owner CLI reports actual development v2.0.0 deployment and successful demo Jira installation after icon correction. 01 candidate; browser/API acceptance pending; P2 unchanged. Day1 live resolver initialization failed; SWU-01 temporarily partial pending live recheck; fixed source CI 12/12 PASS. Day1: owner-reported deployment 2.1.0 and actual HTF-2 browser read/preview PASS restore SWU-01 candidate; no P2 gate acceptance. Day 1 evidence UI 17 candidate after Actions 45389711123; approval 10 partial broker; P1 9/25, P2 0/15. Day 1 observed ProofGraph and step reservation partial; P1 9/25, P2 0/15. Day 1 observed impact 24 partial, actual durable invalidation not enabled; P1 9/25, P2 0/15. Day 1 owner-approved development-only storage:app code scope; exact locked @forge/kvs 2.1.0, persisted review/revalidation, read-only approval and run/receipt lineage connected. P1 10/25; P2 0/15. Actual dev redeploy and KVS runtime activation not performed. Day 1 owner approved development-only bounded synthetic Jira comment scope and continued implementation; write approval, preflight, POST/readback, immutable attempt/receipt/lineage and UI integrated. P1 12/25, P2 0/15. Actual installed scope, demo tenant config and live write NOT_RUN. Whole-bundle reread remains; selective revalidation and remaining dependencies not credited. Day 1 selective review reuse, durable per-review reverse index and historical graph, explicit revalidation/reapproval, critical evidence gate, change and incident vertical slices completed as P1 candidates. P1 21/25; P2 0/15; live Forge unchanged. Day 1 remaining 08/21/22/23 connected; P1 25/25 implementation candidates, P2 0/15, weighted UNASSESSED. Actual Forge lint/deploy/upgrade, optional Confluence connection, real KVS/Jira write/browser and external provider qualification remain P2. No paid or production action.\n2026-12-03 v2.1: historical 25/25 preserved; 25/28 revised candidates. New 26–28 NOT_RUN; owner activation HOLD; weighted UNASSESSED.",
+  "core_swu_count": 28,
   "complete_swu_count": 25,
   "weighted_progress": "UNASSESSED",
   "items": [
@@ -796,6 +796,113 @@
       "retry_evidence": [],
       "evidence_scope": "Actual saved review and writer calls selectively reuse unchanged deterministic check groups only after fresh authorized source/version and exact claim/graph digest validation; changed groups recomputed. New draft/approval required, prior approval never revived; final interlock rereads current rights/evidence immediately before dispatch. All bounded sources still reread for security; no measured speed claim.",
       "dependency_validation_note": "P1 implementation candidate with actual connected source path and native synthetic adapter regression; full P2/live deployment, independent security/UI review remain NOT_RUN."
+    },
+    {
+      "id": "CG-SWU-26",
+      "title": "Judge-portable synthetic admission",
+      "phase": "P1",
+      "req_ids": [
+        "CG-23",
+        "CG-01",
+        "CG-12",
+        "CG-19"
+      ],
+      "depends_on": [
+        "CG-SWU-19",
+        "CG-SWU-23",
+        "CG-SWU-25"
+      ],
+      "allowed_paths": [
+        "apps/forge/src/security/**",
+        "apps/forge/src/state/**",
+        "apps/forge/src/executor/**",
+        "apps/forge/src/dashboard/**",
+        "apps/forge/src/evidence/**",
+        "apps/forge/src/ui/**",
+        "apps/forge/src/index.js"
+      ],
+      "dimension": "C",
+      "complexity": 3,
+      "owner": "WEB_GPT6_HIGH_UNTIL_OWNER_MODEL_GO",
+      "status": "READY_ISOLATED_CODE_OWNER_ACTIVATION_HOLD",
+      "attempts_before_redesign": 0,
+      "attempts_after_redesign": 0,
+      "acceptance": "Isolated default-deny signed enrollment, actual installation/actor/immutable target, replay/expiry/revoke/rights; unchanged development path; activation separately approved.",
+      "tests": "NOT_RUN",
+      "code_sha": null,
+      "side_effect_gate": "SECURITY_REVIEW_AND_OWNER_ACTIVATION_GO",
+      "retry_stage": "INITIAL",
+      "retry_evidence": [],
+      "evidence_scope": "v2.1 design only"
+    },
+    {
+      "id": "CG-SWU-27",
+      "title": "Decision Delta projection and UI",
+      "phase": "P1",
+      "req_ids": [
+        "CG-24",
+        "CG-10",
+        "CG-11",
+        "CG-21",
+        "CG-22"
+      ],
+      "depends_on": [
+        "CG-SWU-24",
+        "CG-SWU-25",
+        "CG-SWU-18"
+      ],
+      "allowed_paths": [
+        "apps/forge/src/lineage/**",
+        "apps/forge/src/state/**",
+        "apps/forge/src/ui/**"
+      ],
+      "dimension": "D",
+      "complexity": 3,
+      "owner": "WEB_GPT6_HIGH_UNTIL_OWNER_MODEL_GO",
+      "status": "READY_CODE",
+      "attempts_before_redesign": 0,
+      "attempts_after_redesign": 0,
+      "acceptance": "Actual scoped saved/current reasons, affected/unaffected, previous/current checks, unmet prerequisites and explicit reapproval; redaction and unknown HOLD; no authority.",
+      "tests": "NOT_RUN",
+      "code_sha": null,
+      "side_effect_gate": "NONE_FOR_READ_ONLY_CODE",
+      "retry_stage": "INITIAL",
+      "retry_evidence": [],
+      "evidence_scope": "v2.1 design only"
+    },
+    {
+      "id": "CG-SWU-28",
+      "title": "Bilingual intent and clarification",
+      "phase": "P1",
+      "req_ids": [
+        "CG-25",
+        "CG-02",
+        "CG-05",
+        "CG-11"
+      ],
+      "depends_on": [
+        "CG-SWU-03",
+        "CG-SWU-05",
+        "CG-SWU-17"
+      ],
+      "allowed_paths": [
+        "apps/forge/src/planner/**",
+        "apps/forge/src/ui/**",
+        "apps/forge/src/smoke.test.js"
+      ],
+      "dimension": "S",
+      "complexity": 2,
+      "owner": "WEB_GPT6_HIGH_UNTIL_OWNER_MODEL_GO",
+      "status": "READY_CODE",
+      "attempts_before_redesign": 0,
+      "attempts_after_redesign": 0,
+      "acceptance": "Actual resolver three-intent bilingual preview; reject ambiguity/negation/unsupported/injection; UI recovery, no new authority.",
+      "tests": "NOT_RUN",
+      "code_sha": null,
+      "side_effect_gate": "NONE_FOR_LOCAL_CODE",
+      "retry_stage": "INITIAL",
+      "retry_evidence": [],
+      "evidence_scope": "v2.1 design only"
     }
   ],
   "stretch": [
@@ -833,6 +940,22 @@
         "CG-SWU-19"
       ],
       "status": "OWNER_SCOPE_GATE_NO_IMPACT_ON_CORE"
+    },
+    {
+      "id": "CG-STRETCH-05",
+      "title": "TruthGate provider-observed CI evidence",
+      "req_ids": [
+        "CG-S4",
+        "CG-03",
+        "CG-04"
+      ],
+      "depends_on": [
+        "CG-SWU-07",
+        "CG-SWU-23",
+        "CG-SWU-25"
+      ],
+      "status": "OWNER_SCOPE_COST_AUTH_GATE",
+      "acceptance": "Actual authorized commit/run/step/test match; failed/pending/unknown/stale/mismatch; no new write authority."
     }
   ],
   "retry_escalation_policy": "Initial 2 evidence-backed no-progress attempts -> ISOLATED_REDESIGN_PENDING -> different method 2 more -> SOLMAX_BATCH_PENDING; critical safety early request; no attempts reset."

@@ -43,3 +43,6 @@ As of 2026-11-24 KST, SWU-01 READY_CODE, others dependency-blocked or owner-gate
 
 ## v2 queue rules
 CG-DEC-20261124-01 adds 24 and 25, preserves 01–23. 17 requires 07; 12 requires 15+25; 18/19/21 require 24+25; 22 requires 23. JSON is exact dependency authority; DAG validated acyclic during design publication. No owner permission inferred from code readiness. W0 executes 01 before dependent 03/02; advance independent 08/16/22 when actual prerequisites and approval available. Optional event ingestion is stretch, prewrite reread is mandatory. Start all safe READY earlier than milestone if feasible.
+
+## Active v2.1 DAG
+See [v2.1 completion architecture](COMPLETION_ARCHITECTURE_V2_1_20261203.md). 19+23+25→26 (isolated policy code only; security activation HOLD); 24+25+18→27; 03+05+17→28. Conditional 07+23+25→STRETCH-05 after external auth/cost/GO. Original DAG intact. 25/28 candidates; no new completion. Owner-PC batch after code/CI; immediate mandatory safety checks retained.

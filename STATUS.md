@@ -1,4 +1,7 @@
 # STATUS — Codegeist 2026
+
+## 2026-12-03 KST — controlling design revision CG-DEC-20261203-01
+Owner approved revised final design and mobile-first work. Baseline 7fcce3ac0f52a631657aa58b21f26e56799423ba; current design commit identified by Git HEAD. See docs/COMPLETION_ARCHITECTURE_V2_1_20261203.md. Original 25/25 implementation candidates retained; revised 25/28, SWU-26/27/28 NOT_RUN; P2 historical 2 PASS/10 PARTIAL/3 NOT_RUN, new cases NOT_RUN, weighted UNASSESSED. Baseline exact CI 170 product +4 submission PASS. Next safe READY: 27, 28 and isolated 26 feasibility/pure policy, no runtime authority changes. CI connector and Rovo conditional. PC batch deferred, not waived. No source change, new functional credit, permissions, paid calls, deployment or main merge. Independent reviews NOT_RUN.
 2026-11-24 KST
 
 ## Product

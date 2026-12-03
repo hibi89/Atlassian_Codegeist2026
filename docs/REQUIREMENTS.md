@@ -52,3 +52,12 @@ Original HAE/LA/SOVIA/DBVORA full product acceptance is NOT replaced or deemed c
 
 ## v2 acceptance refinements
 CG-04 requires normalized typed claim/requirement comparisons and source identity (not URL count); distinct UNKNOWN_ACCESS versus missing, stale/contradiction. CG-06/07/08/09 require ProofGraph v2 prewrite interlock (CG-21/22) and reconciled state; no blind retry on ambiguous write. CG-11 requires visible affected/unaffected paths, invalidation reason, review queue, exact approval state and accessible table fallback. A demonstrates source change after approval and zero blocked-attempt mutation, then fresh approval and observed readback; B and C share same proof model. CG-20 requires real demo of the changed-source branch, reproducible paired measurements and truthful limitations. CG-21/22 mapped to SWU-24/25, P2-05/06/07/08/09/11/12/14. Existing IDs/classes unchanged; new CG-21 D/C, CG-22 S/C/I. 22 core REQ IDs (CG-01..22; CG-20 presentation, not P1 code denominator) + existing stretch.
+
+## v2.1 additions — [v2.1 completion architecture](COMPLETION_ARCHITECTURE_V2_1_20261203.md)
+| ID | Severity | Requirement | Acceptance |
+|---|---|---|---|
+| CG-23 | P0 | Judge portable admission | Independent install, enrolled immutable target, default deny, replay/revoke/expiry/tenant checks; activation GO |
+| CG-24 | P0 | Decision Delta | Real scoped projection/UI, grounded invalidation and unmet prerequisites, no old approval revival |
+| CG-25 | P1 | Bilingual intent | Actual three-intent preview, clarify/deny ambiguous/negated/unsupported, no new authority |
+| CG-S4 | STRETCH | Provider-observed CI evidence | Authorized exact commit/run/test linkage and unknown/mismatch; separate GO |
+Existing IDs preserved; revised core 28 SWUs, 25 candidates.
