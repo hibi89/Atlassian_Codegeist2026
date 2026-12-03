@@ -18,8 +18,8 @@ export function createJudgeKvsStore(kvs,clock=Date.now){
    if(typeof key!=="string"||!keyPattern.test(key)||++reads>58)throw Error("JUDGE_STORE_READ_LIMIT");
    const result=await kvs.get(key,{metadataFields:["EXPIRE_TIME"]});
    if(result===undefined)return undefined;
-   const expiry=Date.parse(result?.expireTime);
-   if(result?.key!==key||!Object.hasOwn(result,"value")||result.value==null||!Number.isFinite(expiry)||!Number.isSafeInteger(clock())||expiry<=clock())throw Error("JUDGE_STORE_EXPIRY_UNKNOWN");
+   const expiry=typeof result?.expireTime==="string"?Date.parse(result.expireTime):NaN,now=clock();
+   if(!result||typeof result!=="object"||result.key!==key||!Object.hasOwn(result,"value")||result.value==null||!Number.isFinite(expiry)||!Number.isSafeInteger(now)||expiry<=now)throw Error("JUDGE_STORE_EXPIRY_UNKNOWN");
    return result.value;
   },
   async create(key,value){

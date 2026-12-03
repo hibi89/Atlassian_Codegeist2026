@@ -332,3 +332,40 @@ test("P2 report response withholds content after access expiry during durable re
  const size=map.size,recovered=await reviews.recoverReport(ctx,id);assert.equal(recovered.ok,true);assert.equal(recovered.report,undefined);assert.equal(recovered.status,"HISTORICAL_REPORT_RECEIPT_RECOVERED");assert.equal(recovered.execution,"NO_JIRA_MUTATION");assert.equal(map.size,size);
  assert.equal((await reports.generate(ctx,q.request_id)).ok,false);assert.equal(map.size,size);
 });
+
+test("P2 Decision Delta separates classification change and unchanged branch, then denies old approval after reversion",async()=>{
+ const {typedTags}=await import("../evidence/typed-claims.js");
+ const map=new Map(),ctx={accountId:"delta-owner",installContext:"ari:cloud:jira::site/test-delta",extension:{issue:{key:"HTF-2"}}},clock=()=>Date.parse("2026-12-03T03:00:00Z");
+ const store={get:async k=>map.has(k)?structuredClone(map.get(k)):undefined,create:async(k,v)=>{if(map.has(k))throw Error("exists");map.set(k,structuredClone(v))}};
+ let conflict=false,denied=false,n=0;
+ const adapter={links:async()=>({ok:true,keys:["HTF-3"],complete:true}),read:async key=>{
+  if(denied&&key==="HTF-3")return {ok:false,code:"SOURCE_ACCESS_UNKNOWN"};
+  const linked=key==="HTF-3",version=linked&&conflict?"2026-12-03T02:30:00Z":"2026-12-03T02:00:00Z";
+  const labels=["tf-req-DEMO-1","tf-test-DEMO-1-"+(linked&&conflict?"fail":"pass"),"tf-policy-RELEASE-v1","tf-owner-DEMO-1-TEAM1"];
+  const snapshot={objectId:linked?"103":"102",key,status:"Open",issueType:"Task",summary:"SYNTHETIC_DELTA",reportedTags:typedTags(labels)};
+  return {ok:true,snapshot,source:{provider:"jira",objectId:snapshot.objectId,uri:"/browse/"+key,version,retrievedAt:new Date(clock()).toISOString(),visibility:"OBSERVED_AS_USER",contentHash:digest(canonical([snapshot,version]))}};
+ }};
+ const preview=(c,input,saved)=>guardedPreview(c,input,{adapter,digest,clock,preview:(x,i,now)=>previewTypedIntent(x,i,now,()=>"delta-"+(++n)),checkPlan:validatePlan,planDigest:p=>digest(canonical(p))},saved);
+ const services={store,clock,digest,preview,development:()=>true,nonce:()=>digest("delta-nonce-"+(++n))};
+ const reviews=createReviewService(services),reports=createReportService(services);
+ const saved=await reviews.save(ctx,"review release");assert.equal(saved.ok,true);
+ const id=saved.saved_review.review_id,request=await reports.prepare(ctx,id);assert.equal(request.ok,true);
+ assert.equal((await reports.approve(ctx,request.request_id,request.request_id)).ok,true);
+ conflict=true;
+ const history=await reviews.history(ctx,id);assert.equal(history.ok,true,JSON.stringify(history));
+ const d=history.decision_delta;assert.equal(d.status,"FRESH_REVIEW_REQUIRED");assert.equal(d.policy.current,"REVIEW");assert.equal(d.policy.saved,"ALLOW_PREVIEW");
+ assert.equal(d.check_matching,"STABLE_LOGICAL_GROUP");
+ const changed=d.checks.filter(x=>x.state==="CLASSIFICATION_CHANGED");
+ assert.deepEqual(changed.map(x=>[x.predicate,x.saved,x.current]),[["test.reported_result","UNVERIFIED_CLAIM","CONFLICT_FOUND"]]);
+ assert.ok(d.checks.some(x=>x.predicate==="jira.status"&&x.state==="SAME_CLASSIFICATION"&&x.saved_check_ref===x.current_check_ref));
+ assert.deepEqual(d.paths.map(x=>x.source_uri),["/browse/HTF-3"]);
+ for(const witness of d.paths){assert.equal(witness.nodes[0].kind,"SOURCE");assert.equal(witness.nodes.at(-1).kind,"POLICY");for(let i=1;i<witness.nodes.length;i++)assert.ok(history.edges.some(e=>e.from_dependency===witness.nodes[i-1].id&&e.to_dependent===witness.nodes[i].id));}
+ assert.ok(d.affected_count>0&&d.unaffected_count>0);
+ assert.ok(d.prerequisites.includes("RESOLVE_CURRENT_POLICY_REVIEW"));assert.equal(d.authorization,"NONE");
+ assert.equal((await reports.generate(ctx,request.request_id)).ok,false);
+ assert.equal((await reviews.revalidate(ctx,id)).ok,false);
+ conflict=false;
+ const reverted=await reviews.history(ctx,id);assert.equal(reverted.decision_delta.status,"FRESH_REVIEW_REQUIRED");assert.equal(reverted.decision_delta.policy.current,"ALLOW_PREVIEW");assert.deepEqual(reverted.decision_delta.paths,d.paths);
+ assert.equal((await reports.generate(ctx,request.request_id)).ok,false);
+ denied=true;const invisible=await reviews.history(ctx,id);assert.equal(invisible.ok,false);assert.equal(invisible.decision_delta,undefined);
+});

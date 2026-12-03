@@ -32,15 +32,18 @@ export async function readJudgeObservation(context,{getContext,readIssue,readPro
   const project_id=issue.fields.project.id,issue_id=issue.id;
   if(context.extension?.issue?.id!==undefined&&String(context.extension.issue.id)!==issue_id)return null;
   if(context.extension?.project?.id!==undefined&&String(context.extension.project.id)!==project_id)return null;
-  const project=await boundedJson(await readProjectPermissions(project_id));
-  const scoped=await boundedJson(await readIssuePermissions(issue_id));
+  // Independent read-only permissions for the same observed IDs; both must pass.
+  const [project,scoped]=await Promise.all([
+   Promise.resolve(readProjectPermissions(project_id)).then(boundedJson),
+   Promise.resolve(readIssuePermissions(issue_id)).then(boundedJson)
+  ]);
   const administer_projects=permission(project,"ADMINISTER_PROJECTS"),projectBrowse=permission(project,"BROWSE_PROJECTS"),issueBrowse=permission(scoped,"BROWSE_PROJECTS");
   const finished=clock();
   if([administer_projects,projectBrowse,issueBrowse].some(x=>x===null)||!Number.isSafeInteger(finished)||finished<started||finished-started>5000)return null;
   return {environment_type:runtime.environmentType,app_ari:app,environment_ari:env,installation_ari:installation,install_context:context.installContext,account_id:context.accountId,project_id,issue_id,administer_projects,browse_projects:projectBrowse&&issueBrowse,issue_access:true,observed_at:started};
  }catch{return null}
 }
-// Only a future separately approved server caller can construct this adapter.
+// Only the server judge resolver constructs this adapter.
 // It accepts the server resolver context, never a bridge-supplied context.
 export function isolatedForgeJudgeObserver(context){
  const api=resolveForgeApi(apiModule);

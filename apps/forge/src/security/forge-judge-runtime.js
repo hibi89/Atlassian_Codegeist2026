@@ -31,6 +31,11 @@ export async function judgeControl(context,operation,payload){
  try{return await createIsolatedJudgeEndpoint({...c,kvs:boundedJudgeKvs(getKvs()),observe:isolatedForgeJudgeObserver(context)})(operation,payload)}
  catch{return denied("JUDGE_RUNTIME_UNKNOWN")}
 }
+// Keep the original conservative local budget and, when the SDK exposes
+// its real remaining-time estimate, require a full ten-second reserve.
+export function judgeDispatchTimeAllowed(elapsed,remaining){
+ return Number.isFinite(elapsed)&&elapsed>=0&&elapsed<15000&&(remaining===undefined||Number.isFinite(remaining)&&remaining>=10000);
+}
 export async function judgeBusiness(context,nonce,operation,args){
  const c=config(context);
  if(!c.enabled)return denied("JUDGE_RUNTIME_DISABLED");
@@ -40,7 +45,7 @@ export async function judgeBusiness(context,nonce,operation,args){
    readEvidence:(ctx,rootIssueId,projectId)=>collectEvidence(ctx,scopedAdapter(ctx,{rootIssueId,projectId}),digest,Date.now),
    preview:(ctx,input,record,rootIssueId,projectId)=>previewWithPolicy(ctx,input,record,{rootIssueId,projectId}),
    makeTransport:(rootIssueId,checkAdmission)=>createForgeCommentTransport({rootIssueId,checkAdmission}),
-   canDispatch:()=>performance.now()-started<15000
+   canDispatch:()=>{try{const ctx=getAppContext();return judgeDispatchTimeAllowed(performance.now()-started,typeof ctx?.invocationRemainingTimeInMillis==="function"?ctx.invocationRemainingTimeInMillis():undefined)}catch{return false}}
   });
   return await createJudgeBusinessRuntime({...c,kvs:getKvs(),observe:isolatedForgeJudgeObserver(context),context,makeStore:createDevelopmentStore,dispatch})(nonce,operation,args);
  }catch{return denied("JUDGE_RUNTIME_UNKNOWN")}

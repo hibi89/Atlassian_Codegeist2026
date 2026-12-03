@@ -457,3 +457,18 @@ test("P2 judge UI gate fails closed at exact enrollment deadline, on lost access
  assert.equal(unresolvedCommentId("","executeDemoComment",id,{ok:false,code:"JUDGE_OUTCOME_ACCESS_UNKNOWN"}),id);
  assert.equal(unresolvedCommentId(id,"reconcileDemoComment",id,{ok:false,code:"JUDGE_ADMISSION_CHANGED"}),id);
 });
+
+test("P2 judge KVS rejects malformed expiry metadata and actual invocation reserve stops dispatch",async()=>{
+ const {createJudgeKvsStore}=await import("./security/judge-endpoint.js");
+ const {judgeDispatchTimeAllowed}=await import("./security/forge-judge-runtime.js");
+ const key="cg:judge:isolated:"+"a".repeat(64)+":"+"b".repeat(64)+":enrollment",now=1000;
+ const valid={key,value:{ok:true},expireTime:new Date(2000).toISOString()};
+ for(const row of [null,{}, {...valid,key:"other"}, {...valid,expireTime:2027}, {...valid,expireTime:null},{...valid,expireTime:new Date(now).toISOString()}]){
+  const store=createJudgeKvsStore({get:async()=>row},()=>now);
+  await assert.rejects(store.get(key),/EXPIRY_UNKNOWN/);
+ }
+ assert.deepEqual(await createJudgeKvsStore({get:async()=>valid},()=>now).get(key),{ok:true});
+ assert.equal(judgeDispatchTimeAllowed(14999,10000),true);
+ for(const [elapsed,remaining] of [[15000,10000],[10,9999],[NaN,10000],[-1,20000],[10,NaN],[10,null],[10,Infinity]])assert.equal(judgeDispatchTimeAllowed(elapsed,remaining),false);
+ assert.equal(judgeDispatchTimeAllowed(14999,undefined),true);
+});
