@@ -48,6 +48,14 @@ jobs:
         run: npm run test:smoke
       - name: P2 oracle and security regression
         run: npm run test:p2
+      - name: Exploratory local fixture browser smoke (not live Forge or visual acceptance)
+        run: |
+          browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$browser" ]; then
+            echo "CG_LOCAL_BROWSER_SMOKE=NOT_RUN_BROWSER_UNAVAILABLE"
+          else
+            node scripts/preview-browser-smoke.mjs --browser "$browser"
+          fi
       - name: Installed dependency license inventory
         run: node scripts/dependency-inventory.mjs
       - name: Custom UI build
