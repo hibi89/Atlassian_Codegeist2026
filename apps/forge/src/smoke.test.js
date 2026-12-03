@@ -472,3 +472,39 @@ test("P2 judge KVS rejects malformed expiry metadata and actual invocation reser
  for(const [elapsed,remaining] of [[15000,10000],[10,9999],[NaN,10000],[-1,20000],[10,NaN],[10,null],[10,Infinity]])assert.equal(judgeDispatchTimeAllowed(elapsed,remaining),false);
  assert.equal(judgeDispatchTimeAllowed(14999,undefined),true);
 });
+
+test("P2 judge scope rejects foreign keys before Jira transport and verifies actual project",async()=>{
+ const {scopedAdapter,judgeLinkedKeyAllowed}=await import("./evidence/forge-evidence.js");
+ const ctx={accountId:"fixture",extension:{issue:{key:"HTF-2"}}};
+ const raw={id:"200",key:"HTF-2",fields:{project:{id:"100"},summary:"Synthetic",status:{name:"Open"},issuetype:{name:"Task"},updated:"2026-12-03T00:00:00Z",labels:[]}};
+ let calls=0,body=raw;
+ const adapter=scopedAdapter(ctx,{rootIssueId:"200",projectId:"100",requestJira:async()=>{calls++;return {status:200,text:async()=>JSON.stringify(body)}}});
+ for(const k of ["OTHER-1","HTFX-2","htf-2","HTF-0","HTF-2/../OTHER-1","__proto__"]){
+  assert.equal(judgeLinkedKeyAllowed("HTF-2",k),false);
+  assert.equal((await adapter.read(k)).ok,false);
+  assert.equal((await adapter.links(k,"200")).ok,false);
+ }
+ assert.equal(calls,0);
+ assert.equal((await adapter.read("HTF-2")).ok,true);assert.equal(calls,1);
+ body={...raw,key:"HTF-3",id:"201",fields:{...raw.fields,project:{id:"101"}}};
+ assert.equal((await adapter.read("HTF-3")).ok,false);assert.equal(calls,2);
+ body={...raw,key:"HTF-3",id:"201"};
+ assert.equal((await adapter.read("HTF-3")).ok,true);assert.equal(calls,3);
+ body={...raw,id:"201"};
+ assert.equal((await adapter.read("HTF-2")).ok,false);assert.equal(calls,4);
+});
+test("P2 judge enrollment final observation cannot succeed after concurrent revocation",async()=>{
+ const {generateKeyPairSync}=await import("node:crypto");
+ const {createIsolatedJudgeAdmission,judgeBinding}=await import("./security/judge-admission.js");
+ const {signJudgeGrant}=await import("./security/judge-owner-signing.js");
+ const {privateKey,publicKey}=generateKeyPairSync("ed25519"),pem=publicKey.export({type:"spki",format:"pem"});
+ const now=Date.parse("2026-12-03T03:00:00Z"),clock=()=>now;
+ const o={environment_type:"PRODUCTION",app_ari:"ari:cloud:ecosystem::app/test",environment_ari:"ari:cloud:ecosystem::environment/test",installation_ari:"ari:cloud:ecosystem::installation/test",install_context:"ari:cloud:jira::site/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",account_id:"actor",project_id:"100",issue_id:"200",browse_projects:true,issue_access:true,administer_projects:true,observed_at:now};
+ const signed=signJudgeGrant({binding:judgeBinding(o,now,{admin:true}),privateKey,issuedAt:now,confirm:true});
+ const rows=new Map(),store={get:async k=>rows.get(k),create:async(k,v)=>{if(rows.has(k))throw Error("exists");rows.set(k,structuredClone(v))}};
+ let calls=0;
+ const service=createIsolatedJudgeAdmission({enabled:true,publicKey:pem,store,clock,observe:async()=>{if(++calls===3)rows.set("cg:judge:isolated:"+signed.grant.audience+":"+signed.grant.nonce+":revoked",{revoked:true});return o}});
+ const result=await service.enroll(signed.grant,signed.signature);
+ assert.equal(result.ok,false);assert.equal(result.code,"JUDGE_POST_CONFIRMATION_UNKNOWN");assert.equal(calls,3);
+ assert.equal((await service.inspect(signed.grant.nonce)).ok,false);
+});

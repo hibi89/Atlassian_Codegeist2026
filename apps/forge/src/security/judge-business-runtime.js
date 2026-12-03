@@ -8,6 +8,12 @@ import {reserveDailySlot} from "../state/daily-budget.js";
 const hex=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 const id=x=>typeof x==="string"&&/^[1-9][0-9]{0,29}$/.test(x);
 const denied=code=>({ok:false,code,authorization:"NONE",execution:"DISABLED"});
+// No inference of non-effect after entering an ambiguous execution path.
+function outcomeUnknown(operation,args){
+ if(operation==="executeDemoComment"||operation==="reconcileDemoComment")return {ok:false,code:"JUDGE_OUTCOME_ACCESS_UNKNOWN",request_id:args.request_id,status:"UNKNOWN_OUTCOME_REVIEW",authorization:"NONE",execution:"REVIEW_REQUIRED"};
+ if(operation==="generateReadOnlyReport")return {ok:false,code:"JUDGE_ADMISSION_CHANGED",request_id:args.request_id,status:"REPORT_OUTCOME_REVIEW_REQUIRED",authorization:"NONE",execution:"REVIEW_REQUIRED"};
+ return denied("JUDGE_ADMISSION_CHANGED");
+}
 const schema=Object.freeze({
  readCurrentIssue:[],previewIntent:["intent"],saveCurrentReview:["intent"],refreshSavedReview:["review_id"],readSavedGraph:["review_id"],revalidateSavedReview:["review_id"],repairSavedDraft:["review_id"],recoverSavedReport:["review_id"],prepareReadOnlyReport:["review_id"],approveReadOnlyReport:["request_id","expected_digest"],generateReadOnlyReport:["request_id"],revokeReadOnlyReport:["request_id"],prepareDemoComment:["review_id"],approveDemoComment:["request_id","expected_digest"],executeDemoComment:["request_id"],revokeDemoComment:["request_id"],reconcileDemoComment:["request_id"]
 });
@@ -78,8 +84,9 @@ export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,
   // profile; its actual site and immutable IDs still require signed binding.
   if(context?.extension?.issue?.key!=="HTF-2")return denied("JUDGE_SYNTHETIC_TARGET_REQUIRED");
   if(!hex(nonce)||!judgePayload(operation,args))return denied("JUDGE_BUSINESS_INPUT_INVALID");
+  let enteredDispatch=false,input;
   try{
-   const input=structuredClone(args),physical=boundedJudgeKvs(kvs);
+   input=structuredClone(args);const physical=boundedJudgeKvs(kvs);
    const slot=await reserveDailySlot(physical,clock(),24,clock);
    if(!slot.ok)return {...denied(slot.code),...(slot.retry_at?{retry_at:slot.retry_at}:{})};
    let identity=null,observations=0;
@@ -102,12 +109,13 @@ export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,
    };
    if(!await checkAdmission())return denied("JUDGE_ENROLLMENT_NOT_CURRENT");
    const target=Object.freeze({...identity});
+   enteredDispatch=true;
    const result=await dispatch({operation,args:input,context,target,store:judgeBusinessStore(makeStore(physical),nonce,{clock,expires:()=>expires}),checkAdmission,admitted:()=>expires>clock()});
    // A write might already have been dispatched. Never convert an ambiguous
    // outcome into a pre-dispatch denial or automatic retry. Suppress data
    // if final authorized access cannot be established.
-   if(!await checkAdmission())return denied(operation==="executeDemoComment"||operation==="reconcileDemoComment"?"JUDGE_OUTCOME_ACCESS_UNKNOWN":"JUDGE_ADMISSION_CHANGED");
+   if(!await checkAdmission())return outcomeUnknown(operation,input);
    return result;
-  }catch{return denied("JUDGE_RUNTIME_UNKNOWN")}
+  }catch{return enteredDispatch?outcomeUnknown(operation,input):denied("JUDGE_RUNTIME_UNKNOWN")}
  };
 }

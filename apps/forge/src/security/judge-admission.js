@@ -81,7 +81,10 @@ export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,obse
    const confirmed_at=clock();
    if(!Number.isSafeInteger(confirmed_at)||confirmed_at<created_at||confirmed_at>=g.expires_at)return denied("JUDGE_POST_RESERVATION_UNKNOWN");
    try{await store.create(confirmedKey(g),{schema_version:"hae.judge.confirmation.v1",reservation_digest:reservationDigest(record),confirmed_at})}catch{return denied("JUDGE_CONFIRMATION_UNKNOWN")}
-   if(await store.get(revokedKey(g))!==undefined||!matches(await observed(true),g)||clock()>=g.expires_at)return denied("JUDGE_POST_CONFIRMATION_UNKNOWN");
+   if(!matches(await observed(true),g))return denied("JUDGE_POST_CONFIRMATION_UNKNOWN");
+   // Revocation may arrive during the last permission observation.
+   const finalRevocation=await store.get(revokedKey(g)),finished=clock();
+   if(finalRevocation!==undefined||!Number.isSafeInteger(finished)||finished<confirmed_at||finished>=g.expires_at)return denied("JUDGE_POST_CONFIRMATION_UNKNOWN");
    return success("ISOLATED_ENROLLMENT_VALIDATED",g.enrollment_expires_at);
   }catch{return denied("JUDGE_STORAGE_OR_ACCESS_UNKNOWN")}
  }

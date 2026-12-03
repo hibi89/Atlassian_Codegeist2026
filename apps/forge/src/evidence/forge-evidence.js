@@ -22,7 +22,12 @@ export async function judgeProjectResponse(response,projectId){
   return {status:200,headers:response.headers,text:async()=>body};
  }catch{return {status:403}}
 }
-export function scopedAdapter(context,{rootIssueId=null,projectId=null}={}){
+// Matching key prefix is only a prefilter, not proof of project identity.
+export function judgeLinkedKeyAllowed(rootKey,key){
+ const valid=x=>typeof x==="string"&&x.length<=64&&/^[A-Z][A-Z0-9_]*-[1-9][0-9]*$/.test(x);
+ return valid(rootKey)&&valid(key)&&rootKey.split("-")[0]===key.split("-")[0];
+}
+export function scopedAdapter(context,{rootIssueId=null,projectId=null,requestJira=(url,opts)=>api.asUser().requestJira(url,opts)}={}){
   if(rootIssueId!==null&&(typeof rootIssueId!=="string"||!/^[1-9][0-9]{0,29}$/.test(rootIssueId)||typeof projectId!=="string"||!/^[1-9][0-9]{0,29}$/.test(projectId)||!context?.extension?.issue?.key))throw Error("JUDGE_ROOT_ID_INVALID");
   if(rootIssueId===null&&projectId!==null)throw Error("JUDGE_ROOT_ID_INVALID");
   const rootKey=context?.extension?.issue?.key;
@@ -31,7 +36,7 @@ export function scopedAdapter(context,{rootIssueId=null,projectId=null}={}){
   const budget=()=>{if(++reads>18)throw Error("SOURCE_REQUEST_BUDGET")};
   return {
     // Keys are derived from server context or a visible Jira link, never client payload.
-    read: async key => {budget();const result=await readIssue({...context,extension:{issue:{key}}}, async k=>{const res=await api.asUser().requestJira(rootIssueId===null?route`/rest/api/3/issue/${locator(k)}?fields=summary,status,issuetype,updated,labels`:route`/rest/api/3/issue/${locator(k)}?fields=summary,status,issuetype,updated,labels,project`,{method:"GET",headers:{Accept:"application/json"}});return rootIssueId===null?res:judgeProjectResponse(res,projectId)},()=>new Date().toISOString(),digest);return rootIssueId!==null&&key===rootKey&&result?.ok&&result.source?.objectId!==rootIssueId?{ok:false,code:"JUDGE_ROOT_ID_CHANGED"}:result},
+    read: async key => {if(rootIssueId!==null&&!judgeLinkedKeyAllowed(rootKey,key))return {ok:false,code:"JUDGE_LINK_SCOPE_DENIED"};budget();const result=await readIssue({...context,extension:{issue:{key}}}, async k=>{const res=await requestJira(rootIssueId===null?route`/rest/api/3/issue/${locator(k)}?fields=summary,status,issuetype,updated,labels`:route`/rest/api/3/issue/${locator(k)}?fields=summary,status,issuetype,updated,labels,project`,{method:"GET",headers:{Accept:"application/json"}});return rootIssueId===null?res:judgeProjectResponse(res,projectId)},()=>new Date().toISOString(),digest);return rootIssueId!==null&&key===rootKey&&result?.ok&&result.source?.objectId!==rootIssueId?{ok:false,code:"JUDGE_ROOT_ID_CHANGED"}:result},
     page: async()=>{
       if(rootIssueId!==null)return null;
       const cloud=process.env.TRUSTFLOW_DEMO_CLOUD_ID,id=process.env.TRUSTFLOW_DEMO_PAGE_ID;
@@ -42,8 +47,8 @@ export function scopedAdapter(context,{rootIssueId=null,projectId=null}={}){
       budget();return readPage(id,pageId=>api.asUser().requestConfluence(route`/wiki/api/v2/pages/${pageId}?body-format=storage`,{method:"GET",headers:{Accept:"application/json"}}),Date.now,digest);
     },
     links: async (key,expectedObjectId)=>{
-      try{budget();
-        const raw=await api.asUser().requestJira(rootIssueId===null?route`/rest/api/3/issue/${locator(key)}?fields=issuelinks`:route`/rest/api/3/issue/${locator(key)}?fields=issuelinks,project`,{method:"GET",headers:{Accept:"application/json"}});
+      try{if(rootIssueId!==null&&!judgeLinkedKeyAllowed(rootKey,key))return {ok:false,code:"LINKS_UNKNOWN"};budget();
+        const raw=await requestJira(rootIssueId===null?route`/rest/api/3/issue/${locator(key)}?fields=issuelinks`:route`/rest/api/3/issue/${locator(key)}?fields=issuelinks,project`,{method:"GET",headers:{Accept:"application/json"}});
         const res=rootIssueId===null?raw:await judgeProjectResponse(raw,projectId);
         if(res.status!==200)return {ok:false,code:"LINKS_UNKNOWN"};
         const length=res.headers?.get?.("content-length");
