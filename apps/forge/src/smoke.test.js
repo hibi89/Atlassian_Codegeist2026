@@ -648,3 +648,18 @@ test("P2 development KVS counts daily admission, query and business records in o
  await assert.rejects(fresh.readQuery(async()=>{throw Error("query unknown")}),/query unknown/);
  assert.equal(fresh.remainingReads(),63);
 });
+
+test("P2 common runtime deadline guard uses real SDK remaining time in both resolver modes",async()=>{
+ const {invocationDispatchGuard}=await import("./executor/invocation-time.js");
+ let time=1000,remaining=10000,context={invocationRemainingTimeInMillis(){assert.equal(this,context);return remaining}};
+ const guard=invocationDispatchGuard({monotonicNow:()=>time,getContext:()=>context});
+ assert.equal(guard(),true);
+ remaining=9999;assert.equal(guard(),false);
+ remaining=10000;time=15999;assert.equal(guard(),true);
+ time=16000;assert.equal(guard(),false);
+ time=999;assert.equal(guard(),false);
+ time=1001;context={};assert.equal(guard(),true);
+ for(const bad of [null,{invocationRemainingTimeInMillis:0},{invocationRemainingTimeInMillis:()=>NaN},{invocationRemainingTimeInMillis(){throw Error("unavailable")}}]){
+  context=bad;assert.equal(guard(),false);
+ }
+});

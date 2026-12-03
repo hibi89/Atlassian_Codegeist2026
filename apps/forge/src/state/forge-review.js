@@ -8,6 +8,7 @@ import { randomBytes } from "node:crypto";
 import { principal } from "../evidence/bundle.js";
 import { reserveDailySlot } from "./daily-budget.js";
 import { boundedDevelopmentKvs } from "./invocation-kvs.js";
+import { invocationDispatchGuard } from "../executor/invocation-time.js";
 import { createReportService } from "../security/approval/report-service.js";
 import { getAppContext } from "@forge/api";
 import kvsModule from "@forge/kvs";
@@ -50,9 +51,7 @@ export function getSafetySettings(context){
  return {ok:true,synthetic_storage_ready:readiness==="READY_FOR_SYNTHETIC_REQUESTS",synthetic_readiness:readiness,environment:development?"DEVELOPMENT":"DISABLED",daily_admitted_actions:24,storage_reads_per_action:64,storage_writes_per_action:12,max_record_bytes:61440,retention_hours:24,comment_attempts_per_day:1,external_ai_default:"OFF",external_ai_config_ready:readiness==="READY_FOR_SYNTHETIC_REQUESTS"&&freeProjectReady(providerConfig(),Date.now()),model:GEMINI_MODEL,...providerLimits,billing:"OWNER_CONSOLE_CHECK_REQUIRED",paid_fallback:"DISABLED",document_page_configured:readiness==="READY_FOR_SYNTHETIC_REQUESTS"&&validPageId(process.env.TRUSTFLOW_DEMO_PAGE_ID)};
 }
 async function call(context,input,operation,confirmation){
- const started=performance.now();
- // 25s platform invocation limit; reserve a conservative 10s for POST/readback and storage.
- const canDispatch=()=>performance.now()-started<15000;
+ const canDispatch=invocationDispatchGuard({monotonicNow:()=>performance.now(),getContext:getAppContext});
  if(!principal(context,digest))return {ok:false,code:"DEVELOPMENT_STORAGE_ONLY"};
  const authorization=developmentAdmission(context,isDevelopment(),process.env.TRUSTFLOW_DEMO_CLOUD_ID,operation);if(!authorization.ok)return authorization;
  try{
