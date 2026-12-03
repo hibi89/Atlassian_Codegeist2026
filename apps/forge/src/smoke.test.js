@@ -155,15 +155,19 @@ test("isolated judge grant: signed binding, default deny, replay, rights, expiry
  }
  observation={...valid};
  const pair=await Promise.all([service.enroll(grant,sig),service.enroll(grant,sig)]);
- assert.equal(pair.filter(x=>x.ok).length,1);assert.equal(rows.size,1);assert.ok(pair.every(x=>x.authorization==="NONE"&&x.execution==="DISABLED"));
+ assert.equal(pair.filter(x=>x.ok).length,1);assert.equal(rows.size,2);assert.ok(pair.every(x=>x.authorization==="NONE"&&x.execution==="DISABLED"));
  assert.equal((await service.inspect(grant.nonce)).status,"ISOLATED_ENROLLMENT_CURRENT");
  observation={...valid,account_id:"other"};assert.equal((await service.inspect(grant.nonce)).ok,false);
  observation={...valid,issue_access:false};assert.equal((await service.inspect(grant.nonce)).ok,false);
  observation={...valid};
- const key=[...rows.keys()][0],saved=rows.get(key);
+ const key=[...rows.keys()].find(k=>k.endsWith(":enrollment")),saved=rows.get(key);
  rows.set(key,{...saved,grant:{...saved.grant,enrollment_expires_at:saved.grant.enrollment_expires_at+1}});assert.equal((await service.inspect(grant.nonce)).ok,false);rows.set(key,saved);
  const unknown=createIsolatedJudgeAdmission({...deps,enabled:true,store:{...store,get:async()=>{throw Error("unknown")}}});assert.equal((await unknown.inspect(grant.nonce)).ok,false);
  rows.set(key.replace(/:enrollment$/,":revoked"),{revoked:true});assert.equal((await service.inspect(grant.nonce)).code,"JUDGE_REVOKED_OR_UNKNOWN");
  const other=makeGrant("c".repeat(64)),otherSig=signature(other);now=other.expires_at;assert.equal((await service.enroll(other,otherSig)).ok,false);
+ const interrupted=makeGrant("e".repeat(64));let observations=0;
+ const interruptedService=createIsolatedJudgeAdmission({...deps,enabled:true,observe:async()=>({...valid,observed_at:now,administer_projects:++observations===1})});
+ assert.equal((await interruptedService.enroll(interrupted,signature(interrupted))).code,"JUDGE_POST_RESERVATION_UNKNOWN");
+ assert.equal((await service.inspect(interrupted.nonce)).code,"JUDGE_CONFIRMATION_UNKNOWN");
  const fresh=makeGrant("d".repeat(64));assert.equal((await service.enroll(fresh,signature(fresh))).ok,true);now=fresh.enrollment_expires_at;assert.equal((await service.inspect(fresh.nonce)).code,"JUDGE_ENROLLMENT_EXPIRED");
 });
