@@ -12,7 +12,10 @@ import {exportPreview} from "./preview-ui.mjs";
 const cap=8*1024*1024;
 function execute(browser,args,timeout=20000){
  const result=spawnSync(browser,args,{encoding:"utf8",timeout,maxBuffer:cap,shell:false,windowsHide:true,stdio:["ignore","pipe","pipe"]});
- if(result.error||result.status!==0||typeof result.stdout!=="string")throw Error("LOCAL_BROWSER_EXECUTION_FAILED");
+ if(result.error||result.status!==0||typeof result.stdout!=="string"){
+  console.error("CG_LOCAL_BROWSER_PROCESS_FAILURE:"+JSON.stringify({status:result.status,signal:result.signal,error:result.error?.code??null,phase:args.includes("--dump-dom")?"DOM":args.some(a=>a.startsWith("--screenshot="))?"PNG":"VERSION"}));
+  throw Error("LOCAL_BROWSER_EXECUTION_FAILED");
+ }
  return result.stdout;
 }
 export function renderedFixture(html,view){
@@ -33,22 +36,30 @@ export async function browserSmoke(browser){
  const version=execute(browser,["--version"],5000).trim();
  if(!/^(?:Google Chrome|Chromium|Microsoft Edge)\b/.test(version)||version.length>200)throw Error("LOCAL_BROWSER_VERSION_UNKNOWN");
  const target=await exportPreview("changed"),profile=await mkdtemp(path.join(tmpdir(),"hae-browser-profile-"));
- const evidence=[];
+ const evidence=[],processFailures=[];
+ async function isolatedLaunch(flags,phase,url){
+  for(let attempt=1;attempt<=2;attempt++){
+   const dir=await mkdtemp(path.join(profile,"launch-"));
+   try{return execute(browser,[...flags,"--user-data-dir="+dir,phase,url],30000)}
+   catch(e){if(e?.message!=="LOCAL_BROWSER_EXECUTION_FAILED")throw e;processFailures.push({phase:phase==="--dump-dom"?"DOM":"PNG",attempt});if(attempt===2)throw e;}
+  }
+  throw Error("LOCAL_BROWSER_EXECUTION_FAILED");
+ }
  try{
   for(const view of ["issue","project"]){
    const width=view==="issue"?420:1280,height=view==="issue"?900:960;
    const url=pathToFileURL(path.join(target,view,"index.html")).href;
-   const flags=["--headless","--disable-gpu","--disable-background-networking","--disable-component-update","--disable-default-apps","--disable-extensions","--disable-sync","--no-first-run","--no-default-browser-check","--host-resolver-rules=MAP * ~NOTFOUND","--user-data-dir="+profile,"--force-device-scale-factor=1","--window-size="+width+","+height,"--virtual-time-budget=3000"];
-   const html=execute(browser,[...flags,"--dump-dom",url]);
+   const flags=["--headless","--disable-gpu","--disable-background-networking","--disable-component-update","--disable-default-apps","--disable-extensions","--disable-sync","--no-first-run","--no-default-browser-check","--host-resolver-rules=MAP * ~NOTFOUND","--force-device-scale-factor=1","--window-size="+width+","+height,"--virtual-time-budget=3000"];
+   const html=await isolatedLaunch(flags,"--dump-dom",url);
    if(!renderedFixture(html,view))throw Error("LOCAL_BROWSER_REACT_ROOT_NOT_RENDERED");
    const screenshot=path.join(profile,view+".png");
-   execute(browser,[...flags,"--screenshot="+screenshot,url]);
+   await isolatedLaunch(flags,"--screenshot="+screenshot,url);
    const bytes=await readFile(screenshot),size=pngSize(bytes);
    if(size.width!==width||size.height!==height)throw Error("LOCAL_BROWSER_VIEWPORT_MISMATCH");
    evidence.push({view,width,height,dpr:1,png_sha256:createHash("sha256").update(bytes).digest("hex"),dom:"RENDERED_ROOT_OBSERVED",scope:"EXPLORATORY_SYNTHETIC_INITIAL_STATE_ONLY"});
   }
-  return {ok:true,browser:version,scenario:"changed",evidence,reference_comparison:"NOT_RUN",live_forge:"NOT_RUN",interaction:"NOT_RUN",visual_review:"NOT_RUN",screenshot_retention:"TEMPORARY_DELETED"};
- }finally{await rm(profile,{recursive:true,force:true});await rm(target,{recursive:true,force:true})}
+  return {ok:true,browser:version,scenario:"changed",evidence,process_failures:processFailures,reference_comparison:"NOT_RUN",live_forge:"NOT_RUN",interaction:"NOT_RUN",visual_review:"NOT_RUN",screenshot_retention:"TEMPORARY_DELETED"};
+ }finally{await rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:100});await rm(target,{recursive:true,force:true})}
 }
 async function main(args){
  if(args.length!==2||args[0]!=="--browser"){console.error("Usage: node scripts/preview-browser-smoke.mjs --browser <absolute installed Chromium path>");return 2;}
