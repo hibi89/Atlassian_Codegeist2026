@@ -56,6 +56,14 @@ jobs:
           else
             node scripts/preview-browser-smoke.mjs --browser "$browser"
           fi
+      - name: P2 offline React interaction checks (not live Forge)
+        run: |
+          browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$browser" ]; then
+            echo "CG_LOCAL_BROWSER_INTERACTION=NOT_RUN_BROWSER_UNAVAILABLE"
+          else
+            node scripts/preview-browser-interaction.mjs --browser "$browser"
+          fi
       - name: Installed dependency license inventory
         run: node scripts/dependency-inventory.mjs
       - name: Custom UI build
