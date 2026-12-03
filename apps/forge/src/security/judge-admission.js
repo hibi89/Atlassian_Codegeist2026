@@ -110,15 +110,19 @@ export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,obse
   try{
    if(!signed(grant,grantSignature,key)||!signedRevocation(revocation,signature,key))return denied("JUDGE_REVOCATION_SIGNATURE_INVALID");
    const g=Object.freeze({...grant}),v=Object.freeze({...revocation});
-   if(!matches(v,g)||v.nonce!==g.nonce||v.grant_digest!==judgeGrantDigest(g))return denied("JUDGE_REVOCATION_BINDING_INVALID");
+   if(!matches(v,g)||v.nonce!==g.nonce||v.grant_digest!==judgeGrantDigest(g)||v.issued_at<g.issued_at||v.expires_at>g.enrollment_expires_at)return denied("JUDGE_REVOCATION_BINDING_INVALID");
    const now=clock();
-   if(!Number.isSafeInteger(now)||now<v.issued_at||now>=v.expires_at||now>=g.enrollment_expires_at)return denied("JUDGE_REVOCATION_EXPIRED");
+   if(!Number.isSafeInteger(now)||now<g.issued_at||now<v.issued_at||now>=v.expires_at||now>=g.enrollment_expires_at)return denied("JUDGE_REVOCATION_EXPIRED");
    const scope=await observed(true);
    if(!scope||scope.audience!==g.audience||scope.target_ref!==g.target_ref)return denied("JUDGE_REVOCATION_SCOPE_UNKNOWN");
    const markerKey=revokedKey(g);
    const validMarker=m=>exact(m,["schema_version","revocation","signature","recorded_at"])&&m.schema_version==="hae.judge.revoked.v1"&&signedRevocation(m.revocation,m.signature,key)&&matches(m.revocation,g)&&m.revocation.nonce===g.nonce&&m.revocation.grant_digest===judgeGrantDigest(g)&&Number.isSafeInteger(m.recorded_at)&&m.recorded_at>=m.revocation.issued_at&&m.recorded_at<m.revocation.expires_at&&m.recorded_at<g.enrollment_expires_at&&m.recorded_at<=clock();
    let existing=await store.get(markerKey);
-   if(existing!==undefined)return validMarker(existing)?success("ISOLATED_REVOCATION_CONFIRMED",g.enrollment_expires_at):denied("JUDGE_REVOCATION_OUTCOME_UNKNOWN");
+   if(existing!==undefined){
+    if(!validMarker(existing))return denied("JUDGE_REVOCATION_OUTCOME_UNKNOWN");
+    const latest=await observed(true);
+    return latest&&latest.audience===g.audience&&latest.target_ref===g.target_ref?success("ISOLATED_REVOCATION_CONFIRMED",g.enrollment_expires_at):denied("JUDGE_REVOCATION_ACCESS_CHANGED");
+   }
    const recorded_at=clock();
    if(!Number.isSafeInteger(recorded_at)||recorded_at<now||recorded_at>=v.expires_at||recorded_at>=g.enrollment_expires_at)return denied("JUDGE_REVOCATION_EXPIRED");
    const marker={schema_version:"hae.judge.revoked.v1",revocation:v,signature,recorded_at};

@@ -228,6 +228,13 @@ test("isolated owner signing and revocation flow, including pre-enrollment revoc
  assert.equal((await service.enroll(b.grant,b.signature)).ok,true);
  const rb=revoke(b.grant);assert.equal((await service.revoke(b.grant,b.signature,rb.revocation,rb.signature)).ok,true);
  assert.equal((await service.inspect(b.grant.nonce)).code,"JUDGE_REVOKED_OR_UNKNOWN");
+ const future=signJudgeGrant({binding,privateKey,issuedAt:now+86400000,confirm:true});
+ assert.throws(()=>revoke(future.grant),/REVOCATION_INVALID/);
+ const {sign}=await import("node:crypto");
+ const {judgeGrantDigest,judgeRevocationBytes}=await import("./security/judge-admission.js");
+ const early={...rv.revocation,nonce:future.grant.nonce,grant_digest:judgeGrantDigest(future.grant)};
+ const earlySig=sign(null,judgeRevocationBytes(early),privateKey).toString("base64url");
+ assert.equal((await service.revoke(future.grant,future.signature,early,earlySig)).code,"JUDGE_REVOCATION_BINDING_INVALID");
  const c=issue(),rc=revoke(c.grant);now=rc.revocation.expires_at;
  assert.equal((await service.revoke(c.grant,c.signature,rc.revocation,rc.signature)).code,"JUDGE_REVOCATION_EXPIRED");
 });

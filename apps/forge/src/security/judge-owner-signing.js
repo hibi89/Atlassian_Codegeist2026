@@ -15,7 +15,7 @@ export function signJudgeGrant({binding,privateKey,issuedAt,grantMs=600000,enrol
 export function signJudgeRevocation({grant,privateKey,issuedAt,validMs=600000,confirm=false}){
  if(confirm!==true)throw Error("JUDGE_OWNER_CONFIRMATION_REQUIRED");
  ownerKey(privateKey);
- if(!Number.isSafeInteger(issuedAt)||!Number.isSafeInteger(validMs)||issuedAt>=grant?.enrollment_expires_at)throw Error("JUDGE_OWNER_REVOCATION_INVALID");
+ if(!Number.isSafeInteger(issuedAt)||!Number.isSafeInteger(validMs)||issuedAt<grant?.issued_at||issuedAt>=grant?.enrollment_expires_at)throw Error("JUDGE_OWNER_REVOCATION_INVALID");
  const revocation={schema_version:"hae.judge.revocation.v1",audience:grant.audience,actor_ref:grant.actor_ref,target_ref:grant.target_ref,nonce:grant.nonce,grant_digest:judgeGrantDigest(grant),issued_at:issuedAt,expires_at:Math.min(issuedAt+validMs,grant.enrollment_expires_at)};
  return {revocation,signature:sign(null,judgeRevocationBytes(revocation),privateKey).toString("base64url")};
 }
