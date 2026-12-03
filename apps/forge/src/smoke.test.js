@@ -302,3 +302,35 @@ test("offline owner CLI writes exclusive private artifacts outside repository an
   assert.throws(()=>runOwnerCommand(args("revoke",modified,join(tmp,"bad.json")),{root,clock}),/SIGNATURE_INVALID/);
  }finally{rmSync(tmp,{recursive:true,force:true})}
 });
+
+
+test("local UI fixture uses real preview, invalidation and project logic; no execution authority",async()=>{
+ const {createPreviewFixture}=await import("../scripts/preview-fixture.mjs");
+ const stable=await createPreviewFixture("stable"),changed=await createPreviewFixture("changed"),conflict=await createPreviewFixture("conflict"),denied=await createPreviewFixture("denied");
+ assert.deepEqual(await createPreviewFixture("changed"),changed);
+ assert.equal(stable.dashboard.ok,true);assert.equal(stable.dashboard.rows.length,3);
+ for(const id of ["change-review","incident-coordinate","release-review"]){
+  assert.equal(stable.before.previews[id].policy.decision,"ALLOW_PREVIEW");
+  const old=changed.before.saves[id].saved_review.review_id;
+  assert.equal(changed.after.refresh[old].status,"STALE_REVIEW_REQUIRED");
+  assert.equal(changed.after.history[old].decision_delta.status,"FRESH_REVIEW_REQUIRED");
+  assert.ok(changed.after.history[old].decision_delta.checks.every(c=>c.state==="SAME_CLASSIFICATION"));
+  assert.equal(changed.after.revalidate[old].authorization,"NONE");
+  assert.equal(changed.after.revalidate[old].execution,"DISABLED");
+  assert.notEqual(changed.after.revalidate[old].saved_review.review_id,old);
+  assert.equal(conflict.before.previews[id].policy.decision,"REVIEW");
+  assert.equal(conflict.before.saves[id].ok,false);
+  assert.equal(denied.before.saves[id].ok,false);
+ }
+ assert.equal(denied.before.issue.ok,false);
+});
+test("local preview builds actual UI entrypoints with isolated bridge and explicit fixture banner",async()=>{
+ const {buildPreview}=await import("../scripts/preview-ui.mjs");
+ for(const view of ["issue","project"]){
+  const outputs=await buildPreview("changed",view);
+  assert.ok(outputs.get("app.js").length>1000);assert.ok(outputs.get("app.css").length>100);
+  assert.match(Buffer.from(outputs.get("index.html")).toString(),/LOCAL SYNTHETIC PREVIEW/);
+  assert.match(Buffer.from(outputs.get("index.html")).toString(),/connect-src 'none'/);
+ }
+ await assert.rejects(buildPreview("unknown","issue"),/ARGS_INVALID/);
+});
