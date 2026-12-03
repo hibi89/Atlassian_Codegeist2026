@@ -508,3 +508,74 @@ test("P2 judge enrollment final observation cannot succeed after concurrent revo
  assert.equal(result.ok,false);assert.equal(result.code,"JUDGE_POST_CONFIRMATION_UNKNOWN");assert.equal(calls,3);
  assert.equal((await service.inspect(signed.grant.nonce)).ok,false);
 });
+
+test("P2 signed judge A/B/C journeys share one real admission cap and protect ambiguous results",async()=>{
+ const {generateKeyPairSync}=await import("node:crypto");
+ const {createIsolatedJudgeEndpoint}=await import("./security/judge-endpoint.js");
+ const {createJudgeBusinessRuntime}=await import("./security/judge-business-runtime.js");
+ const {createJudgeDispatch}=await import("./security/judge-business-dispatch.js");
+ const {signJudgeGrant}=await import("./security/judge-owner-signing.js");
+ const {createDevelopmentStore}=await import("./state/forge-review.js");
+ const {collectEvidence}=await import("./evidence/bundle.js");
+ const {typedTags}=await import("./evidence/typed-claims.js");
+ const {guardedPreview}=await import("./security/policy.js");
+ const {previewTypedIntent}=await import("./core/ir/preview.js");
+ const {canonical,validatePlan}=await import("./core/ir/plan.js");
+ const {privateKey,publicKey}=generateKeyPairSync("ed25519"),pem=publicKey.export({type:"spki",format:"pem"});
+ const now=Date.parse("2026-12-03T03:00:00Z"),clock=()=>now;
+ const context={accountId:"judge",installContext:"ari:cloud:jira::site/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",extension:{issue:{key:"HTF-2"}}};
+ const observed={environment_type:"PRODUCTION",app_ari:"ari:cloud:ecosystem::app/test",environment_ari:"ari:cloud:ecosystem::environment/test",installation_ari:"ari:cloud:ecosystem::installation/test",install_context:context.installContext,account_id:context.accountId,project_id:"100",issue_id:"200",browse_projects:true,issue_access:true,administer_projects:true,observed_at:now};
+ const rows=new Map();let seq=0,reads=0,writes=0,peakReads=0,peakWrites=0,dispatches=0,loseAccess=false,throwDuring=false;
+ const kvs={get:async(k,o)=>{reads++;return o?rows.get(k):rows.get(k)?.value},set:async(k,v,o)=>{writes++;if(rows.has(k))throw Error("exists");rows.set(k,{key:k,value:structuredClone(v),expireTime:new Date(now+o.ttl.value*86400000).toISOString()})}};
+ const observe=async()=>({...observed,browse_projects:!loseAccess});
+ const endpoint=createIsolatedJudgeEndpoint({enabled:true,publicKey:pem,kvs,observe,clock});
+ const binding=await endpoint("binding",{});assert.equal(binding.ok,true);
+ const signed=signJudgeGrant({binding:binding.binding,privateKey,issuedAt:now,confirm:true});
+ assert.equal((await endpoint("enroll",signed)).ok,true);
+ const tags=typedTags(["tf-req-DEMO-1","tf-test-DEMO-1-pass","tf-policy-RELEASE-v1","tf-owner-DEMO-1-TEAM1"]);
+ const adapter={links:async()=>({ok:true,keys:[],complete:true}),read:async key=>{
+  const version="2026-12-03T02:00:00Z";
+  return {ok:true,snapshot:{objectId:"200",key,status:"Open",issueType:"Task",summary:"Synthetic A/B/C",reportedTags:tags},source:{provider:"jira",objectId:"200",uri:"/browse/"+key,version,retrievedAt:new Date(now).toISOString(),visibility:"OBSERVED_AS_USER",contentHash:digest(key+version)}};
+ }};
+ const dispatch=createJudgeDispatch({digest,clock,nonce:()=>digest("abc-nonce-"+(++seq)),readEvidence:(ctx)=>collectEvidence(ctx,adapter,digest,clock),preview:(ctx,input,saved)=>guardedPreview(ctx,input,{adapter,digest,clock,preview:(c,i,n)=>previewTypedIntent(c,i,n,()=>"abc-plan-"+(++seq)),checkPlan:validatePlan,planDigest:p=>digest(canonical(p))},saved),makeTransport:()=>{throw Error("NO_JIRA_WRITE_IN_REPORT_JOURNEY")},canDispatch:()=>true});
+ const deps={enabled:true,publicKey:pem,kvs,observe,clock,context,makeStore:createDevelopmentStore,dispatch:async args=>{
+  dispatches++;
+  if(throwDuring)throw Error("synthetic ambiguous dispatch");
+  const value=await dispatch(args);return value;
+ }};
+ const run=createJudgeBusinessRuntime(deps);
+ const call=async(op,args={})=>{reads=0;writes=0;const res=await run(signed.grant.nonce,op,args);peakReads=Math.max(peakReads,reads);peakWrites=Math.max(peakWrites,writes);assert.ok(reads<=64&&writes<=12);return res};
+ for(const [intent,assessment,expected] of [
+  ["변경 검토",null,null],
+  ["장애 대응","incident_assessment","HUMAN_COORDINATION_REVIEW_REQUIRED"],
+  ["출시 준비 검토","release_assessment","HUMAN_RELEASE_REVIEW_REQUIRED"]
+ ]){
+  const saved=await call("saveCurrentReview",{intent});assert.equal(saved.ok,true,JSON.stringify(saved));
+  const id=saved.saved_review.review_id;
+  const prepared=await call("prepareReadOnlyReport",{review_id:id});assert.equal(prepared.ok,true,JSON.stringify(prepared));
+  const request_id=prepared.request_id;
+  assert.equal((await call("approveReadOnlyReport",{request_id,expected_digest:request_id})).ok,true);
+  const report=await call("generateReadOnlyReport",{request_id});assert.equal(report.ok,true,JSON.stringify(report));assert.equal(report.execution,"NO_JIRA_MUTATION");assert.equal(report.report_digest,digest(canonical(report.report)));
+  if(assessment){assert.equal(report.report[assessment].status,expected);assert.equal(report.report[assessment].authorization,"NONE");}
+  const history=await call("readSavedGraph",{review_id:id});assert.equal(history.ok,true,JSON.stringify(history));assert.equal(history.run_timeline.at(-1).state,"SUCCEEDED");
+ }
+ const id="f".repeat(64);
+ throwDuring=true;
+ const unknown=await call("executeDemoComment",{request_id:id});
+ assert.deepEqual(unknown,{ok:false,code:"JUDGE_OUTCOME_ACCESS_UNKNOWN",request_id:id,status:"UNKNOWN_OUTCOME_REVIEW",authorization:"NONE",execution:"REVIEW_REQUIRED"});
+ const unknownReport=await call("generateReadOnlyReport",{request_id:id});
+ assert.equal(unknownReport.status,"REPORT_OUTCOME_REVIEW_REQUIRED");assert.equal(unknownReport.execution,"REVIEW_REQUIRED");assert.equal(unknownReport.report,undefined);
+ throwDuring=false;
+ const before=dispatches;
+ loseAccess=true;assert.equal((await call("readCurrentIssue")).ok,false);assert.equal(dispatches,before);
+ loseAccess=false;
+ const other=await createJudgeBusinessRuntime({...deps,context:{...context,accountId:"other"},observe:async()=>({...observed,account_id:"other"})})(signed.grant.nonce,"readCurrentIssue",{});
+ assert.equal(other.ok,false);assert.equal(dispatches,before);
+ // Fill the same installation's remaining daily slots; no reset or new site.
+ while([...rows.keys()].filter(k=>k.startsWith("cg:dev-budget:")).length<24)assert.equal((await call("readCurrentIssue")).ok,true);
+ const atCap=dispatches,exhausted=await call("readCurrentIssue");
+ assert.equal(exhausted.code,"DEVELOPMENT_DAILY_BUDGET_EXHAUSTED");assert.equal(dispatches,atCap);
+ assert.equal([...rows.keys()].filter(k=>k.startsWith("cg:dev-budget:")).length,24);
+ assert.equal([...rows.keys()].filter(k=>k.startsWith("cg:demo-comment-day:")).length,0);
+ console.log("CG_P2_JUDGE_ABC:"+JSON.stringify({journeys:3,admission_slots:24,peak_physical_reads:peakReads,peak_physical_writes:peakWrites,live_forge:"NOT_RUN",transport:"SYNTHETIC"}));
+});
