@@ -343,3 +343,52 @@ test("P2 malformed persisted non-effect receipt cannot establish rejection or cl
  assert.equal((await readCommentJournal(b.store,principal(b.ctx,digest),q.review_id,b.deps.clock)).status,"JOURNAL_UNKNOWN");
  assert.equal((await b.writes.reconcile(b.ctx,q.request_id)).status,"UNKNOWN_OUTCOME_REVIEW");assert.equal(b.posts(),0);
 });
+
+test("P2 actual Forge transport final judge guard returns proven no effect without attempting readback",async()=>{
+ const {createForgeCommentTransport}=await import("./forge-comment.js");
+ const {localDispatchBlockCode}=await import("./dispatch-boundary.js");
+ const response=(body,status=200)=>({status,text:async()=>JSON.stringify(body)});
+ const perm=key=>({key,type:"PROJECT",havePermission:true});
+ for(const mode of ["revoked","expiry","clock","day","time","exception","valid"]){
+  const f=fixture(),q=await f.request();assert.equal(q.ok,true);
+  assert.equal((await f.writes.approve(f.ctx,q.request_id,q.request_id)).ok,true);
+  let posts=0,readbacks=0,remote;
+  const methods=[];
+  const transport=createForgeCommentTransport({rootIssueId:"200",clock:f.deps.clock,checkAdmission:async()=>{
+   if(mode==="revoked")return false;if(mode==="exception")throw Error("unknown enrollment");
+   if(mode==="expiry")f.setNow(q.expires_at);
+   if(mode==="day")f.setNow(Date.parse("2026-11-25T00:00:00Z"));
+   if(mode==="clock")f.setNow(NaN);
+   return true;
+  },requestJira:async(url,opts)=>{
+   const routeValue=typeof url==="string"?url:url?.value??String(url);
+   methods.push([routeValue,opts.method]);
+   if(routeValue.includes("mypermissions"))return response({permissions:{BROWSE_PROJECTS:perm("BROWSE_PROJECTS"),ADD_COMMENTS:perm("ADD_COMMENTS")}});
+   if(opts.method==="POST"){posts++;remote={id:"301",author:{accountId:f.ctx.accountId},body:JSON.parse(opts.body).body};return response({id:"301"},201)}
+   readbacks++;return response(remote);
+  }});
+  // canDispatch is evaluated again inside the actual Forge transport.
+  let checks=0;
+  const writes=createCommentService({...f.deps,transport,canDispatch:()=>mode!=="time"||++checks<4});
+  const result=await writes.execute(f.ctx,q.request_id);
+  if(mode==="clock"){
+   // Restore a valid clock after this artificial invalid-clock test;
+   // the executor cannot persist a truthful timestamp while clock is invalid.
+   f.setNow(q.expires_at-1);assert.equal(result.ok,false);
+  }else if(mode==="valid"){
+   assert.equal(result.status,"OBSERVED_SUCCESS",JSON.stringify(result));assert.equal(posts,1);assert.equal(readbacks,1);
+   assert.ok(methods.some(([url,m])=>m==="POST"&&url.endsWith("/issue/200/comment")));
+   assert.ok(methods.some(([url,m])=>m==="GET"&&url.endsWith("/issue/200/comment/301")));
+   assert.ok(methods.some(([url])=>url.includes("issueId=200")));
+  }else{
+   assert.equal(result.status,"BLOCKED_BEFORE_DISPATCH",JSON.stringify(result));assert.equal(posts,0);assert.equal(readbacks,0);
+   assert.equal(result.execution,"NO_JIRA_MUTATION");
+   assert.equal((await writes.reconcile(f.ctx,q.request_id)).status,"BLOCKED_BEFORE_DISPATCH");
+   assert.equal(posts,0);assert.equal(readbacks,0);
+  }
+ }
+ // A remote response shaped like a local block is not trusted as proof.
+ assert.equal(localDispatchBlockCode({code:"JUDGE_ADMISSION_CHANGED",preDispatchBlocked:true}),null);
+ const mismatch=createForgeCommentTransport({rootIssueId:"200",requestJira:async()=>response({permissions:{BROWSE_PROJECTS:perm("OTHER"),ADD_COMMENTS:{...perm("ADD_COMMENTS"),type:"GLOBAL"}}})});
+ assert.deepEqual(await mismatch.permissions("HTF-2"),{browse:false,add:false});
+});

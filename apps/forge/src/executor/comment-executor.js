@@ -1,3 +1,4 @@
+import {localDispatchBlockCode} from "./dispatch-boundary.js";
 import {receiptTimingValid,rejectionContradictsRemote} from "../state/comment-journal.js";
 import {commentBody,commentObservationDigest,commentLineage} from "../lineage/receipt-lineage.js";
 import {canonical} from "../core/ir/plan.js";
@@ -75,6 +76,8 @@ export function createCommentExecutor({store,p,clock,digest,transport,accountId,
   if(!canDispatch())return persist("BLOCKED_BEFORE_DISPATCH",{code:"WRITE_INVOCATION_TIME_BUDGET"});
   let response;
   try{response=await transport.post(plan.target,adfComment(plan.typed_args.comment),{expiresAt:Math.min(plan.expires_at,approvalExpiresAt),day,canDispatch})}catch{response=null}
+  const blocked=localDispatchBlockCode(response);
+  if(blocked)return persist("BLOCKED_BEFORE_DISPATCH",{code:blocked});
   const status=response?.status;
   // Persist the remote ID independently before GET. A failed final outcome write must not discard a known ID.
   if(status===201&&validId(response?.id)){
