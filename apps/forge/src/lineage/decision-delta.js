@@ -1,5 +1,6 @@
 import {analyzeImpact} from "./impact.js";
 import {buildObservedGraph} from "./observed-graph.js";
+import {decisionGroups,validDecisionGroups} from "./decision-groups.js";
 const hex=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 const statuses=[["CONFLICT_FOUND","COMPARABLE_VALUES_DIFFER"],["SOURCE_OBSERVED","OBSERVED_FIELD_NOT_CERTIFICATION"],["UNVERIFIED_CLAIM","REPORTED_LABEL_NOT_INDEPENDENT_TEST_OR_POLICY"]];
 const missingAllowed=new Set(["requirement.id","test.reported_result","policy.reported_version","ownership.reported_team"]);
@@ -24,9 +25,22 @@ export function decisionDelta({p,record,current,projection,stale,invalidation,co
     checks.set(n.ref,{status:decode(n),digest:n.digest});
    }
   }
-  const refs=[...new Set([...savedChecks.keys(),...currentChecks.keys()])].sort();
+  let matching="EXACT_REVISION_REF_ONLY";
+  let previous=savedChecks,present=currentChecks;
+  if(Object.hasOwn(record,"decision_groups")){
+   const next=decisionGroups(p,g,current.claim_review,digest,canonical);
+   if(!validDecisionGroups(record.decision_groups,old)||next===null)return hold("DELTA_GROUP_COVERAGE_UNKNOWN");
+   const convert=(groups,checks)=>new Map(groups.map(m=>[m.group_ref,{...checks.get(m.check_ref),predicate:m.predicate,check_ref:m.check_ref}]));
+   previous=convert(record.decision_groups,savedChecks);present=convert(next,currentChecks);
+   matching="STABLE_LOGICAL_GROUP";
+  }
+  const refs=[...new Set([...previous.keys(),...present.keys()])].sort();
   if(refs.length>96)return hold("DELTA_CHECK_BUDGET");
-  const checks=refs.map(ref=>({ref,saved:savedChecks.get(ref)?.status??null,current:currentChecks.get(ref)?.status??null,state:!savedChecks.has(ref)?"NEW_CHECK":!currentChecks.has(ref)?"NO_CURRENT_MATCH":savedChecks.get(ref).digest===currentChecks.get(ref).digest?"SAME_CLASSIFICATION":"CLASSIFICATION_CHANGED"}));
+  const checks=refs.map(ref=>{
+   const a=previous.get(ref),b=present.get(ref);
+   if(a&&b&&a.predicate!==b.predicate)throw Error("DELTA_GROUP_MISMATCH");
+   return {ref,predicate:b?.predicate??a?.predicate??null,saved:a?.status??null,current:b?.status??null,saved_check_ref:a?.check_ref??(a?ref:null),current_check_ref:b?.check_ref??(b?ref:null),state:!a?"NEW_CHECK":!b?"NO_CURRENT_MATCH":a.digest===b.digest?"SAME_CLASSIFICATION":"CLASSIFICATION_CHANGED"};
+  });
   // One actual directed witness per affected source, using the immutable
   // first-invalidation closure. No claim of a path for policy-only changes.
   const adjacency=new Map(old.nodes.map(n=>[n.id,[]]));
@@ -61,6 +75,6 @@ export function decisionDelta({p,record,current,projection,stale,invalidation,co
   if(current.policy.decision!=="ALLOW_PREVIEW")prerequisites.push("RESOLVE_CURRENT_POLICY_REVIEW");
   if(stale||expired)prerequisites.push("CREATE_FRESH_REVIEW");
   prerequisites.push("PREPARE_EXACT_ACTION","OBTAIN_EXPLICIT_APPROVAL","RECHECK_CURRENT_ACCESS_AND_EVIDENCE");
-  return {schema_version:"hae.decision-delta.v1",status:stale||expired?"FRESH_REVIEW_REQUIRED":current.policy.decision==="ALLOW_PREVIEW"?"NO_CHANGE_OBSERVED":"HOLD",reason_codes:[...new Set(reason_codes)],comparison_basis:"FIRST_INVALIDATION_VS_CURRENT_OBSERVATION",saved_graph_revision:old.graph_revision,current_graph_revision:rebound.graph_revision,affected_count:affected.size,unaffected_count:unaffected.size,checks,paths,policy:{saved:"ALLOW_PREVIEW",current:current.policy.decision,saved_version:record.policy_version,current_version:current.policy.policy_version,current_reason:current.policy.reason},reported_evidence_gaps:[...new Set(current.claim_review.missing_predicates)],prerequisites,approval:"NO_AUTHORITY_FROM_COMPARISON",authorization:"NONE",execution:"DISABLED"};
+  return {schema_version:"hae.decision-delta.v1",status:stale||expired?"FRESH_REVIEW_REQUIRED":current.policy.decision==="ALLOW_PREVIEW"?"NO_CHANGE_OBSERVED":"HOLD",reason_codes:[...new Set(reason_codes)],comparison_basis:"FIRST_INVALIDATION_VS_CURRENT_OBSERVATION",check_matching:matching,saved_graph_revision:old.graph_revision,current_graph_revision:rebound.graph_revision,affected_count:affected.size,unaffected_count:unaffected.size,checks,paths,policy:{saved:"ALLOW_PREVIEW",current:current.policy.decision,saved_version:record.policy_version,current_version:current.policy.policy_version,current_reason:current.policy.reason},reported_evidence_gaps:[...new Set(current.claim_review.missing_predicates)],prerequisites,approval:"NO_AUTHORITY_FROM_COMPARISON",authorization:"NONE",execution:"DISABLED"};
  }catch{return hold("DELTA_UNKNOWN")}
 }

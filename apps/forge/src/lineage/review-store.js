@@ -3,6 +3,7 @@ import { canonical, validatePlan } from "../core/ir/plan.js";
 import { compareEvidence } from "../evidence/bundle.js";
 import { buildObservedGraph } from "./observed-graph.js";
 import { analyzeImpact } from "./impact.js";
+import {decisionGroups,validDecisionGroups} from "./decision-groups.js";
 const hex=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 const bad=code=>({ok:false,code,authorization:"NONE",execution:"DISABLED"});
 const intents=new Set(["change-review","incident-coordinate","release-review"]);
@@ -39,6 +40,7 @@ function createReviewStore(store,p,clock,digest){
  function validRecord(r,id){
   const now=clock();
   if(!r||r.schema_version!=="hae.review.snapshot.v3"||r.id!==id||r.tenant!==p.tenant||r.actor!==p.actor||r.target!==p.target||!intents.has(r.intent)||!Number.isSafeInteger(r.created_at)||!Number.isSafeInteger(r.expires_at)||r.created_at>now||r.expires_at<=now||r.expires_at-r.created_at!==ttlMs||!scopedGraph(p,r.graph)||!validReverseIndex(r.graph,r.reverse_index)||!scopedEvidence(p,r.evidence)||!r.plan||r.plan.issue_key!==p.target||r.plan.intent!==r.intent||digest(canonical(r.plan))!==id)return false;
+  if(Object.hasOwn(r,"decision_groups")&&!validDecisionGroups(r.decision_groups,r.graph))return false;
   const {record_digest,...body}=r;return hex(record_digest)&&digest(canonical(body))===record_digest;
  }
  async function save(preview){
@@ -50,6 +52,13 @@ function createReviewStore(store,p,clock,digest){
    const coverage=analyzeImpact(p,preview.graph,preview.freshness);if(!coverage.ok||coverage.affected.length)return bad("REVIEW_GRAPH_INVALID");
    const reverse_index=buildReverseIndex(preview.graph);if(!reverse_index)return bad("REVIEW_INDEX_INVALID");
    const body={schema_version:"hae.review.snapshot.v3",id,tenant:p.tenant,actor:p.actor,target:p.target,intent:preview.plan.intent,plan,created_at:now,expires_at:now+ttlMs,graph:graphMetadata(preview.graph),reverse_index,evidence:evidenceMetadata(preview.evidence),policy_version:preview.policy.policy_version};
+   // Optional compatible metadata. Existing v3 snapshots and size limits
+   // remain valid; when the extra metadata cannot fit use exact-ref matching.
+   const groups=decisionGroups(p,preview.graph,preview.claim_review,digest,canonical);
+   if(groups!==null){
+    const candidate={...body,decision_groups:groups};
+    if(Buffer.byteLength(JSON.stringify({...candidate,record_digest:"0".repeat(64)}),"utf8")<=61440)body.decision_groups=groups;
+   }
    const record={...body,record_digest:digest(canonical(body))};
    if(!validRecord(record,id)||Buffer.byteLength(JSON.stringify(record),"utf8")>61440)return bad("REVIEW_STORAGE_LIMIT");
    // Explicit save only; immutable snapshot. No raw Jira descriptions or claim values.
