@@ -11,6 +11,16 @@ const exact=(x,keys)=>x&&Object.getPrototypeOf(x)===Object.prototype&&Object.key
 const denied=code=>({ok:false,code,authorization:"NONE",execution:"DISABLED"});
 const success=(status,expires_at)=>({ok:true,status,expires_at,authorization:"NONE",execution:"DISABLED"});
 const MAX_GRANT=600000,MAX_ENROLLMENT=86400000,MAX_OBSERVATION=5000;
+// Per-operation clock guard: do not let a rollback or non-finite time revive
+// an expired grant, even when it occurs after the last asynchronous read.
+export function judgeMonotonicClock(clock){
+ let previous=-1;
+ return ()=>{
+  const now=clock();
+  if(!Number.isSafeInteger(now)||now<0||now>8640000000000000||now<previous)throw Error("JUDGE_CLOCK_UNKNOWN");
+  previous=now;return now;
+ };
+}
 export function judgeBinding(observation,now,{admin=false}={}){
  if(!Number.isSafeInteger(now)||!Number.isSafeInteger(observation?.observed_at)||observation.observed_at>now||now-observation.observed_at>MAX_OBSERVATION||observation.environment_type!=="PRODUCTION"||![observation.app_ari,observation.environment_ari,observation.installation_ari,observation.install_context,observation.account_id].every(ascii)||!id(observation.project_id)||!id(observation.issue_id)||observation.browse_projects!==true||observation.issue_access!==true||(admin&&observation.administer_projects!==true))return null;
  if(!observation.app_ari.startsWith("ari:")||!observation.environment_ari.startsWith("ari:")||!observation.installation_ari.startsWith("ari:")||!/^ari:cloud:jira::site\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(observation.install_context))return null;
@@ -60,30 +70,31 @@ const revokedKey=(g)=>"cg:judge:isolated:"+g.audience+":"+g.nonce+":revoked";
 export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,observe,clock=Date.now}={}){
  const key=enabled===true?keyFor(publicKey):null;
  const available=()=>!!key&&typeof store?.get==="function"&&typeof store?.create==="function"&&typeof observe==="function";
- const observed=async admin=>{const value=await observe();return judgeBinding(value,clock(),{admin})};
+ const observed=async (admin,tick)=>{tick();const value=await observe();return judgeBinding(value,tick(),{admin})};
  async function enroll(grant,signature){
   if(!available())return denied("JUDGE_ISOLATED_DISABLED");
   try{
+   const tick=judgeMonotonicClock(clock);tick();
    if(!signed(grant,signature,key))return denied("JUDGE_SIGNATURE_OR_GRANT_INVALID");
    // Copy verified data before the first await; a caller cannot mutate it.
    const g=Object.freeze({...grant});
-   const initial=clock();if(!Number.isSafeInteger(initial)||initial<g.issued_at||initial>=g.expires_at)return denied("JUDGE_GRANT_EXPIRED_OR_NOT_YET_VALID");
-   if(!matches(await observed(true),g))return denied("JUDGE_SCOPE_OR_ADMIN_UNKNOWN");
+   const initial=tick();if(!Number.isSafeInteger(initial)||initial<g.issued_at||initial>=g.expires_at)return denied("JUDGE_GRANT_EXPIRED_OR_NOT_YET_VALID");
+   if(!matches(await observed(true,tick),g))return denied("JUDGE_SCOPE_OR_ADMIN_UNKNOWN");
    if(await store.get(revokedKey(g))!==undefined)return denied("JUDGE_REVOKED_OR_UNKNOWN");
-   const created_at=clock();if(!Number.isSafeInteger(created_at)||created_at<initial||created_at>=g.expires_at)return denied("JUDGE_GRANT_EXPIRED_OR_NOT_YET_VALID");
+   const created_at=tick();if(!Number.isSafeInteger(created_at)||created_at<initial||created_at>=g.expires_at)return denied("JUDGE_GRANT_EXPIRED_OR_NOT_YET_VALID");
    const record={schema_version:"hae.judge.enrollment.v1",grant:g,signature,created_at};
    // Never retry ambiguous or replayed reservation, even with same signature.
    try{await store.create(enrollmentKey(g),record)}catch{return denied("JUDGE_REPLAY_OR_RESERVATION_UNKNOWN")}
    if(await store.get(revokedKey(g))!==undefined)return denied("JUDGE_REVOKED_OR_UNKNOWN");
-   if(!matches(await observed(true),g)||clock()>=g.expires_at)return denied("JUDGE_POST_RESERVATION_UNKNOWN");
+   if(!matches(await observed(true,tick),g)||tick()>=g.expires_at)return denied("JUDGE_POST_RESERVATION_UNKNOWN");
    // A reservation alone is never an enrolled actor. Confirm only after the
    // second scoped admin observation, bound to the exact signed reservation.
-   const confirmed_at=clock();
+   const confirmed_at=tick();
    if(!Number.isSafeInteger(confirmed_at)||confirmed_at<created_at||confirmed_at>=g.expires_at)return denied("JUDGE_POST_RESERVATION_UNKNOWN");
    try{await store.create(confirmedKey(g),{schema_version:"hae.judge.confirmation.v1",reservation_digest:reservationDigest(record),confirmed_at})}catch{return denied("JUDGE_CONFIRMATION_UNKNOWN")}
-   if(!matches(await observed(true),g))return denied("JUDGE_POST_CONFIRMATION_UNKNOWN");
+   if(!matches(await observed(true,tick),g))return denied("JUDGE_POST_CONFIRMATION_UNKNOWN");
    // Revocation may arrive during the last permission observation.
-   const finalRevocation=await store.get(revokedKey(g)),finished=clock();
+   const finalRevocation=await store.get(revokedKey(g)),finished=tick();
    if(finalRevocation!==undefined||!Number.isSafeInteger(finished)||finished<confirmed_at||finished>=g.expires_at)return denied("JUDGE_POST_CONFIRMATION_UNKNOWN");
    return success("ISOLATED_ENROLLMENT_VALIDATED",g.enrollment_expires_at);
   }catch{return denied("JUDGE_STORAGE_OR_ACCESS_UNKNOWN")}
@@ -92,16 +103,18 @@ export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,obse
   if(!available())return denied("JUDGE_ISOLATED_DISABLED");
   if(!hex(nonce))return denied("JUDGE_NONCE_INVALID");
   try{
-   const binding=await observed(false);if(!binding)return denied("JUDGE_SCOPE_OR_ACCESS_UNKNOWN");
+   const tick=judgeMonotonicClock(clock);tick();
+   const binding=await observed(false,tick);if(!binding)return denied("JUDGE_SCOPE_OR_ACCESS_UNKNOWN");
    const probe={audience:binding.audience,nonce};
    if(await store.get(revokedKey(probe))!==undefined)return denied("JUDGE_REVOKED_OR_UNKNOWN");
    const r=await store.get(enrollmentKey(probe));
    if(!exact(r,["schema_version","grant","signature","created_at"])||r.schema_version!=="hae.judge.enrollment.v1"||!signed(r.grant,r.signature,key)||r.grant.nonce!==nonce||!Number.isSafeInteger(r.created_at)||r.created_at<r.grant.issued_at||r.created_at>=r.grant.expires_at||!matches(binding,r.grant))return denied("JUDGE_ENROLLMENT_UNKNOWN");
    const confirmation=await store.get(confirmedKey(probe));
    if(!exact(confirmation,["schema_version","reservation_digest","confirmed_at"])||confirmation.schema_version!=="hae.judge.confirmation.v1"||confirmation.reservation_digest!==reservationDigest(r)||!Number.isSafeInteger(confirmation.confirmed_at)||confirmation.confirmed_at<r.created_at||confirmation.confirmed_at>=r.grant.expires_at)return denied("JUDGE_CONFIRMATION_UNKNOWN");
-   if(!Number.isSafeInteger(clock())||clock()<confirmation.confirmed_at||clock()>=r.grant.enrollment_expires_at)return denied("JUDGE_ENROLLMENT_EXPIRED");
-   if(!matches(await observed(false),r.grant)||clock()>=r.grant.enrollment_expires_at)return denied("JUDGE_ACCESS_OR_EXPIRY_CHANGED");
-   if(await store.get(revokedKey(probe))!==undefined||clock()>=r.grant.enrollment_expires_at)return denied("JUDGE_REVOKED_OR_UNKNOWN");
+   const checkedAt=tick();if(checkedAt<confirmation.confirmed_at||checkedAt>=r.grant.enrollment_expires_at)return denied("JUDGE_ENROLLMENT_EXPIRED");
+   if(!matches(await observed(false,tick),r.grant)||tick()>=r.grant.enrollment_expires_at)return denied("JUDGE_ACCESS_OR_EXPIRY_CHANGED");
+   const finalRevocation=await store.get(revokedKey(probe)),finished=tick();
+   if(finalRevocation!==undefined||finished>=r.grant.enrollment_expires_at)return denied("JUDGE_REVOKED_OR_UNKNOWN");
    return success("ISOLATED_ENROLLMENT_CURRENT",r.grant.enrollment_expires_at);
   }catch{return denied("JUDGE_STORAGE_OR_ACCESS_UNKNOWN")}
  }
@@ -111,29 +124,30 @@ export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,obse
  async function revoke(grant,grantSignature,revocation,signature){
   if(!available())return denied("JUDGE_ISOLATED_DISABLED");
   try{
+   const tick=judgeMonotonicClock(clock);tick();
    if(!signed(grant,grantSignature,key)||!signedRevocation(revocation,signature,key))return denied("JUDGE_REVOCATION_SIGNATURE_INVALID");
    const g=Object.freeze({...grant}),v=Object.freeze({...revocation});
    if(!matches(v,g)||v.nonce!==g.nonce||v.grant_digest!==judgeGrantDigest(g)||v.issued_at<g.issued_at||v.expires_at>g.enrollment_expires_at)return denied("JUDGE_REVOCATION_BINDING_INVALID");
-   const now=clock();
+   const now=tick();
    if(!Number.isSafeInteger(now)||now<g.issued_at||now<v.issued_at||now>=v.expires_at||now>=g.enrollment_expires_at)return denied("JUDGE_REVOCATION_EXPIRED");
-   const scope=await observed(true);
+   const scope=await observed(true,tick);
    if(!scope||scope.audience!==g.audience||scope.target_ref!==g.target_ref)return denied("JUDGE_REVOCATION_SCOPE_UNKNOWN");
    const markerKey=revokedKey(g);
-   const validMarker=m=>exact(m,["schema_version","revocation","signature","recorded_at"])&&m.schema_version==="hae.judge.revoked.v1"&&signedRevocation(m.revocation,m.signature,key)&&matches(m.revocation,g)&&m.revocation.nonce===g.nonce&&m.revocation.grant_digest===judgeGrantDigest(g)&&Number.isSafeInteger(m.recorded_at)&&m.recorded_at>=m.revocation.issued_at&&m.recorded_at<m.revocation.expires_at&&m.recorded_at<g.enrollment_expires_at&&m.recorded_at<=clock();
+   const validMarker=m=>exact(m,["schema_version","revocation","signature","recorded_at"])&&m.schema_version==="hae.judge.revoked.v1"&&signedRevocation(m.revocation,m.signature,key)&&matches(m.revocation,g)&&m.revocation.nonce===g.nonce&&m.revocation.grant_digest===judgeGrantDigest(g)&&Number.isSafeInteger(m.recorded_at)&&m.recorded_at>=m.revocation.issued_at&&m.recorded_at<m.revocation.expires_at&&m.recorded_at<g.enrollment_expires_at&&m.recorded_at<=tick();
    let existing=await store.get(markerKey);
    if(existing!==undefined){
     if(!validMarker(existing))return denied("JUDGE_REVOCATION_OUTCOME_UNKNOWN");
-    const latest=await observed(true);
-    return latest&&latest.audience===g.audience&&latest.target_ref===g.target_ref?success("ISOLATED_REVOCATION_CONFIRMED",g.enrollment_expires_at):denied("JUDGE_REVOCATION_ACCESS_CHANGED");
+    const latest=await observed(true,tick);
+    return latest&&latest.audience===g.audience&&latest.target_ref===g.target_ref&&tick()<v.expires_at?success("ISOLATED_REVOCATION_CONFIRMED",g.enrollment_expires_at):denied("JUDGE_REVOCATION_ACCESS_CHANGED");
    }
-   const recorded_at=clock();
+   const recorded_at=tick();
    if(!Number.isSafeInteger(recorded_at)||recorded_at<now||recorded_at>=v.expires_at||recorded_at>=g.enrollment_expires_at)return denied("JUDGE_REVOCATION_EXPIRED");
    const marker={schema_version:"hae.judge.revoked.v1",revocation:v,signature,recorded_at};
    try{await store.create(markerKey,marker)}catch{/* Read back; never blindly repeat the conditional write. */}
    existing=await store.get(markerKey);
    if(!validMarker(existing))return denied("JUDGE_REVOCATION_OUTCOME_UNKNOWN");
-   const latest=await observed(true);
-   if(!latest||latest.audience!==g.audience||latest.target_ref!==g.target_ref)return denied("JUDGE_REVOCATION_ACCESS_CHANGED");
+   const latest=await observed(true,tick);
+   if(!latest||latest.audience!==g.audience||latest.target_ref!==g.target_ref||tick()>=v.expires_at)return denied("JUDGE_REVOCATION_ACCESS_CHANGED");
    return success("ISOLATED_REVOCATION_CONFIRMED",g.enrollment_expires_at);
   }catch{return denied("JUDGE_STORAGE_OR_ACCESS_UNKNOWN")}
  }

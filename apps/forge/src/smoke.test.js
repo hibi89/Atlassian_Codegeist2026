@@ -579,3 +579,46 @@ test("P2 signed judge A/B/C journeys share one real admission cap and protect am
  assert.equal([...rows.keys()].filter(k=>k.startsWith("cg:demo-comment-day:")).length,0);
  console.log("CG_P2_JUDGE_ABC:"+JSON.stringify({journeys:3,admission_slots:24,peak_physical_reads:peakReads,peak_physical_writes:peakWrites,live_forge:"NOT_RUN",transport:"SYNTHETIC"}));
 });
+
+test("P2 judge inspection denies rollback, invalid or expired clock after final revocation read",async()=>{
+ const {generateKeyPairSync}=await import("node:crypto");
+ const {createIsolatedJudgeAdmission,judgeBinding}=await import("./security/judge-admission.js");
+ const {signJudgeGrant}=await import("./security/judge-owner-signing.js");
+ const {privateKey,publicKey}=generateKeyPairSync("ed25519"),pem=publicKey.export({type:"spki",format:"pem"});
+ const start=Date.parse("2026-12-03T03:00:00Z");let now=start,reads=0,inject=null;
+ const o={environment_type:"PRODUCTION",app_ari:"ari:cloud:ecosystem::app/test",environment_ari:"ari:cloud:ecosystem::environment/test",installation_ari:"ari:cloud:ecosystem::installation/test",install_context:"ari:cloud:jira::site/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",account_id:"actor",project_id:"100",issue_id:"200",browse_projects:true,issue_access:true,administer_projects:true};
+ const signed=signJudgeGrant({binding:judgeBinding({...o,observed_at:start},start,{admin:true}),privateKey,issuedAt:start,confirm:true});
+ const rows=new Map(),store={get:async k=>{if(inject&&++reads===4)now=inject();return rows.get(k)},create:async(k,v)=>{if(rows.has(k))throw Error("exists");rows.set(k,structuredClone(v))}};
+ const service=createIsolatedJudgeAdmission({enabled:true,publicKey:pem,store,clock:()=>now,observe:async()=>({...o,observed_at:now})});
+ assert.equal((await service.enroll(signed.grant,signed.signature)).ok,true);
+ for(const fault of [()=>NaN,()=>Infinity,()=>start-1,()=>signed.grant.enrollment_expires_at]){
+  now=start+10;reads=0;inject=fault;
+  const result=await service.inspect(signed.grant.nonce);
+  assert.equal(reads,4);
+  assert.equal(result.ok,false);assert.equal(result.authorization,"NONE");
+ }
+ inject=null;now=start+20;assert.equal((await service.inspect(signed.grant.nonce)).status,"ISOLATED_ENROLLMENT_CURRENT");
+});
+test("P2 judge revocation confirmation does not report success on expired or rolled-back clock",async()=>{
+ const {generateKeyPairSync}=await import("node:crypto");
+ const {createIsolatedJudgeAdmission,judgeBinding}=await import("./security/judge-admission.js");
+ const {signJudgeGrant,signJudgeRevocation}=await import("./security/judge-owner-signing.js");
+ const {privateKey,publicKey}=generateKeyPairSync("ed25519"),pem=publicKey.export({type:"spki",format:"pem"});
+ const start=Date.parse("2026-12-03T03:00:00Z");let now=start,observations=0,inject=null;
+ const o={environment_type:"PRODUCTION",app_ari:"ari:cloud:ecosystem::app/test",environment_ari:"ari:cloud:ecosystem::environment/test",installation_ari:"ari:cloud:ecosystem::installation/test",install_context:"ari:cloud:jira::site/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",account_id:"actor",project_id:"100",issue_id:"200",browse_projects:true,issue_access:true,administer_projects:true};
+ const binding=judgeBinding({...o,observed_at:start},start,{admin:true});
+ const rows=new Map(),store={get:async k=>rows.get(k),create:async(k,v)=>{if(rows.has(k))throw Error("exists");rows.set(k,structuredClone(v))}};
+ const service=createIsolatedJudgeAdmission({enabled:true,publicKey:pem,store,clock:()=>now,observe:async()=>{if(inject&&++observations===2)now=inject();return {...o,observed_at:now}}});
+ for(const fault of ["expiry","rollback","invalid"]){
+  now=start;inject=null;observations=0;
+  const g=signJudgeGrant({binding,privateKey,issuedAt:start,confirm:true});
+  assert.equal((await service.enroll(g.grant,g.signature)).ok,true);
+  const r=signJudgeRevocation({grant:g.grant,privateKey,issuedAt:start,confirm:true});
+  inject=()=>fault==="expiry"?r.revocation.expires_at:fault==="rollback"?start-1:NaN;
+  assert.equal((await service.revoke(g.grant,g.signature,r.revocation,r.signature)).ok,false);
+  // The marker may be durable despite inability to confirm; it still denies access.
+  now=start+10;inject=null;
+  assert.equal((await service.inspect(g.grant.nonce)).ok,false);
+  assert.equal((await service.revoke(g.grant,g.signature,r.revocation,r.signature)).status,"ISOLATED_REVOCATION_CONFIRMED");
+ }
+});

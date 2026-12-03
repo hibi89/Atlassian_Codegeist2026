@@ -2,7 +2,7 @@
 // All product operations reuse existing exact review/approval/write services.
 // Client supplies a nonce (lookup hint, never authority) and typed arguments.
 import {createPublicKey} from "node:crypto";
-import {createIsolatedJudgeAdmission,judgeBinding} from "./judge-admission.js";
+import {createIsolatedJudgeAdmission,judgeBinding,judgeMonotonicClock} from "./judge-admission.js";
 import {createJudgeKvsStore} from "./judge-endpoint.js";
 import {reserveDailySlot} from "../state/daily-budget.js";
 const hex=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
@@ -76,7 +76,7 @@ export function judgeBusinessStore(store,nonce,{clock=Date.now,expires=()=>0}={}
   }
  };
 }
-export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,clock=Date.now,context,makeStore,dispatch}={}){
+export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,clock:sourceClock=Date.now,context,makeStore,dispatch}={}){
  const ready=judgeConfigReady(enabled,publicKey)&&typeof kvs?.get==="function"&&typeof kvs?.set==="function"&&typeof observe==="function"&&typeof makeStore==="function"&&typeof dispatch==="function";
  return async function run(nonce,operation,args){
   if(!ready)return denied("JUDGE_RUNTIME_DISABLED");
@@ -86,6 +86,7 @@ export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,
   if(!hex(nonce)||!judgePayload(operation,args))return denied("JUDGE_BUSINESS_INPUT_INVALID");
   let enteredDispatch=false,input;
   try{
+   const clock=judgeMonotonicClock(sourceClock);
    input=structuredClone(args);const physical=boundedJudgeKvs(kvs);
    const slot=await reserveDailySlot(physical,clock(),24,clock);
    if(!slot.ok)return {...denied(slot.code),...(slot.retry_at?{retry_at:slot.retry_at}:{})};
