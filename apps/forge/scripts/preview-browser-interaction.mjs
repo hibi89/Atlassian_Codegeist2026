@@ -46,7 +46,16 @@ export async function browserInteraction(browser){
    return x.result?.value;
   };
   const contains=(selector,content)=>ev("Boolean(document.querySelector("+JSON.stringify(selector)+")?.textContent.includes("+JSON.stringify(content)+"))");
-  const waitText=(selector,content,code)=>until(()=>contains(selector,content),code);
+  const waitText=async(selector,content,code)=>{
+   try{return await until(()=>contains(selector,content),code)}
+   catch(e){
+    // This browser only sees generated, fictional local fixtures. Keep
+    // diagnostics bounded, omit opaque references and any path or URL.
+    const observed=await ev("({issue:document.querySelector('[aria-labelledby=issue-heading]')?.innerText?.slice(0,500),alerts:Array.from(document.querySelectorAll('#root [role=alert]')).map(x=>x.innerText.slice(0,200)).slice(0,4),focus:document.activeElement?.tagName,busy:document.querySelector('#root main')?.getAttribute('aria-busy')})").catch(()=>null);
+    console.error("CG_LOCAL_FIXTURE_DIAGNOSTIC:"+JSON.stringify({code,observed}).replace(/[a-f0-9]{64}/g,"[fixture-ref]"));
+    throw e;
+   }
+  };
   const buttonExpr=label=>"Array.from(document.querySelectorAll('#root button')).find(b=>b.textContent.trim()==="+JSON.stringify(label)+")";
   async function activate(label,keyboard=false){
    const selector=buttonExpr(label);
@@ -54,8 +63,9 @@ export async function browserInteraction(browser){
    if(keyboard){
     await ev("("+selector+").focus()");
     if(!await ev("document.activeElement===("+selector+")"))throw Error("INTERACTION_FOCUS_FAILED");
-    await c("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
-    await c("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13});
+    await c("Page.bringToFront");
+    await c("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:"\r",unmodifiedText:"\r"});
+    await c("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
    }else await ev("("+selector+").click()");
   }
   async function navigate(dir,view,width,height){
