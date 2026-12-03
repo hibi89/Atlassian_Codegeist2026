@@ -526,12 +526,18 @@ test("P2 signed judge A/B/C journeys share one real admission cap and protect am
  const context={accountId:"judge",installContext:"ari:cloud:jira::site/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",extension:{issue:{key:"HTF-2"}}};
  const observed={environment_type:"PRODUCTION",app_ari:"ari:cloud:ecosystem::app/test",environment_ari:"ari:cloud:ecosystem::environment/test",installation_ari:"ari:cloud:ecosystem::installation/test",install_context:context.installContext,account_id:context.accountId,project_id:"100",issue_id:"200",browse_projects:true,issue_access:true,administer_projects:true,observed_at:now};
  const rows=new Map();let seq=0,reads=0,writes=0,peakReads=0,peakWrites=0,dispatches=0,loseAccess=false,throwDuring=false;
- const kvs={get:async(k,o)=>{reads++;return o?rows.get(k):rows.get(k)?.value},set:async(k,v,o)=>{writes++;if(rows.has(k))throw Error("exists");rows.set(k,{key:k,value:structuredClone(v),expireTime:new Date(now+o.ttl.value*86400000).toISOString()})}};
+ // Count actual serialized fixture values, not API envelopes. Empty reads
+ // use a conservative 1024-byte proxy. Not a Forge invoice or upper bound.
+ const usage={read_value_bytes:0,write_value_bytes:0,empty_reads:0,read_requests:0,write_requests:0},perAction=[];
+ const size=v=>Buffer.byteLength(JSON.stringify(v),"utf8");
+ const kvs={get:async(k,o)=>{reads++;usage.read_requests++;const row=rows.get(k);if(!row){usage.empty_reads++;usage.read_value_bytes+=1024}else usage.read_value_bytes+=size(row.value);return o?row:row?.value},set:async(k,v,o)=>{writes++;usage.write_requests++;usage.write_value_bytes+=size(v);if(rows.has(k))throw Error("exists");rows.set(k,{key:k,value:structuredClone(v),expireTime:new Date(now+o.ttl.value*86400000).toISOString()})}};
+ const delta=before=>Object.fromEntries(Object.keys(usage).map(k=>[k,usage[k]-before[k]]));
+ const measured=async(op,fn)=>{const before={...usage};const result=await fn();perAction.push({operation:op,...delta(before)});return result};
  const observe=async()=>({...observed,browse_projects:!loseAccess});
  const endpoint=createIsolatedJudgeEndpoint({enabled:true,publicKey:pem,kvs,observe,clock});
- const binding=await endpoint("binding",{});assert.equal(binding.ok,true);
+ const binding=await measured("binding",()=>endpoint("binding",{}));assert.equal(binding.ok,true);
  const signed=signJudgeGrant({binding:binding.binding,privateKey,issuedAt:now,confirm:true});
- assert.equal((await endpoint("enroll",signed)).ok,true);
+ assert.equal((await measured("enroll",()=>endpoint("enroll",signed))).ok,true);
  const tags=typedTags(["tf-req-DEMO-1","tf-test-DEMO-1-pass","tf-policy-RELEASE-v1","tf-owner-DEMO-1-TEAM1"]);
  const adapter={links:async()=>({ok:true,keys:[],complete:true}),read:async key=>{
   const version="2026-12-03T02:00:00Z";
@@ -544,7 +550,7 @@ test("P2 signed judge A/B/C journeys share one real admission cap and protect am
   const value=await dispatch(args);return value;
  }};
  const run=createJudgeBusinessRuntime(deps);
- const call=async(op,args={})=>{reads=0;writes=0;const res=await run(signed.grant.nonce,op,args);peakReads=Math.max(peakReads,reads);peakWrites=Math.max(peakWrites,writes);assert.ok(reads<=64&&writes<=12);return res};
+ const call=async(op,args={})=>{reads=0;writes=0;const res=await measured(op,()=>run(signed.grant.nonce,op,args));peakReads=Math.max(peakReads,reads);peakWrites=Math.max(peakWrites,writes);assert.ok(reads<=64&&writes<=12);return res};
  for(const [intent,assessment,expected] of [
   ["변경 검토",null,null],
   ["장애 대응","incident_assessment","HUMAN_COORDINATION_REVIEW_REQUIRED"],
@@ -569,7 +575,7 @@ test("P2 signed judge A/B/C journeys share one real admission cap and protect am
  const before=dispatches;
  loseAccess=true;assert.equal((await call("readCurrentIssue")).ok,false);assert.equal(dispatches,before);
  loseAccess=false;
- const other=await createJudgeBusinessRuntime({...deps,context:{...context,accountId:"other"},observe:async()=>({...observed,account_id:"other"})})(signed.grant.nonce,"readCurrentIssue",{});
+ const other=await measured("foreign_actor_denied",()=>createJudgeBusinessRuntime({...deps,context:{...context,accountId:"other"},observe:async()=>({...observed,account_id:"other"})})(signed.grant.nonce,"readCurrentIssue",{}));
  assert.equal(other.ok,false);assert.equal(dispatches,before);
  // Fill the same installation's remaining daily slots; no reset or new site.
  while([...rows.keys()].filter(k=>k.startsWith("cg:dev-budget:")).length<24)assert.equal((await call("readCurrentIssue")).ok,true);
@@ -577,6 +583,10 @@ test("P2 signed judge A/B/C journeys share one real admission cap and protect am
  assert.equal(exhausted.code,"DEVELOPMENT_DAILY_BUDGET_EXHAUSTED");assert.equal(dispatches,atCap);
  assert.equal([...rows.keys()].filter(k=>k.startsWith("cg:dev-budget:")).length,24);
  assert.equal([...rows.keys()].filter(k=>k.startsWith("cg:demo-comment-day:")).length,0);
+ for(const field of Object.keys(usage))assert.equal(perAction.reduce((n,row)=>n+row[field],0),usage[field]);
+ assert.ok(usage.read_value_bytes>=usage.empty_reads*1024&&usage.write_value_bytes>0);
+ const max=field=>Math.max(...perAction.map(x=>x[field]));
+ console.log("CG_P2_KVS_VALUE_USAGE:"+JSON.stringify({schema_version:"hae.synthetic.kvs.usage.v1",scope:"ONE_SYNTHETIC_INSTALLATION_ABC_DAY",empty_read_proxy_bytes:1024,actions_including_denials:perAction.length,totals:usage,peak:{read_value_bytes:max("read_value_bytes"),write_value_bytes:max("write_value_bytes")},per_action:perAction,platform_billing:"NOT_MEASURED"}));
  console.log("CG_P2_JUDGE_ABC:"+JSON.stringify({journeys:3,admission_slots:24,peak_physical_reads:peakReads,peak_physical_writes:peakWrites,live_forge:"NOT_RUN",transport:"SYNTHETIC"}));
 });
 
