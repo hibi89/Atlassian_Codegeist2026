@@ -1,0 +1,49 @@
+{
+  "date_kst": "2026-12-03",
+  "source_sha": "88b67782e539b138c5f6f6ebe0d962eb0f305f79",
+  "run_id": 47037513754,
+  "job_id": 144017324193,
+  "manual_paths": 10,
+  "manual_paths_remaining": 10,
+  "scope": "ADDITIONAL_EVIDENCE_NOT_LEGAL_CLEARANCE",
+  "ui_bundle_manual_path": {
+    "path": "node_modules/iframe-resizer",
+    "version": "4.4.5",
+    "issue_bytes": 29974,
+    "project_bytes": 29853,
+    "source_commit": "55f23929f00a7fd09e8d6f515c57c503cfce19a9",
+    "source_blob": "9787576944a201306bba1073117a8451fdf29d90",
+    "source_url": "https://github.com/davidjbradshaw/iframe-resizer/blob/55f23929f00a7fd09e8d6f515c57c503cfce19a9/js/iframeResizer.js",
+    "package_license": "MIT",
+    "readme_copyright_observed": true,
+    "license_file": "NOT_FOUND_IN_COMPLETE_UPSTREAM_TREE",
+    "legal_clearance": "NOT_RUN"
+  },
+  "dev_binary": {
+    "name": "@esbuild/linux-x64",
+    "version": "0.25.12",
+    "upstream_commit": "208f539945b145e7c9d6d844290f81c3fe5af320",
+    "package_blob": "cf36fa75dac6f8d0f33918e9224ec2f84ed7d99e",
+    "license_blob": "2027e8dcf3787f5aac9fcd835e2b80cb75a39211",
+    "license_url": "https://github.com/evanw/esbuild/blob/208f539945b145e7c9d6d844290f81c3fe5af320/LICENSE.md",
+    "package_url": "https://github.com/evanw/esbuild/blob/208f539945b145e7c9d6d844290f81c3fe5af320/npm/@esbuild/linux-x64/package.json",
+    "license": "MIT",
+    "status": "EXACT_RELEASE_SOURCE_AND_ROOT_LICENSE_OBSERVED; INSTALLED_BINARY_PACKAGE_NOTICE_MISSING"
+  },
+  "remaining_registry_attempts": [
+    {
+      "name": "@atlaskit/adf-schema-generator@4.0.4",
+      "result": "REGISTRY_ENDPOINT_INACCESSIBLE"
+    },
+    {
+      "name": "@atlaskit/platform-feature-flags@0.3.0",
+      "result": "REGISTRY_ENDPOINT_INACCESSIBLE"
+    },
+    {
+      "name": "@esbuild/linux-x64@0.25.12",
+      "result": "REGISTRY_ENDPOINT_INACCESSIBLE"
+    }
+  ],
+  "limitations": "Only one of ten manual paths contributes bytes to the observed Custom UI bundles. This does not establish server bundle inclusion or remove any legal obligation. No legal review or redistribution authorization.",
+  "distribution": "HOLD"
+}
