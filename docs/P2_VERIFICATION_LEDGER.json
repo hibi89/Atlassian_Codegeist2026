@@ -618,6 +618,294 @@
   },
   "current_candidate": {
     "date_kst": "2026-12-03",
+    "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+    "p1_candidates": 28,
+    "p1_total": 28,
+    "p2_total": 15,
+    "p2_pass": 1,
+    "p2_partial": 11,
+    "p2_not_run": 3,
+    "weighted_implementation": "UNASSESSED",
+    "weighted_verification": "UNASSESSED",
+    "records": [
+      {
+        "gate_id": "P2-01",
+        "req_ids": [
+          "CG-01",
+          "CG-19"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "Latest locked install, source syntax, UI builds and output contracts PASS; exact latest real Forge lint/deploy NOT_RUN. Historical baseline PASS preserved separately.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-01",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-02",
+        "req_ids": [
+          "CG-01",
+          "CG-19",
+          "CG-20"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "NOT_RUN",
+        "observed": "Fresh judge installation link and clean-site enrollment NOT_RUN.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-02",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-03",
+        "req_ids": [
+          "CG-03",
+          "CG-14"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "Native project-bound Jira scope, deny and response validation PASS; actual judge-site APIs and Confluence negative permissions NOT_RUN. Foreign-project-key detail requests blocked before transport, same-prefix foreign immutable project ID denied; live API NOT_RUN.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-03",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-04",
+        "req_ids": [
+          "CG-02",
+          "CG-04",
+          "CG-05",
+          "CG-17"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PASS",
+        "observed": "Native strict typed IR and bilingual intent suite PASS in exact-source CI; local acceptance only. Korean A/B/C actual service report journeys PASS.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-04",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-05",
+        "req_ids": [
+          "CG-03",
+          "CG-04",
+          "CG-21",
+          "CG-22"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "Actual core Decision Delta conflict vs unchanged group, directed dependency path, reversion and denied access PASS; local UI conflict/stale/denied interaction PASS; actual source changes and permissions on current live site NOT_RUN. A/B/C actual core report decisions and graph history PASS; project-bound evidence prefilter; no live source proof.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-05",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-06",
+        "req_ids": [
+          "CG-06",
+          "CG-07",
+          "CG-12",
+          "CG-21",
+          "CG-22"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "Same-author synthetic signed admission, immutable target, race/revocation, expiry, unknown state and old approval denial PASS; independent security and actual tenant tests NOT_RUN. Native concurrent revocation at last enrollment observation denied; cross-actor denied; final transport gate and explicit unknown result semantics PASS. No atomic Jira/KVS claim.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-06",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-07",
+        "req_ids": [
+          "CG-07",
+          "CG-08",
+          "CG-09",
+          "CG-22"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "Synthetic transport stale/late/revoked zero POST and fresh exact readback PASS; current live Jira write/readback NOT_RUN. Actual Forge adapter code with injected request: no POST/readback on local final block, immutable issue ID POST/readback observed synthetically; clock rollback/invalid receipt denied. Real Jira NOT_RUN.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-07",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-08",
+        "req_ids": [
+          "CG-09",
+          "CG-10",
+          "CG-18",
+          "CG-21"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "Native run ledger, storage bounds, strict expiry metadata, receipt checks and recovery PASS; actual KVS runtime/conditional create semantics NOT_RUN. Single synthetic installation 24 slots, peak 46 reads/10 writes, no reset; clock-invalid receipt not persisted. Actual KVS NOT_RUN.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-08",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-09",
+        "req_ids": [
+          "CG-06",
+          "CG-12",
+          "CG-22"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "Native final prewrite guard and dispatch time boundary PASS; actual Forge prewrite deny and remaining time method NOT_RUN. Strict judge permission key/type, final gate, deadline and time budget tested; no live dispatch.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-09",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-10",
+        "req_ids": [
+          "CG-13",
+          "CG-17"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "Native opt-in, deny no-key and privacy regressions PASS; actual provider console/usage NOT_RUN; judge external AI remains disabled.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-10",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-11",
+        "req_ids": [
+          "CG-11"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "Actual Chrome synthetic replay: normal, stale, conflict, denied, project filter, keyboard activation and no page overflow on exercised views PASS; actual Forge UI, full accessibility, visual reference and independent review NOT_RUN. Five local synthetic Chrome interactions rerun PASS; live/UI reference/independent review NOT_RUN.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-11",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-12",
+        "req_ids": [
+          "CG-04",
+          "CG-19",
+          "CG-21",
+          "CG-22"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "60 fixed paired decisions agree; selective timing slower on unchanged and changed cases, no speed advantage. Live timing/resource measurements NOT_RUN. 60/60 synthetic paired decisions agree; selective speed advantage not demonstrated. A/B/C physical storage peak measured 46/10.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-12",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-13",
+        "req_ids": [
+          "CG-11",
+          "CG-12",
+          "CG-19"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "NOT_RUN",
+        "observed": "Independent code/security and UX review NOT_RUN.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-13",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-14",
+        "req_ids": [
+          "CG-01",
+          "CG-20"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "NOT_RUN",
+        "observed": "Fresh live judge install, public video and final submission acceptance NOT_RUN.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-14",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      },
+      {
+        "gate_id": "P2-15",
+        "req_ids": [
+          "CG-12",
+          "CG-13",
+          "CG-20"
+        ],
+        "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+        "status": "PARTIAL",
+        "observed": "10 manual license paths unresolved, owner cost/production/distribution not established; no new legal clearance.",
+        "env": "GitHub Actions Node 22 / local synthetic Chrome; same author",
+        "actor": "WEB_GPT",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47043333414",
+        "artifact_ref": "docs/submission/p2-wave2-20261203.json",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-15",
+        "approval_ref": "Owner previously approved permission-blocked test work; no live deployment in this wave"
+      }
+    ],
+    "run_id": 47043333414,
+    "job_id": 144036881619,
+    "history_preserved": "Historical baseline 2/10/3 and wave1 exact-source 1/11/3 preserved. No new full live gate acceptance."
+  },
+  "previous_candidate_wave1": {
+    "date_kst": "2026-12-03",
     "source_sha": "4a075192ad93d0bd33ce6c54657f95c8c396f1ba",
     "p1_candidates": 28,
     "p1_total": 28,
