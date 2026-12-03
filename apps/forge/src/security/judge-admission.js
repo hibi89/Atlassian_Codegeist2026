@@ -34,6 +34,7 @@ function signed(grant,signature,key){
  try{const bytes=Buffer.from(signature,"base64url");return bytes.length===64&&bytes.toString("base64url")===signature&&verify(null,judgeGrantBytes(grant),key,bytes)}catch{return false}
 }
 function matches(binding,g){return binding&&binding.audience===g.audience&&binding.actor_ref===g.actor_ref&&binding.target_ref===g.target_ref}
+const reservationDigest=r=>hash([r.schema_version,fields.map(k=>r.grant[k]),r.signature,r.created_at]);
 const enrollmentKey=(g)=>"cg:judge:isolated:"+g.audience+":"+g.nonce+":enrollment";
 const confirmedKey=(g)=>"cg:judge:isolated:"+g.audience+":"+g.nonce+":confirmed";
 const revokedKey=(g)=>"cg:judge:isolated:"+g.audience+":"+g.nonce+":revoked";
@@ -63,7 +64,7 @@ export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,obse
    // second scoped admin observation, bound to the exact signed reservation.
    const confirmed_at=clock();
    if(!Number.isSafeInteger(confirmed_at)||confirmed_at<created_at||confirmed_at>=g.expires_at)return denied("JUDGE_POST_RESERVATION_UNKNOWN");
-   try{await store.create(confirmedKey(g),{schema_version:"hae.judge.confirmation.v1",reservation_digest:hash(record),confirmed_at})}catch{return denied("JUDGE_CONFIRMATION_UNKNOWN")}
+   try{await store.create(confirmedKey(g),{schema_version:"hae.judge.confirmation.v1",reservation_digest:reservationDigest(record),confirmed_at})}catch{return denied("JUDGE_CONFIRMATION_UNKNOWN")}
    if(await store.get(revokedKey(g))!==undefined||!matches(await observed(true),g)||clock()>=g.expires_at)return denied("JUDGE_POST_CONFIRMATION_UNKNOWN");
    return success("ISOLATED_ENROLLMENT_VALIDATED",g.enrollment_expires_at);
   }catch{return denied("JUDGE_STORAGE_OR_ACCESS_UNKNOWN")}
@@ -78,7 +79,7 @@ export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,obse
    const r=await store.get(enrollmentKey(probe));
    if(!exact(r,["schema_version","grant","signature","created_at"])||r.schema_version!=="hae.judge.enrollment.v1"||!signed(r.grant,r.signature,key)||r.grant.nonce!==nonce||!Number.isSafeInteger(r.created_at)||r.created_at<r.grant.issued_at||r.created_at>=r.grant.expires_at||!matches(binding,r.grant))return denied("JUDGE_ENROLLMENT_UNKNOWN");
    const confirmation=await store.get(confirmedKey(probe));
-   if(!exact(confirmation,["schema_version","reservation_digest","confirmed_at"])||confirmation.schema_version!=="hae.judge.confirmation.v1"||confirmation.reservation_digest!==hash(r)||!Number.isSafeInteger(confirmation.confirmed_at)||confirmation.confirmed_at<r.created_at||confirmation.confirmed_at>=r.grant.expires_at)return denied("JUDGE_CONFIRMATION_UNKNOWN");
+   if(!exact(confirmation,["schema_version","reservation_digest","confirmed_at"])||confirmation.schema_version!=="hae.judge.confirmation.v1"||confirmation.reservation_digest!==reservationDigest(r)||!Number.isSafeInteger(confirmation.confirmed_at)||confirmation.confirmed_at<r.created_at||confirmation.confirmed_at>=r.grant.expires_at)return denied("JUDGE_CONFIRMATION_UNKNOWN");
    if(!Number.isSafeInteger(clock())||clock()<confirmation.confirmed_at||clock()>=r.grant.enrollment_expires_at)return denied("JUDGE_ENROLLMENT_EXPIRED");
    if(await store.get(revokedKey(probe))!==undefined)return denied("JUDGE_REVOKED_OR_UNKNOWN");
    if(!matches(await observed(false),r.grant)||clock()>=r.grant.enrollment_expires_at)return denied("JUDGE_ACCESS_OR_EXPIRY_CHANGED");

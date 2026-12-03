@@ -161,6 +161,7 @@ test("isolated judge grant: signed binding, default deny, replay, rights, expiry
  observation={...valid,issue_access:false};assert.equal((await service.inspect(grant.nonce)).ok,false);
  observation={...valid};
  const key=[...rows.keys()].find(k=>k.endsWith(":enrollment")),saved=rows.get(key);
+ rows.set(key,Object.fromEntries(Object.entries(saved).reverse()));assert.equal((await service.inspect(grant.nonce)).status,"ISOLATED_ENROLLMENT_CURRENT");rows.set(key,saved);
  rows.set(key,{...saved,grant:{...saved.grant,enrollment_expires_at:saved.grant.enrollment_expires_at+1}});assert.equal((await service.inspect(grant.nonce)).ok,false);rows.set(key,saved);
  const unknown=createIsolatedJudgeAdmission({...deps,enabled:true,store:{...store,get:async()=>{throw Error("unknown")}}});assert.equal((await unknown.inspect(grant.nonce)).ok,false);
  rows.set(key.replace(/:enrollment$/,":revoked"),{revoked:true});assert.equal((await service.inspect(grant.nonce)).code,"JUDGE_REVOKED_OR_UNKNOWN");
