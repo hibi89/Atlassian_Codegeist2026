@@ -622,3 +622,29 @@ test("P2 judge revocation confirmation does not report success on expired or rol
   assert.equal((await service.revoke(g.grant,g.signature,r.revocation,r.signature)).status,"ISOLATED_REVOCATION_CONFIRMED");
  }
 });
+
+test("P2 development KVS counts daily admission, query and business records in one physical budget",async()=>{
+ const {boundedDevelopmentKvs}=await import("./state/invocation-kvs.js");
+ const {reserveDailySlot}=await import("./state/daily-budget.js");
+ const {createDevelopmentStore}=await import("./state/forge-review.js");
+ const now=Date.parse("2026-12-03T03:00:00Z"),clock=()=>now,rows=new Map();let gets=0,sets=0,queries=0;
+ const raw={get:async(key,opts)=>{gets++;const value=rows.get(key);return opts&&value!==undefined?{key,value,expireTime:new Date(now+86400000).toISOString()}:value},
+  set:async(key,value)=>{sets++;if(rows.has(key))throw Error("exists");rows.set(key,value)}};
+ const budget=boundedDevelopmentKvs(raw);
+ assert.equal((await reserveDailySlot(budget,now,24,clock)).ok,true);
+ assert.ok(gets>0);assert.equal(sets,1);
+ await budget.readQuery(async k=>{assert.equal(k,raw);queries++;return {results:[]}});
+ const store=createDevelopmentStore(budget,clock);
+ const available=budget.remainingReads();
+ for(let i=0;i<available;i++)await store.get("cg:test:"+i);
+ assert.equal(gets+queries,64);assert.equal(budget.remainingReads(),0);
+ await assert.rejects(store.get("cg:test:overflow"),/DEVELOPMENT_TOTAL_READ_LIMIT/);
+ await assert.rejects(budget.readQuery(async()=>{queries++}),/DEVELOPMENT_TOTAL_READ_LIMIT/);
+ for(let i=0;i<11;i++)await store.create("cg:test:"+i,{ok:true});
+ assert.equal(sets,12);assert.equal(budget.remainingWrites(),0);
+ await assert.rejects(store.create("cg:test:overflow",{ok:true}),/DEVELOPMENT_TOTAL_WRITE_LIMIT/);
+ assert.equal(gets+queries,64);assert.equal(sets,12);
+ const fresh=boundedDevelopmentKvs(raw);assert.equal(fresh.remainingReads(),64);assert.equal(fresh.remainingWrites(),12);
+ await assert.rejects(fresh.readQuery(async()=>{throw Error("query unknown")}),/query unknown/);
+ assert.equal(fresh.remainingReads(),63);
+});

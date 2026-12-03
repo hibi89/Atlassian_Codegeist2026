@@ -236,6 +236,25 @@ test("dashboard verifies historical report receipts within bounded point reads a
  const key="cg:review:"+p.tenant+":"+p.actor+":"+id+":snapshot",page={results:[{key,value:map.get(key),expireTime:new Date(now+86400000).toISOString()}]};
  let reads=0;const input={development:true,cloudId:cloud,digest,clock,admit:async()=>({ok:true}),readProjectIssue:async()=>({key:"HTF-2",id:"2",project_id:"10001",project_key:"HTF"}),readEvidence:async c=>({ok:true,snapshot:{objectId:"2"},evidence:(await preview(c,"review release")).evidence}),readStored:async k=>{reads++;return store.get(k)},queryReviews:async()=>page};
  const size=map.size;let result=await loadProjectDashboard(context,input);assert.equal(result.rows[0].journal_state,"REPORT_RECEIPT_VERIFIED");assert.equal(result.rows[0].comment_state,"NO_COMMENT_ATTEMPT");assert.ok(reads<=17);assert.equal(map.size,size);
+ // A project scan cannot borrow admission/query reads from the shared cap.
+ const {boundedDevelopmentKvs}=await import("../state/invocation-kvs.js");
+ const {reserveDailySlot}=await import("../state/daily-budget.js");
+ const {createDevelopmentStore}=await import("../state/forge-review.js");
+ let physicalReads=0,physicalWrites=0;
+ const physicalRows=new Map(map);
+ const physical=boundedDevelopmentKvs({
+  get:async(k,opts)=>{physicalReads++;const value=physicalRows.get(k);return opts&&value!==undefined?{key:k,value,expireTime:new Date(now+86400000).toISOString()}:value},
+  set:async(k,v)=>{physicalWrites++;if(physicalRows.has(k))throw Error("conflict");physicalRows.set(k,v)}
+ });
+ // Force scarce remaining budget without modifying real data or cap.
+ for(let i=0;i<54;i++)await physical.get("cg:fixture:"+i);
+ const physicalStore=createDevelopmentStore(physical,clock);
+ const limited=await loadProjectDashboard(context,{...input,admit:()=>reserveDailySlot(physical,now,24,clock),
+  readStored:physicalStore.get,remainingReadBudget:physical.remainingReads,
+  queryReviews:()=>physical.readQuery(async()=>{physicalReads++;return page})});
+ assert.equal(limited.ok,true);assert.equal(limited.rows[0].journal_state,"NOT_ESTABLISHED");
+ assert.equal(limited.rows[0].detail_read_limit_reached,true);
+ assert.equal(physicalReads,64);assert.equal(physicalWrites,1);
  const receipt=[...map.values()].find(v=>v.schema_version==="hae.report.receipt.v2");receipt.report_digest="bad";reads=0;result=await loadProjectDashboard(context,input);assert.equal(result.rows[0].journal_state,"NOT_ESTABLISHED");assert.ok(reads<=17);assert.equal(map.size,size);
 });
 

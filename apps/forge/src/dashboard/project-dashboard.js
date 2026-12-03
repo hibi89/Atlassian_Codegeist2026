@@ -19,7 +19,7 @@ export function projectScope(context,development,cloudId,digest){
  const issueContext={...context,extension:{issue:{key:"HTF-2"}}},p=principal(issueContext,digest);
  return p?{p,issueContext,projectId:project.id}:null;
 }
-export async function loadProjectDashboard(context,{development,cloudId,digest,clock,admit,readProjectIssue,readEvidence,queryReviews,readStored}){
+export async function loadProjectDashboard(context,{development,cloudId,digest,clock,admit,readProjectIssue,readEvidence,queryReviews,readStored,remainingReadBudget=()=>64}){
  const scope=projectScope(context,development,cloudId,digest);if(!scope)return fail("PROJECT_DEMO_SCOPE_REQUIRED");
  const {p,issueContext,projectId}=scope;
  try{
@@ -49,10 +49,11 @@ export async function loadProjectDashboard(context,{development,cloudId,digest,c
   const details=[],selected=rows.slice(0,PROJECT_ROW_LIMIT);
   let detailReads=0;
   for(const [index,{record,row}] of selected.entries()){
-   const allowance=projectDetailAllowance(detailReads,selected.length-index-1);
+   const later=selected.length-index-1,remaining=remainingReadBudget();
+   const allowance=Number.isSafeInteger(remaining)&&remaining>=0&&remaining<=64?Math.min(projectDetailAllowance(detailReads,later),Math.max(0,remaining-later*PROJECT_MIN_LATER_ROW_READS)):0;
    let rowReads=0,limited=false;
    const boundedRead=async key=>{
-    if(rowReads>=allowance||detailReads>=PROJECT_TOTAL_DETAIL_READ_LIMIT){limited=true;throw Error("PROJECT_DETAIL_READ_LIMIT")}
+    if(rowReads>=allowance||detailReads>=PROJECT_TOTAL_DETAIL_READ_LIMIT||remainingReadBudget()<=0){limited=true;throw Error("PROJECT_DETAIL_READ_LIMIT")}
     rowReads++;detailReads++;return readStored(key);
    };
    const summary=await readReviewSummary({record,row,p,e,clock,digest,readStored:boundedRead,prefix});

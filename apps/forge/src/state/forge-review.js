@@ -7,6 +7,7 @@ import { performance } from "node:perf_hooks";
 import { randomBytes } from "node:crypto";
 import { principal } from "../evidence/bundle.js";
 import { reserveDailySlot } from "./daily-budget.js";
+import { boundedDevelopmentKvs } from "./invocation-kvs.js";
 import { createReportService } from "../security/approval/report-service.js";
 import { getAppContext } from "@forge/api";
 import kvsModule from "@forge/kvs";
@@ -55,7 +56,7 @@ async function call(context,input,operation,confirmation){
  if(!principal(context,digest))return {ok:false,code:"DEVELOPMENT_STORAGE_ONLY"};
  const authorization=developmentAdmission(context,isDevelopment(),process.env.TRUSTFLOW_DEMO_CLOUD_ID,operation);if(!authorization.ok)return authorization;
  try{
-  const kvs=getKvs();
+  const kvs=boundedDevelopmentKvs(getKvs());
   const admission=await reserveDailySlot(kvs,Date.now(),24,Date.now);if(!admission.ok)return admission;
   const services={store:createDevelopmentStore(kvs),clock:Date.now,digest,preview:previewWithPolicy,development:isDevelopment,nonce:()=>randomBytes(32).toString("hex")};
   if(operation==="read")return await readCurrentEvidence(context);
