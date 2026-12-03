@@ -33,7 +33,7 @@ export function boundedJudgeKvs(kvs){
  let reads=0,writes=0;
  return {get:async(...args)=>{if(++reads>64)throw Error("JUDGE_TOTAL_READ_LIMIT");return kvs.get(...args)},set:async(...args)=>{if(++writes>12)throw Error("JUDGE_TOTAL_WRITE_LIMIT");return kvs.set(...args)}};
 }
-export function judgeBusinessStore(store,nonce){
+export function judgeBusinessStore(store,nonce,{clock=Date.now,expires=()=>0}={}){
  if(!hex(nonce))throw Error("JUDGE_NONCE_INVALID");
  // Service keys contain literal suffixes such as snapshot/receipt/record.
  const scoped=key=>{
@@ -42,7 +42,33 @@ export function judgeBusinessStore(store,nonce){
   if(key.startsWith("cg:judge:")||key.startsWith("cg:dev-budget:")||key.startsWith("cg:demo-comment-day:"))throw Error("JUDGE_BUSINESS_KEY_DENIED");
   return "cg:judge-business:"+nonce+":"+key;
  };
- return {get:key=>store.get(scoped(key)),create:(key,value)=>store.create(scoped(key),value)};
+ // Repeated ledger reads can exhaust the shared physical KVS budget during
+ // report generation. Only positively observed append-only run events are
+ // cached in this invocation, never absence, approvals, revocations, source
+ // invalidations, or outcome records. The signed session deadline precedes
+ // these enrollment-local events' 24h TTL. No cache across invocations.
+ const immutableEvents=new Map();
+ const eventKey=/^cg:run:([a-f0-9]{64}):([a-f0-9]{64}):([a-f0-9]{64}):(0|[1-9][0-9]?)$/;
+ function cacheable(key,value){
+  const m=eventKey.exec(key);
+  return m&&Number(m[4])<=64&&value?.schema_version==="hae.run.event.v1"&&value.tenant===m[1]&&value.actor===m[2]&&value.run_id===m[3]&&value.seq===Number(m[4]);
+ }
+ return {
+  async get(key){
+   const actual=scoped(key),current=Number.isSafeInteger(expires())&&expires()>clock();
+   if(current&&immutableEvents.has(key))return structuredClone(immutableEvents.get(key));
+   const value=await store.get(actual);
+   if(current&&cacheable(key,value))immutableEvents.set(key,structuredClone(value));
+   return value;
+  },
+  async create(key,value){
+   const actual=scoped(key);
+   // Do not infer absence or cache a failed/ambiguous write.
+   const result=await store.create(actual,value);
+   if(expires()>clock()&&cacheable(key,value))immutableEvents.set(key,structuredClone(value));
+   return result;
+  }
+ };
 }
 export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,clock=Date.now,context,makeStore,dispatch}={}){
  const ready=judgeConfigReady(enabled,publicKey)&&typeof kvs?.get==="function"&&typeof kvs?.set==="function"&&typeof observe==="function"&&typeof makeStore==="function"&&typeof dispatch==="function";
@@ -75,7 +101,7 @@ export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,
    };
    if(!await checkAdmission())return denied("JUDGE_ENROLLMENT_NOT_CURRENT");
    const target=Object.freeze({...identity});
-   const result=await dispatch({operation,args:input,context,target,store:judgeBusinessStore(makeStore(physical),nonce),checkAdmission,admitted:()=>expires>clock()});
+   const result=await dispatch({operation,args:input,context,target,store:judgeBusinessStore(makeStore(physical),nonce,{clock,expires:()=>expires}),checkAdmission,admitted:()=>expires>clock()});
    // A write might already have been dispatched. Never convert an ambiguous
    // outcome into a pre-dispatch denial or automatic retry. Suppress data
    // if final authorized access cannot be established.

@@ -402,5 +402,18 @@ test("mounted judge business runtime: signed enrollment, real services, scoped r
  assert.equal([...rows.keys()].filter(k=>k.startsWith("cg:demo-comment-day:")).length,1);
  assert.ok([...rows.keys()].filter(k=>k.startsWith("cg:dev-budget:")).length<=24);
  assert.equal(judgePayload("executeDemoComment",{request_id:request,expected_digest:"f".repeat(64)}),false);
- assert.throws(()=>judgeBusinessStore(createDevelopmentStore(kvs,clock),signed.grant.nonce).get("cg:judge:foreign"),/DENIED/);
+ await assert.rejects(judgeBusinessStore(createDevelopmentStore(kvs,clock),signed.grant.nonce).get("cg:judge:foreign"),/DENIED/);
+});
+
+test("judge invocation cache only memoizes positive immutable run events; no negative or approval/revocation caching",async()=>{
+ const {judgeBusinessStore}=await import("./security/judge-business-runtime.js");
+ let now=1000,reads=0,writes=0;
+ const rows=new Map(),store={get:async k=>{reads++;return rows.get(k)},create:async(k,v)=>{writes++;if(rows.has(k))throw Error("exists");rows.set(k,structuredClone(v))}};
+ const nonce="a".repeat(64),tenant="b".repeat(64),actor="c".repeat(64),run="d".repeat(64),key="cg:run:"+tenant+":"+actor+":"+run+":0";
+ const wrapper=judgeBusinessStore(store,nonce,{clock:()=>now,expires:()=>2000});
+ assert.equal(await wrapper.get(key),undefined);assert.equal(await wrapper.get(key),undefined);assert.equal(reads,2);
+ const event={schema_version:"hae.run.event.v1",tenant,actor,run_id:run,seq:0,state:"DRAFT"};
+ await wrapper.create(key,event);const x=await wrapper.get(key);x.state="BAD";assert.equal((await wrapper.get(key)).state,"DRAFT");assert.equal(reads,2);
+ const marker="cg:approval:"+tenant+":"+actor+":"+run+":terminal";assert.equal(await wrapper.get(marker),undefined);await wrapper.create(marker,{state:"REVOKED"});assert.equal((await wrapper.get(marker)).state,"REVOKED");assert.equal(reads,4);
+ now=2000;await wrapper.get(key);assert.equal(reads,5);assert.equal(writes,2);
 });
