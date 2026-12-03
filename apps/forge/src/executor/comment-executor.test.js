@@ -374,7 +374,8 @@ test("P2 actual Forge transport final judge guard returns proven no effect witho
   if(mode==="clock"){
    // Restore a valid clock after this artificial invalid-clock test;
    // the executor cannot persist a truthful timestamp while clock is invalid.
-   f.setNow(q.expires_at-1);assert.equal(result.ok,false);
+   f.setNow(q.expires_at-1);assert.equal(result.status,"UNKNOWN_OUTCOME_REVIEW");assert.equal(result.code,"WRITE_RECEIPT_CLOCK_UNKNOWN");assert.equal(posts,0);assert.equal(readbacks,0);
+   assert.equal([...f.map.keys()].some(k=>k.endsWith(":outcome")),false);
   }else if(mode==="valid"){
    assert.equal(result.status,"OBSERVED_SUCCESS",JSON.stringify(result));assert.equal(posts,1);assert.equal(readbacks,1);
    assert.ok(methods.some(([url,m])=>m==="POST"&&url.endsWith("/issue/200/comment")));
@@ -391,4 +392,14 @@ test("P2 actual Forge transport final judge guard returns proven no effect witho
  assert.equal(localDispatchBlockCode({code:"JUDGE_ADMISSION_CHANGED",preDispatchBlocked:true}),null);
  const mismatch=createForgeCommentTransport({rootIssueId:"200",requestJira:async()=>response({permissions:{BROWSE_PROJECTS:perm("OTHER"),ADD_COMMENTS:{...perm("ADD_COMMENTS"),type:"GLOBAL"}}})});
  assert.deepEqual(await mismatch.permissions("HTF-2"),{browse:false,add:false});
+});
+
+test("P2 receipt clock rollback cannot persist a misleading terminal outcome",async()=>{
+ const f=fixture(),id=await f.approved(),original=f.deps.clock();
+ const transport={...f.deps.transport,post:async()=>{f.setNow(original-1);return {status:403}}};
+ const writes=createCommentService({...f.deps,transport});
+ const result=await writes.execute(f.ctx,id);
+ assert.equal(result.status,"UNKNOWN_OUTCOME_REVIEW");assert.equal(result.code,"WRITE_RECEIPT_CLOCK_UNKNOWN");
+ assert.equal([...f.map.keys()].some(k=>k.endsWith(":outcome")),false);
+ f.setNow(original+1);assert.equal((await writes.reconcile(f.ctx,id)).status,"UNKNOWN_OUTCOME_REVIEW");
 });

@@ -38,7 +38,11 @@ export function createCommentExecutor({store,p,clock,digest,transport,accountId,
   const attempt={schema_version:"hae.comment.attempt.v1",tenant:p.tenant,actor:p.actor,target:p.target,request_id:id,review_id:plan.review_id,payload_digest:digest(canonical(adfComment(plan.typed_args.comment))),at:clock()};
   async function persist(state,extra={}){
    try{
-    const receipt={schema_version:"hae.comment.receipt.v1",...attempt,state,...extra,observed_at:clock()};
+    const observed_at=clock();
+    // A locally known non-effect is not a durable outcome if the clock
+    // cannot establish the receipt's chronology. Never persist NaN/null.
+    if(!Number.isSafeInteger(observed_at)||observed_at<attempt.at)return result(id,"UNKNOWN_OUTCOME_REVIEW",{code:"WRITE_RECEIPT_CLOCK_UNKNOWN"});
+    const receipt={schema_version:"hae.comment.receipt.v1",...attempt,state,...extra,observed_at};
     // schema version must not be overwritten by attempt metadata.
     receipt.schema_version="hae.comment.receipt.v1";
     await store.create(key(id,"outcome"),receipt);
