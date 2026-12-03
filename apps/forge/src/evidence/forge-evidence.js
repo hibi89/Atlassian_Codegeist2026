@@ -7,15 +7,31 @@ import { readIssue } from "../adapters/jira/reader.js";
 import { boundedLinks, collectEvidence } from "./bundle.js";
 import { demoIssueMatches } from "../security/installation-policy.js";
 export const digest = text => createHash("sha256").update(text,"utf8").digest("hex");
-export function scopedAdapter(context,{rootIssueId=null}={}){
-  if(rootIssueId!==null&&(!/^[1-9][0-9]{0,29}$/.test(rootIssueId)||!context?.extension?.issue?.key))throw Error("JUDGE_ROOT_ID_INVALID");
+// Judge-mode evidence is scoped to the signed immutable synthetic project.
+// Do not expose or classify a linked issue from another project.
+export async function judgeProjectResponse(response,projectId){
+ try{
+  if(typeof projectId!=="string"||!/^[1-9][0-9]{0,29}$/.test(projectId))return {status:403};
+  if(response?.status!==200)return response;
+  const length=response.headers?.get?.("content-length");
+  if(length&&Number(length)>131072)return {status:413};
+  const body=await response.text();
+  if(typeof body!=="string"||Buffer.byteLength(body,"utf8")>131072)return {status:413};
+  const raw=JSON.parse(body);
+  if(raw?.fields?.project?.id!==projectId)return {status:403};
+  return {status:200,headers:response.headers,text:async()=>body};
+ }catch{return {status:403}}
+}
+export function scopedAdapter(context,{rootIssueId=null,projectId=null}={}){
+  if(rootIssueId!==null&&(typeof rootIssueId!=="string"||!/^[1-9][0-9]{0,29}$/.test(rootIssueId)||typeof projectId!=="string"||!/^[1-9][0-9]{0,29}$/.test(projectId)||!context?.extension?.issue?.key))throw Error("JUDGE_ROOT_ID_INVALID");
+  if(rootIssueId===null&&projectId!==null)throw Error("JUDGE_ROOT_ID_INVALID");
   const rootKey=context?.extension?.issue?.key;
   const locator=key=>rootIssueId!==null&&key===rootKey?rootIssueId:key;
   let reads=0;
   const budget=()=>{if(++reads>18)throw Error("SOURCE_REQUEST_BUDGET")};
   return {
     // Keys are derived from server context or a visible Jira link, never client payload.
-    read: async key => {budget();const result=await readIssue({...context,extension:{issue:{key}}}, k=>api.asUser().requestJira(route`/rest/api/3/issue/${locator(k)}?fields=summary,status,issuetype,updated,labels`,{method:"GET",headers:{Accept:"application/json"}}),()=>new Date().toISOString(),digest);return rootIssueId!==null&&key===rootKey&&result?.ok&&result.source?.objectId!==rootIssueId?{ok:false,code:"JUDGE_ROOT_ID_CHANGED"}:result},
+    read: async key => {budget();const result=await readIssue({...context,extension:{issue:{key}}}, async k=>{const res=await api.asUser().requestJira(rootIssueId===null?route`/rest/api/3/issue/${locator(k)}?fields=summary,status,issuetype,updated,labels`:route`/rest/api/3/issue/${locator(k)}?fields=summary,status,issuetype,updated,labels,project`,{method:"GET",headers:{Accept:"application/json"}});return rootIssueId===null?res:judgeProjectResponse(res,projectId)},()=>new Date().toISOString(),digest);return rootIssueId!==null&&key===rootKey&&result?.ok&&result.source?.objectId!==rootIssueId?{ok:false,code:"JUDGE_ROOT_ID_CHANGED"}:result},
     page: async()=>{
       if(rootIssueId!==null)return null;
       const cloud=process.env.TRUSTFLOW_DEMO_CLOUD_ID,id=process.env.TRUSTFLOW_DEMO_PAGE_ID;
@@ -27,7 +43,8 @@ export function scopedAdapter(context,{rootIssueId=null}={}){
     },
     links: async (key,expectedObjectId)=>{
       try{budget();
-        const res=await api.asUser().requestJira(route`/rest/api/3/issue/${locator(key)}?fields=issuelinks`,{method:"GET",headers:{Accept:"application/json"}});
+        const raw=await api.asUser().requestJira(rootIssueId===null?route`/rest/api/3/issue/${locator(key)}?fields=issuelinks`:route`/rest/api/3/issue/${locator(key)}?fields=issuelinks,project`,{method:"GET",headers:{Accept:"application/json"}});
+        const res=rootIssueId===null?raw:await judgeProjectResponse(raw,projectId);
         if(res.status!==200)return {ok:false,code:"LINKS_UNKNOWN"};
         const length=res.headers?.get?.("content-length");
         if(length&&Number(length)>131072)return {ok:false,code:"LINKS_UNKNOWN"};

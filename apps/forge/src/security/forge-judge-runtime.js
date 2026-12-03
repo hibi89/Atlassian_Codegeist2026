@@ -37,8 +37,8 @@ export async function judgeBusiness(context,nonce,operation,args){
  try{
   const started=performance.now();
   const dispatch=createJudgeDispatch({digest,clock:Date.now,nonce:()=>randomBytes(32).toString("hex"),
-   readEvidence:(ctx,rootIssueId)=>collectEvidence(ctx,scopedAdapter(ctx,{rootIssueId}),digest,Date.now),
-   preview:(ctx,input,record,rootIssueId)=>previewWithPolicy(ctx,input,record,{rootIssueId}),
+   readEvidence:(ctx,rootIssueId,projectId)=>collectEvidence(ctx,scopedAdapter(ctx,{rootIssueId,projectId}),digest,Date.now),
+   preview:(ctx,input,record,rootIssueId,projectId)=>previewWithPolicy(ctx,input,record,{rootIssueId,projectId}),
    makeTransport:(rootIssueId,checkAdmission)=>createForgeCommentTransport({rootIssueId,checkAdmission}),
    canDispatch:()=>performance.now()-started<15000
   });

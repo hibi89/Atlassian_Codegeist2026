@@ -364,8 +364,8 @@ test("mounted judge business runtime: signed enrollment, real services, scoped r
   const version=changed?"2026-12-03T02:30:00.000Z":"2026-12-03T02:00:00.000Z";
   return {ok:true,snapshot:{objectId:"200",key,status:"Open",issueType:"Task",summary:"Synthetic judge issue",reportedTags:tags},source:{provider:"jira",objectId:"200",uri:"/browse/"+key,version,retrievedAt:new Date(now).toISOString(),visibility:"OBSERVED_AS_USER",contentHash:digest(key+version)}};
  }};
- const dispatch=createJudgeDispatch({digest,clock,nonce:()=>digest("nonce-"+(++seq)),readEvidence:(ctx,id)=>{assert.equal(id,"200");return collectEvidence(ctx,adapter,digest,clock)},preview:(ctx,input,saved,id)=>{
-  assert.equal(id,"200");return guardedPreview(ctx,input,{adapter,digest,clock,preview:(c,i,n)=>previewTypedIntent(c,i,n,()=>"judge-plan-"+(++seq)),checkPlan:validatePlan,planDigest:p=>digest(canonical(p))},saved);
+ const dispatch=createJudgeDispatch({digest,clock,nonce:()=>digest("nonce-"+(++seq)),readEvidence:(ctx,id,project)=>{assert.equal(id,"200");assert.equal(project,"100");return collectEvidence(ctx,adapter,digest,clock)},preview:(ctx,input,saved,id,project)=>{
+  assert.equal(id,"200");assert.equal(project,"100");return guardedPreview(ctx,input,{adapter,digest,clock,preview:(c,i,n)=>previewTypedIntent(c,i,n,()=>"judge-plan-"+(++seq)),checkPlan:validatePlan,planDigest:p=>digest(canonical(p))},saved);
  },makeTransport:(id,check)=>{assert.equal(id,"200");return {permissions:async()=>({browse:true,add:true}),post:async(key,body,deadline)=>{assert.equal(key,"HTF-2");assert.ok(deadline.expiresAt>now);if(!postsAllowed||!await check())throw Error("denied");postCount++;remote={id:"300",author:{accountId:context.accountId},body};return {status:201,id:"300"}},get:async()=>({status:200,comment:remote}),recent:async()=>({status:200,comments:remote?[remote]:[]})}},canDispatch:()=>true});
  const deps={enabled:true,publicKey:pem,kvs,observe,clock,context,makeStore:createDevelopmentStore,dispatch:async args=>{dispatches++;return dispatch(args)}};
  const run=createJudgeBusinessRuntime(deps),call=(op,args={})=>run(signed.grant.nonce,op,args);
@@ -428,4 +428,17 @@ test("judge invocation cache only memoizes positive immutable run events; no neg
  await wrapper.create(key,event);const x=await wrapper.get(key);x.state="BAD";assert.equal((await wrapper.get(key)).state,"DRAFT");assert.equal(reads,2);
  const marker="cg:approval:"+tenant+":"+actor+":"+run+":terminal";assert.equal(await wrapper.get(marker),undefined);await wrapper.create(marker,{state:"REVOKED"});assert.equal((await wrapper.get(marker)).state,"REVOKED");assert.equal(reads,4);
  now=2000;await wrapper.get(key);assert.equal(reads,5);assert.equal(writes,2);
+});
+
+test("judge source scope rejects foreign linked project, missing project, oversized and unknown response",async()=>{
+ const {judgeProjectResponse}=await import("./evidence/forge-evidence.js");
+ const response=(data,status=200)=>({status,text:async()=>JSON.stringify(data)});
+ const same=response({id:"200",fields:{project:{id:"100"}}});
+ assert.equal((await judgeProjectResponse(same,"100")).status,200);
+ assert.equal((await judgeProjectResponse(response({fields:{project:{id:"101"}}}),"100")).status,403);
+ assert.equal((await judgeProjectResponse(response({fields:{}}),"100")).status,403);
+ assert.equal((await judgeProjectResponse(response({fields:{project:{id:100}}}),"100")).status,403);
+ assert.equal((await judgeProjectResponse(response({},429),"100")).status,429);
+ assert.equal((await judgeProjectResponse({status:200,text:async()=>"x".repeat(131073)},"100")).status,413);
+ assert.equal((await judgeProjectResponse({status:200,text:async()=>"{bad"},"100")).status,403);
 });
