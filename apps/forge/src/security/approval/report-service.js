@@ -29,8 +29,8 @@ export function reportClaimChecks(evidence,review){
  return checks;
 }
 
-function createReportService({store,clock,digest,preview,development,nonce}){
- function actor(context){return development()?principal(context,digest):null}
+function createReportService({store,clock,digest,preview,development,admitted=development,nonce,checkAdmission=async()=>true}){
+ function actor(context){return admitted()?principal(context,digest):null}
  function key(p,id,kind){return "cg:report:"+p.tenant+":"+p.actor+":"+id+":"+kind}
  async function material(p,context,reviewId){
   const verified=await createReviewStore(store,p,clock,digest).authorizeReadOnly(reviewId,(intent,record)=>preview(context,aliases[intent],record));
@@ -83,6 +83,7 @@ function createReportService({store,clock,digest,preview,development,nonce}){
    const r=await load(p,id);if(!r)return fail("REPORT_REQUEST_UNAVAILABLE");
    const m=await material(p,context,r.review_id),b=binding(r,m,id);if(!b)return fail("REPORT_REVIEW_STALE_OR_EXPIRED");
    const checks=reportClaimChecks(m.current.evidence,m.current.claim_review);if(!checks)return fail("REPORT_CLAIM_PROVENANCE_UNKNOWN");
+   if(!await checkAdmission())return fail("JUDGE_ADMISSION_CHANGED");
    const approved=await createApprovalBroker(store,clock).consume(p,id,b);if(!approved.ok)return approved;
    const runLedger=createRunLedger(store,p,clock);
    const started=await runLedger.startReadOnlyReport(r.review_id,id,b);if(!started.ok)return started;
@@ -91,6 +92,7 @@ function createReportService({store,clock,digest,preview,development,nonce}){
    const stepLedger=createStepLedger(store,runLedger,p,clock);
    const reserved=await stepLedger.reserve(r.review_id,step.step_id,{plan_hash:r.review_id,approval_id:id,payload_digest:payloadDigest});
    if(!reserved.ok)return reserved;
+   if(!await checkAdmission())return fail("JUDGE_ADMISSION_CHANGED");
    const generatedAt=clock();
    if(!Number.isSafeInteger(generatedAt)||generatedAt<approved.receipt.created_at||generatedAt>=Math.min(approved.receipt.expires_at,b.expires_at,m.freshUntil))return fail("REPORT_APPROVAL_OR_EVIDENCE_EXPIRED");
    const report={schema_version:"hae.readonly.report.v1",review_id:r.review_id,status:"OBSERVED_NOT_INDEPENDENTLY_CERTIFIED",sources:m.current.evidence.sources.map(s=>({uri:s.uri,version:s.version,status:s.status})),checks,missing:m.current.claim_review.missing_predicates??[],...(m.record.intent==="release-review"?{release_assessment:m.current.release_assessment}:m.record.intent==="incident-coordinate"?{incident_assessment:m.current.incident_assessment}:{}),policy:policyVersion,generated_at:generatedAt};

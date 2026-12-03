@@ -1,0 +1,87 @@
+// Server-only judge business boundary. Default OFF. Separate from development.
+// All product operations reuse existing exact review/approval/write services.
+// Client supplies a nonce (lookup hint, never authority) and typed arguments.
+import {createPublicKey} from "node:crypto";
+import {createIsolatedJudgeAdmission,judgeBinding} from "./judge-admission.js";
+import {createJudgeKvsStore} from "./judge-endpoint.js";
+import {reserveDailySlot} from "../state/daily-budget.js";
+const hex=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
+const id=x=>typeof x==="string"&&/^[1-9][0-9]{0,29}$/.test(x);
+const denied=code=>({ok:false,code,authorization:"NONE",execution:"DISABLED"});
+const schema=Object.freeze({
+ readCurrentIssue:[],previewIntent:["intent"],saveCurrentReview:["intent"],refreshSavedReview:["review_id"],readSavedGraph:["review_id"],revalidateSavedReview:["review_id"],repairSavedDraft:["review_id"],recoverSavedReport:["review_id"],prepareReadOnlyReport:["review_id"],approveReadOnlyReport:["request_id","expected_digest"],generateReadOnlyReport:["request_id"],revokeReadOnlyReport:["request_id"],prepareDemoComment:["review_id"],approveDemoComment:["request_id","expected_digest"],executeDemoComment:["request_id"],revokeDemoComment:["request_id"],reconcileDemoComment:["request_id"]
+});
+export function judgePayload(operation,args){
+ if(typeof operation!=="string"||!Object.hasOwn(schema,operation)||!args||Object.getPrototypeOf(args)!==Object.prototype)return false;
+ const required=schema[operation],keys=Object.keys(args);
+ // Existing UI includes expected_digest on non-approval actions; it is
+ // checked for exact equality, then ignored, never used as a permission.
+ if(keys.some(k=>!required.includes(k)&&!(required.includes("request_id")&&k==="expected_digest")))return false;
+ if(!required.every(k=>Object.hasOwn(args,k)))return false;
+ if(required.includes("intent"))return typeof args.intent==="string"&&args.intent.length>0&&args.intent.length<=300;
+ if(required.includes("review_id"))return hex(args.review_id);
+ if(required.includes("request_id"))return hex(args.request_id)&&(!Object.hasOwn(args,"expected_digest")||args.expected_digest===args.request_id);
+ return keys.length===0;
+}
+export function judgeConfigReady(enabled,key){
+ if(enabled!==true||typeof key!=="string"||key.length>1024||!/^-----BEGIN PUBLIC KEY-----\r?\n[A-Za-z0-9+/=\r\n]+-----END PUBLIC KEY-----\r?\n?$/.test(key))return false;
+ try{return createPublicKey(key).asymmetricKeyType==="ed25519"}catch{return false}
+}
+// One physical budget across the admission, judge records and business KVS.
+// Never share a mutable counter between separate invocations.
+export function boundedJudgeKvs(kvs){
+ let reads=0,writes=0;
+ return {get:async(...args)=>{if(++reads>64)throw Error("JUDGE_TOTAL_READ_LIMIT");return kvs.get(...args)},set:async(...args)=>{if(++writes>12)throw Error("JUDGE_TOTAL_WRITE_LIMIT");return kvs.set(...args)}};
+}
+export function judgeBusinessStore(store,nonce){
+ if(!hex(nonce))throw Error("JUDGE_NONCE_INVALID");
+ const allowed=key=>typeof key==="string"&&/^cg:[a-z0-9-]+:[a-f0-9:]+$/.test(key);
+ // Service keys contain literal suffixes such as snapshot/receipt/record.
+ const scoped=key=>{
+  if(typeof key!=="string"||key.length>400||!/^cg:[a-z0-9:-]+$/.test(key))throw Error("JUDGE_BUSINESS_KEY_INVALID");
+  if(/^cg:demo-comment-day:\d{4}-\d{2}-\d{2}$/.test(key))return key;
+  if(key.startsWith("cg:judge:")||key.startsWith("cg:dev-budget:")||key.startsWith("cg:demo-comment-day:"))throw Error("JUDGE_BUSINESS_KEY_DENIED");
+  return "cg:judge-business:"+nonce+":"+key;
+ };
+ return {get:key=>store.get(scoped(key)),create:(key,value)=>store.create(scoped(key),value)};
+}
+export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,clock=Date.now,context,makeStore,dispatch}={}){
+ const ready=judgeConfigReady(enabled,publicKey)&&typeof kvs?.get==="function"&&typeof kvs?.set==="function"&&typeof observe==="function"&&typeof makeStore==="function"&&typeof dispatch==="function";
+ return async function run(nonce,operation,args){
+  if(!ready)return denied("JUDGE_RUNTIME_DISABLED");
+  // Preserve the existing synthetic write target in the first portable
+  // profile; its actual site and immutable IDs still require signed binding.
+  if(context?.extension?.issue?.key!=="HTF-2")return denied("JUDGE_SYNTHETIC_TARGET_REQUIRED");
+  if(!hex(nonce)||!judgePayload(operation,args))return denied("JUDGE_BUSINESS_INPUT_INVALID");
+  try{
+   const input=structuredClone(args),physical=boundedJudgeKvs(kvs);
+   const slot=await reserveDailySlot(physical,clock(),24,clock);
+   if(!slot.ok)return {...denied(slot.code),...(slot.retry_at?{retry_at:slot.retry_at}:{})};
+   let identity=null,observations=0;
+   const tracked=async()=>{
+    if(++observations>12)throw Error("JUDGE_OBSERVATION_LIMIT");
+    const o=await observe(),binding=judgeBinding(o,clock());
+    if(!binding||!id(o.issue_id)||!id(o.project_id)||o.account_id!==context.accountId||o.install_context!==context.installContext)return null;
+    const next={...binding,issue_id:o.issue_id,project_id:o.project_id};
+    if(identity&&Object.keys(next).some(k=>identity[k]!==next[k]))return null;
+    identity=next;return o;
+   };
+   const service=createIsolatedJudgeAdmission({enabled:true,publicKey,store:createJudgeKvsStore(physical,clock),observe:tracked,clock});
+   let expires=0;
+   const checkAdmission=async()=>{
+    const status=await service.inspect(nonce);
+    if(status?.ok!==true||status.status!=="ISOLATED_ENROLLMENT_CURRENT"||!identity||!Number.isSafeInteger(status.expires_at)||status.expires_at<=clock())return false;
+    if(expires&&expires!==status.expires_at)return false;
+    expires=status.expires_at;return true;
+   };
+   if(!await checkAdmission())return denied("JUDGE_ENROLLMENT_NOT_CURRENT");
+   const target=Object.freeze({...identity});
+   const result=await dispatch({operation,args:input,context,target,store:judgeBusinessStore(makeStore(physical),nonce),checkAdmission,admitted:()=>expires>clock()});
+   // A write might already have been dispatched. Never convert an ambiguous
+   // outcome into a pre-dispatch denial or automatic retry. Suppress data
+   // if final authorized access cannot be established.
+   if(!await checkAdmission())return denied(operation==="executeDemoComment"||operation==="reconcileDemoComment"?"JUDGE_OUTCOME_ACCESS_UNKNOWN":"JUDGE_ADMISSION_CHANGED");
+   return result;
+  }catch{return denied("JUDGE_RUNTIME_UNKNOWN")}
+ };
+}

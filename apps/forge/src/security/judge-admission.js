@@ -97,8 +97,8 @@ export function createIsolatedJudgeAdmission({enabled=false,publicKey,store,obse
    const confirmation=await store.get(confirmedKey(probe));
    if(!exact(confirmation,["schema_version","reservation_digest","confirmed_at"])||confirmation.schema_version!=="hae.judge.confirmation.v1"||confirmation.reservation_digest!==reservationDigest(r)||!Number.isSafeInteger(confirmation.confirmed_at)||confirmation.confirmed_at<r.created_at||confirmation.confirmed_at>=r.grant.expires_at)return denied("JUDGE_CONFIRMATION_UNKNOWN");
    if(!Number.isSafeInteger(clock())||clock()<confirmation.confirmed_at||clock()>=r.grant.enrollment_expires_at)return denied("JUDGE_ENROLLMENT_EXPIRED");
-   if(await store.get(revokedKey(probe))!==undefined)return denied("JUDGE_REVOKED_OR_UNKNOWN");
    if(!matches(await observed(false),r.grant)||clock()>=r.grant.enrollment_expires_at)return denied("JUDGE_ACCESS_OR_EXPIRY_CHANGED");
+   if(await store.get(revokedKey(probe))!==undefined||clock()>=r.grant.enrollment_expires_at)return denied("JUDGE_REVOKED_OR_UNKNOWN");
    return success("ISOLATED_ENROLLMENT_CURRENT",r.grant.enrollment_expires_at);
   }catch{return denied("JUDGE_STORAGE_OR_ACCESS_UNKNOWN")}
  }

@@ -8,10 +8,10 @@ import { createReviewStore,currentReviewAccess } from "../lineage/review-store.j
 const aliases={"change-review":"review change","incident-coordinate":"coordinate incident","release-review":"review release"};
 const deny=code=>({ok:false,code,authorization:"NONE",execution:"DISABLED"});
 // Actual server caller. Only trusted Forge context and fresh preview can create a review.
-function createReviewService({store,clock,digest,preview,development}){
+function createReviewService({store,clock,digest,preview,development,admitted=development}){
  async function save(context,intent){
   const p=principal(context,digest);
-  if(!development()||!p)return deny("DEVELOPMENT_STORAGE_ONLY");
+  if(!admitted()||!p)return deny("DEVELOPMENT_STORAGE_ONLY");
   const result=await preview(context,intent);
   return persistReview(p,result);
  }
@@ -30,7 +30,7 @@ function createReviewService({store,clock,digest,preview,development}){
  }
  async function refresh(context,id){
   const p=principal(context,digest);
-  if(!development()||!p)return deny("DEVELOPMENT_STORAGE_ONLY");
+  if(!admitted()||!p)return deny("DEVELOPMENT_STORAGE_ONLY");
   const inspected=await createReviewStore(store,p,clock,digest).refreshWithRecord(id,async (intent,record)=>preview(context,aliases[intent],record));
   if(!inspected.ok)return inspected;
   const {view:review,...internal}=inspected;
@@ -50,7 +50,7 @@ function createReviewService({store,clock,digest,preview,development}){
  }
  async function history(context,id){
   const p=principal(context,digest);
-  if(!development()||!p)return deny("DEVELOPMENT_STORAGE_ONLY");
+  if(!admitted()||!p)return deny("DEVELOPMENT_STORAGE_ONLY");
   const h=await createReviewStore(store,p,clock,digest).history(id,(intent,record)=>preview(context,aliases[intent],record));
   if(!h.ok)return h;
   const run=await createRunLedger(store,p,clock).read(id);
@@ -59,7 +59,7 @@ function createReviewService({store,clock,digest,preview,development}){
  }
  async function revalidate(context,id){
   const p=principal(context,digest);
-  if(!development()||!p)return deny("DEVELOPMENT_STORAGE_ONLY");
+  if(!admitted()||!p)return deny("DEVELOPMENT_STORAGE_ONLY");
   const old=await createReviewStore(store,p,clock,digest).history(id,(intent,record)=>preview(context,aliases[intent],record));
   if(!old.ok)return old;
   if(!old.stale)return deny("REVIEW_CURRENT_NO_REPLACEMENT_REQUIRED");
@@ -71,7 +71,7 @@ function createReviewService({store,clock,digest,preview,development}){
  }
  async function repairDraft(context,id){
   const p=principal(context,digest);
-  if(!development()||!p||typeof id!=="string"||!/^[a-f0-9]{64}$/.test(id))return deny("REVIEW_DRAFT_REPAIR_DENIED");
+  if(!admitted()||!p||typeof id!=="string"||!/^[a-f0-9]{64}$/.test(id))return deny("REVIEW_DRAFT_REPAIR_DENIED");
   try{
    const m=await createReviewStore(store,p,clock,digest).authorizeReadOnly(id,(intent,record)=>preview(context,aliases[intent],record));
    if(!m.ok)return m;
@@ -84,7 +84,7 @@ function createReviewService({store,clock,digest,preview,development}){
  }
  async function recoverReport(context,id){
   const p=principal(context,digest);
-  if(!development()||!p)return deny("DEVELOPMENT_STORAGE_ONLY");
+  if(!admitted()||!p)return deny("DEVELOPMENT_STORAGE_ONLY");
   try{
    // Recovery never regenerates report text, consumes approval or calls a writer.
    const h=await createReviewStore(store,p,clock,digest).history(id,(intent,record)=>preview(context,aliases[intent],record));

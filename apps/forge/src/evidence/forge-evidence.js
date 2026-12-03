@@ -7,13 +7,17 @@ import { readIssue } from "../adapters/jira/reader.js";
 import { boundedLinks, collectEvidence } from "./bundle.js";
 import { demoIssueMatches } from "../security/installation-policy.js";
 export const digest = text => createHash("sha256").update(text,"utf8").digest("hex");
-export function scopedAdapter(context){
+export function scopedAdapter(context,{rootIssueId=null}={}){
+  if(rootIssueId!==null&&(!/^[1-9][0-9]{0,29}$/.test(rootIssueId)||!context?.extension?.issue?.key))throw Error("JUDGE_ROOT_ID_INVALID");
+  const rootKey=context?.extension?.issue?.key;
+  const locator=key=>rootIssueId!==null&&key===rootKey?rootIssueId:key;
   let reads=0;
   const budget=()=>{if(++reads>18)throw Error("SOURCE_REQUEST_BUDGET")};
   return {
     // Keys are derived from server context or a visible Jira link, never client payload.
-    read: key => {budget();return readIssue({...context,extension:{issue:{key}}}, k=>api.asUser().requestJira(route`/rest/api/3/issue/${k}?fields=summary,status,issuetype,updated,labels`,{method:"GET",headers:{Accept:"application/json"}}),()=>new Date().toISOString(),digest)},
+    read: async key => {budget();const result=await readIssue({...context,extension:{issue:{key}}}, k=>api.asUser().requestJira(route`/rest/api/3/issue/${locator(k)}?fields=summary,status,issuetype,updated,labels`,{method:"GET",headers:{Accept:"application/json"}}),()=>new Date().toISOString(),digest);return rootIssueId!==null&&key===rootKey&&result?.ok&&result.source?.objectId!==rootIssueId?{ok:false,code:"JUDGE_ROOT_ID_CHANGED"}:result},
     page: async()=>{
+      if(rootIssueId!==null)return null;
       const cloud=process.env.TRUSTFLOW_DEMO_CLOUD_ID,id=process.env.TRUSTFLOW_DEMO_PAGE_ID;
       if(!id)return null;
       // Optional configured page is a dependency only in the intended demo site/issue.
@@ -23,7 +27,7 @@ export function scopedAdapter(context){
     },
     links: async (key,expectedObjectId)=>{
       try{budget();
-        const res=await api.asUser().requestJira(route`/rest/api/3/issue/${key}?fields=issuelinks`,{method:"GET",headers:{Accept:"application/json"}});
+        const res=await api.asUser().requestJira(route`/rest/api/3/issue/${locator(key)}?fields=issuelinks`,{method:"GET",headers:{Accept:"application/json"}});
         if(res.status!==200)return {ok:false,code:"LINKS_UNKNOWN"};
         const length=res.headers?.get?.("content-length");
         if(length&&Number(length)>131072)return {ok:false,code:"LINKS_UNKNOWN"};

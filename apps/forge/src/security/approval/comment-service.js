@@ -8,8 +8,8 @@ import {makeCommentPlan,validateCommentPlan,writeBinding,denyWrite,DEMO_ISSUE} f
 import {createCommentExecutor} from "../../executor/comment-executor.js";
 const hex=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 const aliases={"change-review":"review change","incident-coordinate":"coordinate incident","release-review":"review release"};
-export function createCommentService({store,clock,digest,preview,development,nonce,allowedInstall,transport,canDispatch=()=>true}){
- function actor(context){const p=development()&&allowedInstall(context)?principal(context,digest):null;return p?.target===DEMO_ISSUE?p:null}
+export function createCommentService({store,clock,digest,preview,development,nonce,allowedInstall,transport,canDispatch=()=>true,admitted=development,checkAdmission=async()=>true}){
+ function actor(context){const p=admitted()&&allowedInstall(context)?principal(context,digest):null;return p?.target===DEMO_ISSUE?p:null}
  const key=(p,id)=>"cg:comment-request:"+p.tenant+":"+p.actor+":"+id;
  async function material(p,context,reviewId){
   const m=await createReviewStore(store,p,clock,digest).authorizeReadOnly(reviewId,(intent,record)=>preview(context,aliases[intent],record));
@@ -35,7 +35,7 @@ export function createCommentService({store,clock,digest,preview,development,non
     catch{if(await store.get(blockKey)==null)return denyWrite("WRITE_BLOCK_STORAGE_UNKNOWN")}
     return denyWrite(code);
    }
-   if(!actor(context)||!await permissions(p))return await block("WRITE_PERMISSION_DENIED");
+   if(!actor(context)||!await checkAdmission()||!await permissions(p))return await block("WRITE_PERMISSION_DENIED");
    const m=await material(p,context,plan.review_id);
    if(!m.ok)return await block("WRITE_REVIEW_STALE_OR_UNKNOWN");
    const binding=writeBinding(p,plan,m.record,m.current,id,digest,clock());
@@ -46,7 +46,7 @@ export function createCommentService({store,clock,digest,preview,development,non
  async function prepare(context,reviewId){
   const p=actor(context);if(!p||!hex(reviewId))return denyWrite("DEMO_WRITE_NOT_CONFIGURED_OR_CONTEXT_DENIED");
   try{
-   if(!await permissions(p))return denyWrite("WRITE_PERMISSION_DENIED");
+   if(!await checkAdmission()||!await permissions(p))return denyWrite("WRITE_PERMISSION_DENIED");
    const m=await material(p,context,reviewId);if(!m.ok)return m;
    const journal=await readCommentJournal(store,p,reviewId,clock);
    if(journal.status!=="NO_COMMENT_ATTEMPT")return {...denyWrite("WRITE_REVIEW_ALREADY_ATTEMPTED_OR_UNKNOWN"),status:journal.status,...(hex(journal.request_id)?{request_id:journal.request_id}:{})};
@@ -88,7 +88,7 @@ export function createCommentService({store,clock,digest,preview,development,non
  }
  async function reconcile(context,id){
   const p=actor(context);if(!p||!hex(id))return denyWrite("WRITE_CONTEXT_DENIED");
-  try{const plan=await load(p,id,true);if(!plan||!await permissions(p,false))return denyWrite("WRITE_RECONCILE_ACCESS_DENIED");return await createCommentExecutor({store,p,clock,digest,transport,accountId:context.accountId}).reconcile(plan,id)}catch{return denyWrite("WRITE_RECONCILE_UNKNOWN")}
+  try{const plan=await load(p,id,true);if(!plan||!await checkAdmission()||!await permissions(p,false))return denyWrite("WRITE_RECONCILE_ACCESS_DENIED");return await createCommentExecutor({store,p,clock,digest,transport,accountId:context.accountId}).reconcile(plan,id)}catch{return denyWrite("WRITE_RECONCILE_UNKNOWN")}
  }
  return {prepare,approve,execute,revoke,reconcile};
 }
