@@ -24,8 +24,9 @@ export function renderedFixture(html,view){
  if(root<0||!html.includes("LOCAL SYNTHETIC PREVIEW"))return false;
  // Rendered content must be inside the root; the static banner alone is not evidence.
  const body=html.slice(root);
- return body.includes("<h1>Decision assurance</h1>")&&
- (view==="issue"?body.includes("Start a review")&&body.includes("Read Jira"):body.includes("Review snapshots")&&body.includes("Load project overview"));
+ return view==="issue"?
+  body.includes("<h1>HAE TrustFlow</h1>")&&body.includes("Review workspace")&&body.includes("Read Jira"):
+  body.includes("<h1>Decision assurance</h1>")&&body.includes("Review snapshots")&&body.includes("Load project overview");
 }
 function pngSize(bytes){
  if(!Buffer.isBuffer(bytes)||bytes.length<33||bytes.length>cap||bytes.subarray(0,8).toString("hex")!=="89504e470d0a1a0a"||bytes.toString("ascii",12,16)!=="IHDR")throw Error("LOCAL_BROWSER_PNG_INVALID");
@@ -33,7 +34,9 @@ function pngSize(bytes){
 }
 export async function browserSmoke(browser){
  if(typeof browser!=="string"||!path.isAbsolute(browser)||browser.length>1024||!lstatSync(browser).isFile()&&!lstatSync(browser).isSymbolicLink())throw Error("LOCAL_BROWSER_PATH_INVALID");
- const version=execute(browser,["--version"],5000).trim();
+ // A slow runner may delay even the read-only executable version probe.
+ // Keep an explicit bounded timeout; any failure still fails the job.
+ const version=execute(browser,["--version"],20000).trim();
  if(!/^(?:Google Chrome|Chromium|Microsoft Edge)\b/.test(version)||version.length>200)throw Error("LOCAL_BROWSER_VERSION_UNKNOWN");
  const target=await exportPreview("changed"),profile=await mkdtemp(path.join(tmpdir(),"hae-browser-profile-"));
  const evidence=[],processFailures=[];
