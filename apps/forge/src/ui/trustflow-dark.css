@@ -182,3 +182,12 @@ code,pre {color:#d9edf1}
 #draft-plan,#draft-proof,#draft-policy {scroll-margin-top:16px}
 #draft-plan:focus-visible,#draft-proof:focus-visible,#draft-policy:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
 @media(max-width:580px){.draft-jumps a{flex:1 1 auto;justify-content:center;padding:5px 8px;font-size:12px}}
+
+/* Keep the 44px draft navigation and server-derived reason visible on one
+   desktop row; on narrow screens retain their original stacked order. */
+@media (min-width:1380px) {
+ .trustflow-draft {display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);column-gap:12px;align-items:start}
+ .trustflow-draft>.draft-heading,.trustflow-draft>.trustflow-draft-grid,.trustflow-draft>p {grid-column:1/-1}
+ .trustflow-draft>.draft-jumps {grid-column:1;min-width:0}
+ .trustflow-draft>.draft-policy-summary {grid-column:2;align-self:stretch;display:flex;flex-wrap:wrap;align-content:center;column-gap:4px;min-width:0}
+}
