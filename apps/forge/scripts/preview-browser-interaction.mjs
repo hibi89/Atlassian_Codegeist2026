@@ -165,6 +165,13 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await ev("window.scrollTo(0,0)");
    }
    if(scenario==="conflict"){
+    const graphView=()=>ev(`(()=>{const g=document.querySelector(".trustflow-proof .graph-explorer"),buttons=g?.querySelectorAll(".graph-view-switch button"),count=g?.querySelectorAll(".graph-node").length;return {focused:g?.classList.contains("conflict-focus"),count,active:[...buttons??[]].filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.textContent),tableCount:document.querySelectorAll(".trustflow-proof table tbody tr").length}})()`);
+    const initial=await graphView();
+    if(!initial.focused||!initial.count||initial.active[0]!=="Conflict paths"||!initial.tableCount)throw Error("INTERACTION_CONFLICT_FOCUS_MISSING");
+    await activate("All evidence",true);
+    await until(async()=>{const v=await graphView();return !v.focused&&v.count>initial.count&&v.tableCount===initial.tableCount&&v.active[0]==="All evidence"},"INTERACTION_FULL_EVIDENCE_MISSING");
+    await activate("Conflict paths",true);
+    await until(async()=>{const v=await graphView();return v.focused&&v.count===initial.count&&v.tableCount===initial.tableCount&&v.active[0]==="Conflict paths"},"INTERACTION_CONFLICT_FOCUS_RESTORE_FAILED");
     const selectedLabel=await ev(`(()=>{const graph=document.querySelector(".trustflow-proof"),next=graph?.querySelector(".graph-node:not(.selected)");if(!next)return null;next.dispatchEvent(new MouseEvent("click",{bubbles:true}));return next.querySelector("title")?.textContent??null})()`);
     if(!selectedLabel)throw Error("INTERACTION_GRAPH_SELECTION_MISSING");
     await until(()=>ev(`(()=>{const graph=document.querySelector(".trustflow-proof"),label=graph?.querySelector(".graph-selection strong")?.textContent,detail=graph?.querySelector(".node-inspector h4")?.textContent,title=graph?.querySelector(".graph-node.selected title")?.textContent;return Boolean(label&&label===detail&&title===${JSON.stringify(selectedLabel)})})()`),"INTERACTION_GRAPH_SELECTION_MISMATCH");
@@ -179,7 +186,7 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await c("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
     await until(()=>ev(`(()=>{const p=document.querySelector("#draft-policy"),r=p.getBoundingClientRect();return location.hash==="#draft-policy"&&document.activeElement===p&&r.top>=0&&r.top<innerHeight})()`),"INTERACTION_DRAFT_POLICY_JUMP_FAILED");
     await noOverflow();
-    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","GRAPH_SELECTION_SYNC","KEYBOARD_GRAPH_DETAILS","KEYBOARD_POLICY_JUMP","NO_PAGE_OVERFLOW"]});continue;
+    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","CONFLICT_FOCUS_FULL_TOGGLE","GRAPH_SELECTION_SYNC","KEYBOARD_GRAPH_DETAILS","KEYBOARD_POLICY_JUMP","NO_PAGE_OVERFLOW"]});continue;
    }
    await activate("Save fresh review");
    const original=await until(()=>ev("document.querySelector('#saved-id')?.value.match(/^[a-f0-9]{64}$/)?.[0]??null"),"INTERACTION_REVIEW_ID_MISSING");
