@@ -113,6 +113,17 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     if(width>=1380&&(Math.abs(draftNav.navTop-draftNav.reasonTop)>2||draftNav.navRight>draftNav.reasonLeft+2))throw Error("INTERACTION_DESKTOP_DRAFT_NAV_ROW_INVALID");
     if(width<1380&&draftNav.navBottom>draftNav.reasonTop+2)throw Error("INTERACTION_NARROW_DRAFT_NAV_ORDER_INVALID");
     metrics.draftNav=draftNav;
+    // Record actual platform glyph providers rather than treating fonts.ready
+    // as proof of Korean glyph coverage. CDP support differs by browser.
+    try {
+     await c("DOM.enable");await c("CSS.enable");
+     const doc=await c("DOM.getDocument",{depth:0});
+     const node=await c("DOM.querySelector",{nodeId:doc.root.nodeId,selector:".draft-heading [lang=ko]"});
+     if(!node.nodeId)throw Error("KOREAN_SAMPLE_MISSING");
+     const result=await c("CSS.getPlatformFontsForNode",{nodeId:node.nodeId});
+     metrics.koreanFontProviders={status:"OBSERVED_NOT_GLYPH_CERTIFIED",fonts:(result.fonts??[]).slice(0,12).map(x=>({familyName:String(x.familyName).slice(0,100),glyphCount:x.glyphCount}))};
+    }catch{metrics.koreanFontProviders={status:"NOT_RUN_CDP_UNAVAILABLE"}}
+
 
    }
    const raw=await c("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
@@ -149,6 +160,11 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await ev("window.scrollTo(0,0)");
    }
    if(scenario==="conflict"){
+    const selectedLabel=await ev(`(()=>{const graph=document.querySelector(".trustflow-proof"),next=graph?.querySelector(".graph-node:not(.selected)");if(!next)return null;next.dispatchEvent(new MouseEvent("click",{bubbles:true}));return next.querySelector("title")?.textContent??null})()`);
+    if(!selectedLabel)throw Error("INTERACTION_GRAPH_SELECTION_MISSING");
+    await until(()=>ev(`(()=>{const graph=document.querySelector(".trustflow-proof"),label=graph?.querySelector(".graph-selection strong")?.textContent,detail=graph?.querySelector(".node-inspector h4")?.textContent,title=graph?.querySelector(".graph-node.selected title")?.textContent;return Boolean(label&&label===detail&&title===${JSON.stringify(selectedLabel)})})()`),"INTERACTION_GRAPH_SELECTION_MISMATCH");
+    await activate("Inspect selected node",true);
+    await until(()=>ev(`(()=>{const p=document.querySelector(".trustflow-proof .node-inspector"),r=p?.getBoundingClientRect();return Boolean(p&&r&&document.activeElement===p&&r.top<innerHeight&&r.bottom>0)})()`),"INTERACTION_GRAPH_INSPECTOR_FOCUS_FAILED");
     // Real keyboard activation of the draft policy jump at narrow width.
     const jump="document.querySelector('.draft-jumps a[href=\"#draft-policy\"]')";
     if(!await ev(`(()=>{const a=${jump},p=document.querySelector("#draft-policy"),summary=document.querySelector(".draft-policy-summary");return Boolean(a&&p&&summary?.textContent.includes("CLAIM_CONFLICT")&&p.textContent.includes("CLAIM_CONFLICT")&&a.getBoundingClientRect().height>=44)})()`))throw Error("INTERACTION_DRAFT_POLICY_JUMP_MISSING");
@@ -158,7 +174,7 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await c("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
     await until(()=>ev(`(()=>{const p=document.querySelector("#draft-policy"),r=p.getBoundingClientRect();return location.hash==="#draft-policy"&&document.activeElement===p&&r.top>=0&&r.top<innerHeight})()`),"INTERACTION_DRAFT_POLICY_JUMP_FAILED");
     await noOverflow();
-    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","KEYBOARD_POLICY_JUMP","NO_PAGE_OVERFLOW"]});continue;
+    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","GRAPH_SELECTION_SYNC","KEYBOARD_GRAPH_DETAILS","KEYBOARD_POLICY_JUMP","NO_PAGE_OVERFLOW"]});continue;
    }
    await activate("Save fresh review");
    const original=await until(()=>ev("document.querySelector('#saved-id')?.value.match(/^[a-f0-9]{64}$/)?.[0]??null"),"INTERACTION_REVIEW_ID_MISSING");
