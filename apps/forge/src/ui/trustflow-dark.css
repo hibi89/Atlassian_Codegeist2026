@@ -294,3 +294,28 @@ body {background:var(--deep)}
  .trustflow-command>form>.jump-to-draft {grid-column:1/-1}
 }
 @media(max-width:580px){.graph-view-switch>div {width:100%}.graph-view-switch button {flex:1 1 0}.trustflow-proof .conflict-focus .graph-scroll {height:280px}}
+
+/* Evidence inspector: decision and observed disagreement before metadata.
+   Source observation remains visible; exact timestamps are inspectable. */
+.evidence-conflict-summary {padding:11px 12px;border:1px solid #735835;border-left:3px solid #e1ac64;border-radius:8px;background:#2a241e;margin:10px 0 12px}
+.evidence-conflict-summary ul {margin:8px 0;padding:0;list-style:none;display:grid;gap:8px}
+.evidence-conflict-summary li {border-top:1px solid #5c4935;padding-top:8px;min-width:0;overflow-wrap:anywhere}
+.evidence-conflict-summary li>strong {font-size:12px;color:#f3d7ad}
+.conflict-values {display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}
+.conflict-values>span {background:#392d21;color:#ffdfad;border:1px solid #765a39;border-radius:5px;padding:3px 7px;font-size:12px;overflow-wrap:anywhere;max-width:100%}
+.evidence-conflict-summary small {display:block;color:#c2b5a4;font-size:11px;overflow-wrap:anywhere}
+.evidence-conflict-summary>a {display:inline-flex;align-items:center;min-height:44px;font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.evidence-conflict-summary>p {font-size:11px;margin:3px 0 0}
+.evidence-kpis {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-block:1px solid var(--line);padding:10px 0;margin:8px 0}
+.evidence-kpis>div {display:grid;gap:3px;min-width:0}
+.evidence-kpis>div+div {border-left:1px solid var(--line);padding-left:10px}
+.evidence-kpis strong {font-size:26px;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.evidence-kpis .metric-label {font-size:11px}
+.evidence-document-status,.source-observation {font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.evidence-coverage {margin:6px 0 10px}
+.trustflow-evidence .source-card {padding:9px 10px}
+.source-observation {margin:6px 0}
+.source-metadata>summary {color:#9ec9d0;font-size:12px;min-height:44px;display:list-item;padding:12px 0}
+.source-metadata[open] {border-top:1px solid var(--line)}
+#draft-claims {scroll-margin-top:16px}
+#draft-claims:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
