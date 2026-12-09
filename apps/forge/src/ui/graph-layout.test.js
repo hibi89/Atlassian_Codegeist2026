@@ -332,3 +332,6 @@ assert.equal(r.output_count,2);assert.equal(r.dependency_input_contributions,5);
 assert.throws(()=>bundlePackageTrace({outputs:{}},lock));assert.throws(()=>bundlePackageTrace({outputs:{"app.js":{inputs:{"node_modules/a/x":{bytesInOutput:-1}}}}},lock));
 
 });
+
+import {graphFitZoom} from "./graph-layout.js";
+test("fit width is bounded, deterministic and recalculates with available viewport width",()=>{assert.equal(graphFitZoom(640,1000),64);assert.equal(graphFitZoom(655,1000),65);assert.equal(graphFitZoom(300,1500),25);assert.equal(graphFitZoom(1600,1000),100);assert.equal(graphFitZoom(0,1000),25);assert.equal(graphFitZoom(NaN,1000),100);assert.equal(graphFitZoom(500,0),100);assert.equal(graphFitZoom(501,1000),50)});

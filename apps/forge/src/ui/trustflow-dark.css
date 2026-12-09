@@ -150,3 +150,8 @@ code,pre {color:#d9edf1}
 .jump-to-draft {display:inline-flex;align-items:center;min-height:44px;justify-self:start;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .trustflow-proof {scroll-margin-top:60px}
 @media (max-width:580px) {.trustflow-proof .graph-scroll {max-height:420px}}
+
+/* Reserve the vertical scrollbar gutter at both scales to avoid a fit-width
+   feedback cycle when shrinking a tall graph removes its scrollbar. */
+.graph-scroll {scrollbar-gutter:stable}
+.zoom-controls button[aria-pressed=true] {background:#204047;color:#b4fffa;border-color:#5bded5}

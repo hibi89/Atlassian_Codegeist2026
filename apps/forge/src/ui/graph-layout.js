@@ -84,3 +84,10 @@ export function visibleNodeSearch(nodes,query,kind="all"){
  const needle=query.trim().toLowerCase();
  return {kinds:[...kinds].sort(),matches:nodes.filter(n=>(kind==="all"||n.kind===kind)&&[n.label,n.kind,n.state??"",n.id].join(" ").toLowerCase().includes(needle))};
 }
+
+// Fit is a presentation scale, not a graph transformation. Very small screens
+// retain bounded internal scrolling rather than rendering illegible zero-size nodes.
+export function graphFitZoom(available,width){
+ if(!Number.isFinite(available)||!Number.isFinite(width)||width<=0)return 100;
+ return Math.max(25,Math.min(100,Math.floor(Math.max(1,available)/width*100)));
+}

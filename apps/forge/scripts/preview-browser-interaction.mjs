@@ -92,8 +92,9 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await until(()=>ev("Boolean("+fit+"&&!"+fit+".disabled)"),"INTERACTION_FIT_CONTROL_MISSING");
     await ev("("+fit+").click()");
     await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
-    const fitState=await ev(`(()=>{const el=document.querySelector('.trustflow-proof .graph-scroll'),svg=el.querySelector('svg'),style=getComputedStyle(el),available=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),original=svg.viewBox.baseVal.width,expected=Math.max(25,Math.min(100,Math.floor(Math.max(1,available)/original*100)));return {expected,actual:Math.round(svg.getBoundingClientRect().width/original*100)}})()`);
-    if(fitState.actual!==fitState.expected)throw Error("INTERACTION_FIT_WIDTH_MISMATCH");
+     const readFit=()=>ev(`(()=>{const el=document.querySelector('.trustflow-proof .graph-scroll'),svg=el.querySelector('svg'),style=getComputedStyle(el),available=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),original=svg.viewBox.baseVal.width,expected=Math.max(25,Math.min(100,Math.floor(Math.max(1,available)/original*100)));return {available,original,expected,actual:Math.round(svg.getBoundingClientRect().width/original*100),pressed:el.closest('.graph-explorer').querySelector('.zoom-controls [aria-pressed="true"]')?.textContent==='Fit width'}})()`);
+     try{await until(async()=>{const state=await readFit();return state.pressed&&state.actual===state.expected},"INTERACTION_FIT_WIDTH_MISMATCH",3000)}
+     catch(error){console.error("CG_LOCAL_FIT_DIAGNOSTIC:"+JSON.stringify({scenario,width,height,...await readFit()}));throw error}
    }
    const scrollTarget=selector===".trustflow-draft"&&width<1000?".trustflow-proof":selector;
    await ev("document.querySelector("+JSON.stringify(scrollTarget)+").scrollIntoView({block:'start',behavior:'instant'})");
