@@ -81,7 +81,7 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    if(!await ev("document.documentElement.scrollWidth<=window.innerWidth+2"))throw Error("INTERACTION_PAGE_OVERFLOW");
   }
   if(captureDir)await mkdir(captureDir,{recursive:false});
-  async function capture(scenario,view,width,height,selector){
+  async function capture(scenario,view,width,height,selector,suffix=""){
    if(!captureDir)return;
    await c("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
    await ev("(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true})()");
@@ -134,7 +134,7 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    const raw=await c("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
    const bytes=Buffer.from(raw.data??"","base64");
    if(bytes.length<33||bytes.length>8*1024*1024||bytes.subarray(0,8).toString("hex")!=="89504e470d0a1a0a"||bytes.readUInt32BE(16)!==width||bytes.readUInt32BE(20)!==height)throw Error("INTERACTION_CAPTURE_PNG_INVALID");
-   const file=scenario+"-"+view+"-"+width+"x"+height+".png";
+   const file=scenario+"-"+view+"-"+width+"x"+height+suffix+".png";
    await writeFile(path.join(captureDir,file),bytes,{flag:"wx"});
    captures.push({file,scenario,view,width,height,sha256:createHash("sha256").update(bytes).digest("hex"),metrics,scope:"LOCAL_SYNTHETIC_REPLAY_ONLY"});
   }
@@ -160,7 +160,7 @@ export async function browserInteraction(browser,{captureDir=null}={}){
      await until(()=>ev("Boolean(document.querySelector(\'[aria-label=\\\"Incident coordination assessment\\\"]\'))"),"INTERACTION_INCIDENT_ASSESSMENT_MISSING");
     }
     await capture(scenario,"issue",1672,941,".trustflow-draft");
-    if(scenario==="conflict"){await capture(scenario,"issue",1100,900,".trustflow-draft");await capture(scenario,"issue",420,900,".trustflow-draft")}
+    if(scenario==="conflict"){await capture(scenario,"issue",1672,941,".issue-shell","-workspace");await capture(scenario,"issue",1100,900,".trustflow-draft");await capture(scenario,"issue",420,900,".trustflow-draft")}
     await c("Emulation.setDeviceMetricsOverride",{width:420,height:900,deviceScaleFactor:1,mobile:false});
     await ev("window.scrollTo(0,0)");
    }
@@ -170,6 +170,8 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await ev('document.querySelector(".trustflow-evidence .source-metadata summary").click()');
     await until(()=>ev('Boolean(document.querySelector(".trustflow-evidence .source-metadata[open]"))'),"INTERACTION_SOURCE_METADATA_UNAVAILABLE");
     const graphView=()=>ev(`(()=>{const g=document.querySelector(".trustflow-proof .graph-explorer"),buttons=g?.querySelectorAll(".graph-view-switch button"),count=g?.querySelectorAll(".graph-node").length;return {focused:g?.classList.contains("conflict-focus"),count,active:[...buttons??[]].filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.textContent),tableCount:document.querySelectorAll(".trustflow-proof table tbody tr").length}})()`);
+    const labels=await ev(`Array.from(document.querySelectorAll(".trustflow-proof .graph-node")).map(n=>({title:n.querySelector(".node-kind")?.textContent,value:n.querySelector(".node-value")?.textContent}))`);
+    if(!labels.some(n=>n.title==="Reported owner"&&n.value==="TEAM1")||!labels.some(n=>n.title==="Reported owner"&&n.value==="TEAM2")||!labels.some(n=>n.title==="Ownership check"&&n.value==="CONFLICT FOUND"))throw Error("INTERACTION_GRAPH_VALUE_LABELS_MISSING");
     const initial=await graphView();
     if(!initial.focused||!initial.count||initial.active[0]!=="Conflict paths"||!initial.tableCount)throw Error("INTERACTION_CONFLICT_FOCUS_MISSING");
     await activate("All evidence",true);
@@ -190,7 +192,7 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await c("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
     await until(()=>ev(`(()=>{const p=document.querySelector("#draft-policy"),r=p.getBoundingClientRect();return location.hash==="#draft-policy"&&document.activeElement===p&&r.top>=0&&r.top<innerHeight})()`),"INTERACTION_DRAFT_POLICY_JUMP_FAILED");
     await noOverflow();
-    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","CONFLICT_FOCUS_FULL_TOGGLE","GRAPH_SELECTION_SYNC","KEYBOARD_GRAPH_DETAILS","KEYBOARD_POLICY_JUMP","NO_PAGE_OVERFLOW"]});continue;
+    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","AUTHORIZED_GRAPH_VALUE_LABELS","CONFLICT_FOCUS_FULL_TOGGLE","GRAPH_SELECTION_SYNC","KEYBOARD_GRAPH_DETAILS","KEYBOARD_POLICY_JUMP","NO_PAGE_OVERFLOW"]});continue;
    }
    await activate("Save fresh review");
    const original=await until(()=>ev("document.querySelector('#saved-id')?.value.match(/^[a-f0-9]{64}$/)?.[0]??null"),"INTERACTION_REVIEW_ID_MISSING");
