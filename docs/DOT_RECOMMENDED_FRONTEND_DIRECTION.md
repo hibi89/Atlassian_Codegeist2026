@@ -1,5 +1,8 @@
 # 닷 추천 프론트엔드 방향: 구현 미리보기 우선
 
+> **[OWNER-FE-DESIGN-2STAGE-20261209 · ACTIVE · owner directive]** Web GPT-6.2 Sol High (owner-designated role) directly owns design reference creation, refinement, actual frontend implementation and backend connection; no default Astra Max design delegation. Round 1: three genuinely distinct concepts as three separate high-resolution images → owner selects direction. Round 2: two separate refined concepts → owner approves and freezes reference; optional final consolidation image only if needed. Follow [central policy](https://github.com/hibi89/hackathon-command-center-2026/blob/cc09262eb2283fdd8a7b5b53763c63cbea749ad6/docs/strategy/FRONTEND_METHOD_03_DIRECT_WEB_20261204.md) and the existing reference fidelity protocol. Keep Forge constraints, approved functionality, security, accessibility and P1/P2 gates. Design creation is separate from independent UX review; retain central V3.2 Luna EH separate audit B and real-environment execution.
+> The older preview-first recommendation below is retained as historical/optional implementation advice, not an alternative owner-approval or design-delegation policy.
+
 - 프로젝트: HAE-TrustFlow / Atlassian Codegeist 2026
 - 작성: 2026-12-03 KST
 - 상태: 별도 추천안. 최종 디자인 채택, 운영 코드 반영, Forge 검증 및 배포는 아직 하지 않았다.
