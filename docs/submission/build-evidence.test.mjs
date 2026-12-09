@@ -20,3 +20,10 @@ test("different benchmark and candidate SHA remain separately attributed",()=>{
 test("stale generated evidence fails the snapshot contract",()=>{
  const e=buildEvidence(ledger);assert.doesNotThrow(()=>assertEvidenceCurrent(e,e));assert.throws(()=>assertEvidenceCurrent({...e,md:e.md+"stale"},e));assert.throws(()=>assertEvidenceCurrent({...e,svg:e.svg+"stale"},e));
 });
+test("snapshot checker accepts Windows checkout line endings and still rejects edited content",()=>{
+ const expected=buildEvidence(ledger);
+ const checkout={svg:expected.svg.replaceAll("\n","\r\n"),md:expected.md.replaceAll("\n","\r\n")};
+ assert.doesNotThrow(()=>assertEvidenceCurrent(checkout,expected));
+ assert.throws(()=>assertEvidenceCurrent({...checkout,md:checkout.md.replace("historical","updated")},expected));
+ assert.throws(()=>assertEvidenceCurrent({...checkout,svg:checkout.svg+"\r"},expected));
+});

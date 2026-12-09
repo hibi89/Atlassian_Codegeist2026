@@ -49,7 +49,8 @@ export function buildEvidence(l){
  return {svg,md};
 }
 export function assertEvidenceCurrent(actual,expected){
- if(actual?.svg!==expected.svg||actual?.md!==expected.md)throw Error("Submission evidence snapshot stale: regenerate from verified ledger");
+ const checkoutText=value=>typeof value==="string"?value.replaceAll("\r\n","\n"):value;
+ if(checkoutText(actual?.svg)!==expected.svg||checkoutText(actual?.md)!==expected.md)throw Error("Submission evidence snapshot stale: regenerate from verified ledger");
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===process.argv[1]){
  const args=process.argv.slice(2);if(args.length>1||args.length===1&&!["--check","--write"].includes(args[0]))throw Error("Use --check or --write");
