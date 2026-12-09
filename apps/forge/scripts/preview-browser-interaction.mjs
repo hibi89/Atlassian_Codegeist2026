@@ -59,15 +59,18 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    }
   };
   const buttonExpr=label=>"Array.from(document.querySelectorAll('#root button')).find(b=>b.textContent.trim()==="+JSON.stringify(label)+")";
+  async function enterFocused(){
+   await c("Page.bringToFront");
+   await c("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:"\r",unmodifiedText:"\r"});
+   await c("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+  }
   async function activate(label,keyboard=false){
    const selector=buttonExpr(label);
    await until(()=>ev("Boolean("+selector+"&&!"+selector+".disabled)"),"INTERACTION_BUTTON_NOT_READY");
    if(keyboard){
     await ev("("+selector+").focus()");
     if(!await ev("document.activeElement===("+selector+")"))throw Error("INTERACTION_FOCUS_FAILED");
-    await c("Page.bringToFront");
-    await c("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:"\r",unmodifiedText:"\r"});
-    await c("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    await enterFocused();
    }else await ev("("+selector+").click()");
   }
   async function navigate(dir,view,width,height){
@@ -87,7 +90,7 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    await ev("(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true})()");
    const found=await ev("Boolean(document.querySelector("+JSON.stringify(selector)+"))");
    if(!found)throw Error("INTERACTION_CAPTURE_TARGET_MISSING");
-   if(view==="issue"&&selector===".trustflow-draft"&&await ev("Boolean(document.querySelector('.trustflow-proof .graph-scroll svg'))")){
+   if(view==="issue"&&selector===".trustflow-draft"&&width>=1000&&await ev("Boolean(document.querySelector('.trustflow-proof .graph-scroll svg'))")){
     const all="Array.from(document.querySelectorAll('.trustflow-proof button')).find(b=>b.textContent.trim()==='Fit all')";
     await until(()=>ev("Boolean("+all+"&&!"+all+".disabled)"),"INTERACTION_FIT_ALL_CONTROL_MISSING");
     await ev("("+all+").click()");
@@ -102,7 +105,8 @@ export async function browserInteraction(browser,{captureDir=null}={}){
      catch(error){console.error("CG_LOCAL_FIT_DIAGNOSTIC:"+JSON.stringify({scenario,width,height,...await readFit()}));throw error}
    }
    const scrollTarget=selector===".trustflow-draft"&&width<1000?".trustflow-proof":selector;
-   await ev("document.querySelector("+JSON.stringify(scrollTarget)+").scrollIntoView({block:'start',behavior:'instant'})");
+   if(selector===".issue-shell")await ev("window.scrollTo(0,0)");
+   else await ev("document.querySelector("+JSON.stringify(scrollTarget)+").scrollIntoView({block:'start',behavior:'instant'})");
    await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
    await noOverflow();
    const metrics=await ev(`(()=>{const rect=s=>{const el=document.querySelector(s);if(!el)return null;const b=el.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),width:Math.round(b.width),height:Math.round(b.height),scrollWidth:el.scrollWidth}};const grid=document.querySelector('.trustflow-draft-grid');return {viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,scrollWidth:document.documentElement.scrollWidth,columns:grid?getComputedStyle(grid).gridTemplateColumns:null,plan:rect('.trustflow-plan'),proof:rect('.trustflow-proof'),evidence:rect('.trustflow-evidence'),graph:rect('.trustflow-proof .graph-scroll'),theme:getComputedStyle(document.documentElement).colorScheme}})()`);
@@ -148,6 +152,16 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","DENIAL_VISIBLE"]});continue;
    }
    await waitText("#root","Synthetic release decision","INTERACTION_ISSUE_NOT_VISIBLE");
+   if(scenario==="stable"){
+    const sourceDetails="document.querySelector('.issue-sources')";
+    await ev(`(${sourceDetails}).querySelector('summary').focus()`);
+    await enterFocused();
+    await until(()=>ev(`(${sourceDetails}).open&&(${sourceDetails}).querySelectorAll('button').length===2`),"INTERACTION_ISSUE_SOURCES_NOT_REACHABLE");
+    await enterFocused();
+    await ev(`document.querySelector('.journey-rail a[href="#review-workspace"]').focus()`);
+    await enterFocused();
+    await until(()=>ev(`location.hash==="#review-workspace"&&document.activeElement?.id==="review-workspace"`),"INTERACTION_WORKBENCH_KEYBOARD_NAVIGATION_FAILED");
+   }
    await activate("Preview review");
    await waitText("#root",scenario==="conflict"?"CLAIM_CONFLICT":"ALLOW_PREVIEW","INTERACTION_POLICY_NOT_VISIBLE");
    if(captureDir){
@@ -160,7 +174,13 @@ export async function browserInteraction(browser,{captureDir=null}={}){
      await until(()=>ev("Boolean(document.querySelector(\'[aria-label=\\\"Incident coordination assessment\\\"]\'))"),"INTERACTION_INCIDENT_ASSESSMENT_MISSING");
     }
     await capture(scenario,"issue",1672,941,".trustflow-draft");
-    if(scenario==="conflict"){await capture(scenario,"issue",1672,941,".issue-shell","-workspace");await capture(scenario,"issue",1100,900,".trustflow-draft");await capture(scenario,"issue",420,900,".trustflow-draft")}
+    if(scenario==="conflict"){
+     await capture(scenario,"issue",1672,941,".issue-shell","-workspace");
+     await capture(scenario,"issue",1100,900,".trustflow-draft");
+     await activate("All evidence");
+     await activate("Conflict paths");
+     await capture(scenario,"issue",420,900,".trustflow-draft");
+    }
     await c("Emulation.setDeviceMetricsOverride",{width:420,height:900,deviceScaleFactor:1,mobile:false});
     await ev("window.scrollTo(0,0)");
    }
@@ -178,6 +198,10 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await until(async()=>{const v=await graphView();return !v.focused&&v.count>initial.count&&v.tableCount===initial.tableCount&&v.active[0]==="All evidence"},"INTERACTION_FULL_EVIDENCE_MISSING");
     await activate("Conflict paths",true);
     await until(async()=>{const v=await graphView();return v.focused&&v.count===initial.count&&v.tableCount===initial.tableCount&&v.active[0]==="Conflict paths"},"INTERACTION_CONFLICT_FOCUS_RESTORE_FAILED");
+    const readableZoom=()=>ev(`(()=>{const el=document.querySelector('.trustflow-proof .graph-scroll'),svg=el.querySelector('svg');return svg.getBoundingClientRect().width===svg.viewBox.baseVal.width&&el.scrollWidth>el.clientWidth})()`);
+    await until(readableZoom,"INTERACTION_NARROW_DIAGRAM_LABELS_NOT_ACTUAL_SIZE");
+    await activate("Fit width",true);
+    await until(async()=>!await readableZoom(),"INTERACTION_NARROW_DIAGRAM_FIT_WIDTH_FAILED");
     const selectedLabel=await ev(`(()=>{const graph=document.querySelector(".trustflow-proof"),next=graph?.querySelector(".graph-node:not(.selected)");if(!next)return null;next.dispatchEvent(new MouseEvent("click",{bubbles:true}));return next.querySelector("title")?.textContent??null})()`);
     if(!selectedLabel)throw Error("INTERACTION_GRAPH_SELECTION_MISSING");
     await until(()=>ev(`(()=>{const graph=document.querySelector(".trustflow-proof"),label=graph?.querySelector(".graph-selection strong")?.textContent,detail=graph?.querySelector(".node-inspector h4")?.textContent,title=graph?.querySelector(".graph-node.selected title")?.textContent;return Boolean(label&&label===detail&&title===${JSON.stringify(selectedLabel)})})()`),"INTERACTION_GRAPH_SELECTION_MISMATCH");
@@ -187,12 +211,10 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     const jump="document.querySelector('.draft-jumps a[href=\"#draft-policy\"]')";
     if(!await ev(`(()=>{const a=${jump},p=document.querySelector("#draft-policy"),summary=document.querySelector(".draft-policy-summary");return Boolean(a&&p&&summary?.textContent.includes("CLAIM_CONFLICT")&&p.textContent.includes("CLAIM_CONFLICT")&&a.getBoundingClientRect().height>=44)})()`))throw Error("INTERACTION_DRAFT_POLICY_JUMP_MISSING");
     await ev(`(${jump}).focus()`);
-    await c("Page.bringToFront");
-    await c("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:"\r",unmodifiedText:"\r"});
-    await c("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    await enterFocused();
     await until(()=>ev(`(()=>{const p=document.querySelector("#draft-policy"),r=p.getBoundingClientRect();return location.hash==="#draft-policy"&&document.activeElement===p&&r.top>=0&&r.top<innerHeight})()`),"INTERACTION_DRAFT_POLICY_JUMP_FAILED");
     await noOverflow();
-    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","AUTHORIZED_GRAPH_VALUE_LABELS","CONFLICT_FOCUS_FULL_TOGGLE","GRAPH_SELECTION_SYNC","KEYBOARD_GRAPH_DETAILS","KEYBOARD_POLICY_JUMP","NO_PAGE_OVERFLOW"]});continue;
+    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","AUTHORIZED_GRAPH_VALUE_LABELS","CONFLICT_FOCUS_FULL_TOGGLE","NARROW_ACTUAL_SIZE_AND_FIT_WIDTH","GRAPH_SELECTION_SYNC","KEYBOARD_GRAPH_DETAILS","KEYBOARD_POLICY_JUMP","NO_PAGE_OVERFLOW"]});continue;
    }
    await activate("Save fresh review");
    const original=await until(()=>ev("document.querySelector('#saved-id')?.value.match(/^[a-f0-9]{64}$/)?.[0]??null"),"INTERACTION_REVIEW_ID_MISSING");
@@ -206,7 +228,20 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await until(()=>ev("document.querySelector('#saved-id')?.value!=="+JSON.stringify(original)+"&&/^[a-f0-9]{64}$/.test(document.querySelector('#saved-id')?.value??'')"),"INTERACTION_REVALIDATION_ID_NOT_CHANGED");
     await waitText("#root","fresh approval required","INTERACTION_REVALIDATION_NOTICE_MISSING");
    }
-   cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","PREVIEW","SAVE","RECHECK","DECISION_DELTA","NO_PAGE_OVERFLOW",...(scenario==="changed"?["NEW_REVIEW_ID","FRESH_APPROVAL_NOTICE"]:[])]});
+   if(scenario==="stable"){
+    const prepare=buttonExpr("Prepare demo comment");
+    await until(()=>ev(`Boolean(${prepare}&&!${prepare}.disabled)`),"INTERACTION_POLICY_REVIEW_COMMENT_NOT_AVAILABLE");
+    const completedDir=await exportPreview("stable");dirs.push(completedDir);
+    await navigate(completedDir,"issue",420,900);
+    await ev(`Array.from(document.querySelectorAll('.workflow-choice')).find(b=>b.querySelector('strong')?.textContent==='Review release').click()`);
+    await activate("Save fresh review");
+    await until(()=>ev("/^[a-f0-9]{64}$/.test(document.querySelector('#saved-id')?.value??'')"),"INTERACTION_RELEASE_REVIEW_NOT_SAVED");
+    await activate("Recheck saved review");
+    await waitText("#saved-workspace","HISTORICAL_REPORT_RECEIPT_VERIFIED","INTERACTION_COMPLETED_RELEASE_REPORT_NOT_FOUND");
+    await until(()=>ev(`Boolean(${prepare}?.disabled)`),"INTERACTION_COMPLETED_REPORT_COMMENT_STILL_AVAILABLE");
+    await waitText("#comment-workspace","This review has finished or was invalidated","INTERACTION_COMMENT_INELIGIBLE_REASON_MISSING");
+   }
+   cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","PREVIEW","SAVE","RECHECK","DECISION_DELTA","NO_PAGE_OVERFLOW",...(scenario==="changed"?["NEW_REVIEW_ID","FRESH_APPROVAL_NOTICE"]:["KEYBOARD_ISSUE_SOURCES","KEYBOARD_WORKBENCH_NAV","COMPLETED_REPORT_COMMENT_BLOCKED"])]});
    if(scenario==="changed"){
     await navigate(dir,"project",1280,960);
     await activate("Load project overview",true);

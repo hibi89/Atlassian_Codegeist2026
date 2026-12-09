@@ -6,6 +6,7 @@ import {guardedPreview} from "../src/security/policy.js";
 import {previewTypedIntent} from "../src/core/ir/preview.js";
 import {canonical,validatePlan} from "../src/core/ir/plan.js";
 import {createReviewService} from "../src/state/review-service.js";
+import {createReportService} from "../src/security/approval/report-service.js";
 import {loadProjectDashboard} from "../src/dashboard/project-dashboard.js";
 const digest=s=>createHash("sha256").update(s,"utf8").digest("hex");
 const cloud="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
@@ -41,6 +42,16 @@ export async function createPreviewFixture(scenario){
  if(scenario==="changed")revision=true;
  after.issue=await read();
  for(const [id,input] of Object.entries(names))after.previews[id]=await preview(context,input);
+ if(scenario==="stable"){
+  const releaseId=before.saves["release-review"]?.saved_review?.review_id;
+  const reports=createReportService({store,clock,digest,preview,development:()=>true,nonce:()=>digest("local-release-report")});
+  const request=await reports.prepare(context,releaseId);
+  if(!request.ok)throw Error("LOCAL_RELEASE_REPORT_PREPARATION_FAILED");
+  const approval=await reports.approve(context,request.request_id,request.request_id);
+  if(!approval.ok)throw Error("LOCAL_RELEASE_REPORT_APPROVAL_FAILED");
+  const report=await reports.generate(context,request.request_id);
+  if(!report.ok||report.run_state!=="SUCCEEDED")throw Error("LOCAL_RELEASE_REPORT_GENERATION_FAILED");
+ }
  for(const result of Object.values(before.saves)){
   if(!result?.ok||!result.saved_review?.review_id)continue;
   const id=result.saved_review.review_id;

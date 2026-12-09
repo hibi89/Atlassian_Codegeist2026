@@ -4,6 +4,17 @@ const observedReport=result=>result?.ok===true&&result.report_integrity==="SHA25
 export function selectedCommentJournalUnknown(reviewId,savedStatus){
  return typeof reviewId==="string"&&/^[a-f0-9]{64}$/.test(reviewId)&&savedStatus?.ok===true&&savedStatus.review_id===reviewId&&savedStatus.comment_journal?.status==="JOURNAL_UNKNOWN";
 }
+
+// Avoid spending an admission slot on a review whose observed journal is ineligible.
+export function commentReviewAvailability({reviewId,savedStatus,reportRequest,reportState,selectedReportUnresolved}){
+ if(typeof reviewId!=="string"||!/^[a-f0-9]{64}$/.test(reviewId))return "SELECT_REVIEW";
+ if(selectedReportUnresolved)return "RECOVER_REPORT";
+ if(reportRequest?.review_id===reviewId&&requestMatches(reportRequest,reportState)&&observedReport(reportState))return "FRESH_REVIEW";
+ if(savedStatus?.ok!==true||savedStatus.review_id!==reviewId)return "RECHECK_REVIEW";
+ if(savedStatus.persisted_invalidation===true||savedStatus.status==="STALE_REVIEW_REQUIRED"||savedStatus.run_state==="SUCCEEDED")return "FRESH_REVIEW";
+ if(savedStatus.run_state!=="POLICY_REVIEW"||selectedCommentJournalUnknown(reviewId,savedStatus))return "RECHECK_REVIEW";
+ return "READY";
+}
 // Display state only; never grants authority.
 export function overviewState({context,issue,preview,savedStatus,reviewId,commentState,reportState,unresolvedId,busy,selectedReportUnresolved=false}){
  const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;

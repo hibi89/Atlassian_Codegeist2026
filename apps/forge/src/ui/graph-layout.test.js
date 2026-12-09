@@ -19,7 +19,23 @@ test("UI local approval deadline uses the shorter server deadline and refuses un
 import {restoreUnresolvedComment} from "./request-state.js";
 test("UI reload recovery restores exact pending comment ID from scoped journal",()=>{const id="a".repeat(64);assert.equal(restoreUnresolvedComment("",{status:"UNKNOWN_OUTCOME_REVIEW",request_id:id}),id);assert.equal(restoreUnresolvedComment("",{status:"HISTORICAL_OBSERVED_SUCCESS",request_id:id}),"");assert.equal(restoreUnresolvedComment("",{status:"UNKNOWN_OUTCOME_REVIEW",request_id:"invalid"}),"");assert.equal(restoreUnresolvedComment(id,{status:"UNKNOWN_OUTCOME_REVIEW",request_id:"b".repeat(64)}),id)});
 
-import {overviewState} from "./overview-state.js";
+import {commentReviewAvailability,overviewState} from "./overview-state.js";
+test("guarded comment requires an observed policy-review journal and excludes completed reports",()=>{
+ const reviewId="a".repeat(64),otherId="b".repeat(64),requestId="c".repeat(64);
+ const savedStatus={ok:true,review_id:reviewId,run_state:"POLICY_REVIEW"};
+ const reportRequest={review_id:reviewId,request_id:requestId};
+ const reportState={ok:true,status:"READ_ONLY_REPORT_GENERATED",run_state:"SUCCEEDED",request_id:requestId,report_digest:"d".repeat(64),report_integrity:"SHA256_MATCH"};
+ const selected={reviewId,savedStatus};
+ assert.equal(commentReviewAvailability(selected),"READY");
+ assert.equal(commentReviewAvailability({reviewId}),"RECHECK_REVIEW");
+ assert.equal(commentReviewAvailability({...selected,savedStatus:{...savedStatus,run_state:"SUCCEEDED"}}),"FRESH_REVIEW");
+ assert.equal(commentReviewAvailability({...selected,savedStatus:{...savedStatus,persisted_invalidation:true}}),"FRESH_REVIEW");
+ assert.equal(commentReviewAvailability({...selected,savedStatus:{...savedStatus,comment_journal:{status:"JOURNAL_UNKNOWN"}}}),"RECHECK_REVIEW");
+ assert.equal(commentReviewAvailability({...selected,reportRequest,reportState}),"FRESH_REVIEW");
+ assert.equal(commentReviewAvailability({...selected,selectedReportUnresolved:true}),"RECOVER_REPORT");
+ assert.equal(commentReviewAvailability({...selected,reportRequest:{...reportRequest,review_id:otherId},reportState}),"READY");
+ assert.equal(commentReviewAvailability({...selected,savedStatus:{...savedStatus,review_id:otherId}}),"RECHECK_REVIEW");
+});
 test("UI overview preserves unknown counts, distinguishes preview and actual readback, prioritizes unresolved outcomes",()=>{const empty=overviewState({});assert.equal(empty.sourceCount,null);assert.equal(empty.unknownCount,null);assert.equal(empty.outcome.tone,"neutral");const preview={ok:true,evidence:{sources:[{}],unknown_count:0,coverage:"BOUNDED_READ_COMPLETE"},policy:{decision:"ALLOW_PREVIEW"}};const v=overviewState({preview});assert.equal(v.sourceCount,1);assert.equal(v.unknownCount,0);assert.equal(v.policy,"Preview only");assert.equal(v.outcome.tone,"neutral");const commentState=commentReceiptFixture("a".repeat(64));assert.equal(overviewState({commentState}).outcome.tone,"success");assert.equal(overviewState({commentState,unresolvedId:"pending"}).outcome.tone,"danger");assert.equal(overviewState({preview,savedStatus:{persisted_invalidation:true}}).policyTone,"danger");assert.equal(overviewState({commentState:{ok:true,status:"OBSERVED_SUCCESS"}}).outcome.tone,"neutral")});
 
 import {inspectNeighbors} from "./graph-layout.js";
