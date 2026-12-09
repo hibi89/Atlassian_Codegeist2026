@@ -10,8 +10,21 @@ export function layoutGraph(nodes,edges){
  if(order.length!==ids.size||Math.max(...depth.values())>12)return null;
  const lanes=new Map(),positions={};let maxRows=0;
  for(const n of nodes){const d=depth.get(n.id);if(!lanes.has(d))lanes.set(d,[]);lanes.get(d).push(n)}
- for(const [d,group] of lanes){group.sort((a,b)=>a.id.localeCompare(b.id));maxRows=Math.max(maxRows,group.length);group.forEach((n,i)=>{Object.defineProperty(positions,n.id,{value:{x:20+d*172,y:24+i*72},enumerable:true})})}
- return {positions,width:Math.max(220,Math.max(...depth.values())*172+172),height:Math.max(116,maxRows*72+20)};
+ // Align sparse lanes around the actual graph's vertical center, not at the
+ // top of a long column. A deterministic forward/backward barycenter sweep
+ // orders nodes by their recorded neighbors; neither nodes nor edges change.
+ const levels=[...lanes.keys()].sort((a,b)=>a-b);
+ const parents=new Map([...ids].map(id=>[id,[]]));
+ for(const e of edges)parents.get(e.to_dependent).push(e.from_dependency);
+ for(const group of lanes.values()){group.sort((a,b)=>a.id.localeCompare(b.id));maxRows=Math.max(maxRows,group.length)}
+ const rank=new Map();
+ const rankLane=group=>group.forEach((n,i)=>rank.set(n.id,(i+.5)/group.length));
+ for(const group of lanes.values())rankLane(group);
+ const sweep=(sequence,links)=>{for(const d of sequence){const group=lanes.get(d);const score=n=>{const related=links.get(n.id);return related.length?related.reduce((sum,id)=>sum+rank.get(id),0)/related.length:rank.get(n.id)};group.sort((a,b)=>score(a)-score(b)||a.id.localeCompare(b.id));rankLane(group)}};
+ sweep(levels,parents);sweep([...levels].reverse(),out);sweep(levels,parents);
+ const columns=[];
+ for(const d of levels){const group=lanes.get(d),x=20+d*172;const kinds=[...new Set(group.map(n=>n.kind).filter(k=>typeof k==="string"))];columns.push({x,label:kinds.length===1?kinds[0]:"STAGE "+(d+1)});group.forEach((n,i)=>{Object.defineProperty(positions,n.id,{value:{x,y:42+(maxRows-group.length)*32+i*64},enumerable:true})})}
+ return {positions,columns,width:Math.max(220,Math.max(...depth.values())*172+172),height:Math.max(116,maxRows*64+42)};
 }
 
 // Presentation only: direct neighbors, never a computed authorization or impact closure.
