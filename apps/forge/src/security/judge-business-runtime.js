@@ -111,7 +111,7 @@ export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,
    if(!await checkAdmission())return denied("JUDGE_ENROLLMENT_NOT_CURRENT");
    const target=Object.freeze({...identity});
    enteredDispatch=true;
-   const result=await dispatch({operation,args:input,context,target,store:judgeBusinessStore(makeStore(physical),nonce,{clock,expires:()=>expires}),checkAdmission,admitted:()=>expires>clock()});
+   const result=await dispatch({operation,args:input,context,target,store:judgeBusinessStore(makeStore(physical,clock),nonce,{clock,expires:()=>expires}),checkAdmission,admitted:()=>expires>clock()});
    // A write might already have been dispatched. Never convert an ambiguous
    // outcome into a pre-dispatch denial or automatic retry. Suppress data
    // if final authorized access cannot be established.
