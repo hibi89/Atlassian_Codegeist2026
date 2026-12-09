@@ -108,6 +108,12 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     if(!priority||!priority.decision||!priority.operationsFit||(priority.sourceTop!==null&&priority.bottom>priority.sourceTop+2))throw Error("INTERACTION_POLICY_PRIORITY_INVALID");
     if(width>=1380&&(priority.top<0||priority.bottom>height))throw Error("INTERACTION_POLICY_ABOVE_FOLD_MISSING");
     metrics.policyPriority=priority;
+    const draftNav=await ev(`(()=>{const nav=document.querySelector('.draft-jumps'),reason=document.querySelector('.draft-policy-summary');if(!nav||!reason)return null;const a=nav.getBoundingClientRect(),b=reason.getBoundingClientRect();return {navTop:a.top,navRight:a.right,navBottom:a.bottom,reasonLeft:b.left,reasonTop:b.top,reasonBottom:b.bottom,targetsFit:[...nav.querySelectorAll('a')].every(el=>el.getBoundingClientRect().height>=43.5)}})()`);
+    if(!draftNav||!draftNav.targetsFit)throw Error("INTERACTION_DRAFT_NAV_TARGETS_INVALID");
+    if(width>=1380&&(Math.abs(draftNav.navTop-draftNav.reasonTop)>2||draftNav.navRight>draftNav.reasonLeft+2))throw Error("INTERACTION_DESKTOP_DRAFT_NAV_ROW_INVALID");
+    if(width<1380&&draftNav.navBottom>draftNav.reasonTop+2)throw Error("INTERACTION_NARROW_DRAFT_NAV_ORDER_INVALID");
+    metrics.draftNav=draftNav;
+
    }
    const raw=await c("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
    const bytes=Buffer.from(raw.data??"","base64");
