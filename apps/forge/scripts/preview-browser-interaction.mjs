@@ -143,7 +143,16 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await ev("window.scrollTo(0,0)");
    }
    if(scenario==="conflict"){
-    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE"]});continue;
+    // Real keyboard activation of the draft policy jump at narrow width.
+    const jump="document.querySelector('.draft-jumps a[href=\"#draft-policy\"]')";
+    if(!await ev(`(()=>{const a=${jump},p=document.querySelector("#draft-policy"),summary=document.querySelector(".draft-policy-summary");return Boolean(a&&p&&summary?.textContent.includes("CLAIM_CONFLICT")&&p.textContent.includes("CLAIM_CONFLICT")&&a.getBoundingClientRect().height>=44)})()`))throw Error("INTERACTION_DRAFT_POLICY_JUMP_MISSING");
+    await ev(`(${jump}).focus()`);
+    await c("Page.bringToFront");
+    await c("Input.dispatchKeyEvent",{type:"keyDown",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13,text:"\r",unmodifiedText:"\r"});
+    await c("Input.dispatchKeyEvent",{type:"keyUp",key:"Enter",code:"Enter",windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
+    await until(()=>ev(`(()=>{const p=document.querySelector("#draft-policy"),r=p.getBoundingClientRect();return location.hash==="#draft-policy"&&document.activeElement===p&&r.top>=0&&r.top<innerHeight})()`),"INTERACTION_DRAFT_POLICY_JUMP_FAILED");
+    await noOverflow();
+    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","KEYBOARD_POLICY_JUMP","NO_PAGE_OVERFLOW"]});continue;
    }
    await activate("Save fresh review");
    const original=await until(()=>ev("document.querySelector('#saved-id')?.value.match(/^[a-f0-9]{64}$/)?.[0]??null"),"INTERACTION_REVIEW_ID_MISSING");
