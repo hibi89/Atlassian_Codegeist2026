@@ -57,14 +57,17 @@ export function describePreviewNodes(graph,evidence,review,policy){
   const k=key(c.claim_ids);checks.set(k,checks.has(k)?null:c);
  }
  const subject=c=>sources.get(c.subject)??((c.predicate?.startsWith("jira.")||c.predicate==="confluence.page_version")?"Observed source":c.subject);
+ // Only compact already-authorized fields. Keep exact original labels/details in the inspector.
+ const predicateTitle=predicate=>({"ownership.reported_team":"Reported owner","test.reported_result":"Reported test","jira.status":"Issue status","jira.issue_type":"Issue type","confluence.page_version":"Page version"})[predicate]??String(predicate??"Claim");
+ const checkTitle=predicate=>({"ownership.reported_team":"Ownership check","test.reported_result":"Test result check","jira.status":"Status check","jira.issue_type":"Issue type check","confluence.page_version":"Version check"})[predicate]??"Recorded check";
  return nodes.map((n,i)=>{
-  let label=n.kind+" "+(i+1),detail="Observed preview only",state="OBSERVED_PREVIEW";
+  let label=n.kind+" "+(i+1),detail="Observed preview only",state="OBSERVED_PREVIEW",canvasTitle,canvasSubtitle;
   if(n.kind==="SOURCE"){label=sources.get(n.ref)??"Source details unavailable";}
-  if(n.kind==="CLAIM"){const c=claims.get(n.ref);if(c){label=c.predicate+" · "+subject(c);detail="Reported value: "+c.value+" · "+c.status;}else{label="Claim details unavailable";state="UNKNOWN_DETAILS";}}
-  if(n.kind==="CHECK"){const ids=incoming.get(n.id),c=ids&&new Set(ids).size===ids.length?checks.get(key(ids)):null;if(c){label=c.predicate+" · "+subject(c);detail=c.status+" · "+(c.reason??"Reason unavailable");state=c.status==="CONFLICT_FOUND"?"CONFLICT_FOUND":"OBSERVED_PREVIEW";}else{label="Check details unavailable";state="UNKNOWN_DETAILS";}}
+  if(n.kind==="CLAIM"){const c=claims.get(n.ref);if(c){label=c.predicate+" · "+subject(c);detail="Reported value: "+c.value+" · "+c.status;canvasTitle=predicateTitle(c.predicate);canvasSubtitle=String(c.value??"Unknown value");}else{label="Claim details unavailable";state="UNKNOWN_DETAILS";}}
+  if(n.kind==="CHECK"){const ids=incoming.get(n.id),c=ids&&new Set(ids).size===ids.length?checks.get(key(ids)):null;if(c){label=c.predicate+" · "+subject(c);detail=c.status+" · "+(c.reason??"Reason unavailable");state=c.status==="CONFLICT_FOUND"?"CONFLICT_FOUND":"OBSERVED_PREVIEW";canvasTitle=checkTitle(c.predicate);canvasSubtitle=String(c.status??"Unknown status").replaceAll("_"," ");}else{label="Check details unavailable";state="UNKNOWN_DETAILS";}}
   if(n.kind==="POLICY"){label="Policy · "+(policy?.decision??"Not assessed");detail=policy?.reason??"Reason unavailable";state=policy?.decision==="DENY"||policy?.decision==="REVIEW"?"POLICY_REVIEW":"OBSERVED_PREVIEW";}
   if(n.kind==="PLAN"){label="Typed review plan";detail="Draft only · no execution authorization";}
-  return {id:n.id,kind:n.kind,label,detail,state};
+  return {id:n.id,kind:n.kind,label,detail,state,...(canvasTitle?{canvasTitle,canvasSubtitle}:{})};
  });
 }
 
