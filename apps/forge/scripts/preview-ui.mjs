@@ -1,6 +1,6 @@
 // Offline export of actual React components; no live Forge bridge or deployment.
 import {build} from "esbuild";
-import {mkdtemp,mkdir,writeFile} from "node:fs/promises";
+import {mkdtemp,mkdir,readFile,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
@@ -61,6 +61,7 @@ export async function buildPreview(scenario,view,{judgeRecovery=false}={}){
  if(!outputs.has("app.js")||!outputs.has("app.css")||[...outputs.keys()].some(k=>!["app.js","app.css","app.js.LEGAL.txt","app.css.LEGAL.txt"].includes(k)))throw Error("LOCAL_PREVIEW_OUTPUT_INVALID");
  const html="<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'\"><title>LOCAL SYNTHETIC PREVIEW</title><link rel=\"stylesheet\" href=\"./app.css\"><style>body>.fixture-banner{padding:12px;background:#fff0d6;color:#492b00;border-bottom:2px solid #9a6515;font:600 14px system-ui;position:sticky;top:0;z-index:1000}</style></head><body><div class=\"fixture-banner\" role=\"note\">LOCAL SYNTHETIC PREVIEW · "+scenario.toUpperCase()+" · No Jira connection, real approval, or external effect. Fixed fixture replay; not submission evidence.</div><div id=\"root\"></div><script defer src=\"./app.js\"></script></body></html>";
  outputs.set("index.html",Buffer.from(html,"utf8"));
+ outputs.set("white-tiger-ink.jpg",await readFile(path.join(ui,"assets","white-tiger-ink.jpg")));
  return outputs;
 }
 export async function exportPreview(scenario,options={}){

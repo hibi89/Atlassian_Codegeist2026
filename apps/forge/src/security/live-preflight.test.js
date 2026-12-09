@@ -4,7 +4,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from "node:fs";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {execFileSync} from "node:child_process";
-import {sourceIndexClean,ignoredAppClean} from "../../scripts/live-preflight.mjs";
+import {sourceIndexClean,ignoredAppClean,validateArtifacts} from "../../scripts/live-preflight.mjs";
 
 test("preflight rejects hidden tracked source changes in a real temporary Git repository",()=>{
  const dir=mkdtempSync(path.join(tmpdir(),"cg-preflight-"));
@@ -46,7 +46,28 @@ test("preflight ignored source scan excludes dependency/cache directories but de
 });
 test("preflight source input parsers reject malformed lists and unknown ignored paths",()=>{
  for(const raw of ["","H file","h file\0","S file\0","H \0",null])assert.equal(sourceIndexClean(raw),false);
- for(const raw of ["src/hidden.log\0","src/ui/dist/sub/app.js\0",".env.local/child\0",".env\n\0",null])assert.equal(ignoredAppClean(raw),false);
+ for(const raw of ["src/hidden.log\0","src/ui/dist/sub/app.js\0","src/ui/dist/sub/white-tiger-ink.jpg\0",".env.local/child\0",".env\n\0",null])assert.equal(ignoredAppClean(raw),false);
  assert.equal(ignoredAppClean(""),true);
- assert.equal(ignoredAppClean("src/ui/dist/app.css.LEGAL.txt\0.env.local\0"),true);
+ assert.equal(ignoredAppClean("src/ui/dist/app.css.LEGAL.txt\0src/ui/project-dist/white-tiger-ink.jpg\0.env.local\0"),true);
+});
+test("preflight requires both identical local artwork images when the app resources reference them",()=>{
+ const dir=mkdtempSync(path.join(tmpdir(),"cg-preflight-artwork-"));
+ const issue="src/ui/dist",project="src/ui/project-dist",artwork="white-tiger-ink.jpg";
+ const put=(name,value="synthetic")=>{const target=path.join(dir,name);mkdirSync(path.dirname(target),{recursive:true});writeFileSync(target,value);};
+ try{
+  put("package-lock.json");
+  for(const resource of [issue,project]){
+   put(resource+"/index.html");put(resource+"/app.css");put(resource+"/app.js");
+  }
+  assert.equal(validateArtifacts(dir).length,7);
+  for(const resource of [issue,project])put(resource+"/app.js",'"./white-tiger-ink.jpg"');
+  assert.throws(()=>validateArtifacts(dir),/ARTWORK_REFERENCE_MISMATCH/);
+  const image=Buffer.from("ffd8ff01ffd9","hex");
+  for(const resource of [issue,project])put(resource+"/"+artwork,image);
+  assert.equal(validateArtifacts(dir).filter(file=>file.file.endsWith(artwork)).length,2);
+  put(project+"/"+artwork,Buffer.from("ffd8ff02ffd9","hex"));
+  assert.throws(()=>validateArtifacts(dir),/ARTWORK_COPIES_MISMATCH/);
+  put(project+"/"+artwork,"not a jpeg");
+  assert.throws(()=>validateArtifacts(dir),/ARTWORK_JPEG_INVALID/);
+ }finally{rmSync(dir,{recursive:true,force:true});}
 });

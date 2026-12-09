@@ -79,6 +79,7 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    await c("Page.navigate",{url});
    await until(()=>ev("location.href==="+JSON.stringify(url)+"&&document.readyState==='complete'&&!!document.querySelector('#root h1')"),"INTERACTION_PAGE_NOT_READY");
    await waitText("body","LOCAL SYNTHETIC PREVIEW","INTERACTION_BANNER_MISSING");
+   await until(()=>ev(`(()=>{const art=document.querySelector('.tiger-hero-art');return art?.complete&&art.naturalWidth===2098&&art.naturalHeight===749&&art.getAttribute('src')==='./white-tiger-ink.jpg'})()`),"INTERACTION_LOCAL_HERO_ART_NOT_LOADED");
   }
   async function noOverflow(){
    if(!await ev("document.documentElement.scrollWidth<=window.innerWidth+2"))throw Error("INTERACTION_PAGE_OVERFLOW");
@@ -105,12 +106,18 @@ export async function browserInteraction(browser,{captureDir=null}={}){
      catch(error){console.error("CG_LOCAL_FIT_DIAGNOSTIC:"+JSON.stringify({scenario,width,height,...await readFit()}));throw error}
    }
    const scrollTarget=selector===".trustflow-draft"&&width<1000?".trustflow-proof":selector;
-   if(selector===".issue-shell")await ev("window.scrollTo(0,0)");
+   if(selector===".issue-shell"||selector===".shell")await ev("window.scrollTo(0,0)");
    else await ev("document.querySelector("+JSON.stringify(scrollTarget)+").scrollIntoView({block:'start',behavior:'instant'})");
    await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
    await noOverflow();
    const metrics=await ev(`(()=>{const rect=s=>{const el=document.querySelector(s);if(!el)return null;const b=el.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),width:Math.round(b.width),height:Math.round(b.height),scrollWidth:el.scrollWidth}};const grid=document.querySelector('.trustflow-draft-grid');return {viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,scrollWidth:document.documentElement.scrollWidth,columns:grid?getComputedStyle(grid).gridTemplateColumns:null,plan:rect('.trustflow-plan'),proof:rect('.trustflow-proof'),evidence:rect('.trustflow-evidence'),graph:rect('.trustflow-proof .graph-scroll'),theme:getComputedStyle(document.documentElement).colorScheme}})()`);
    if(metrics.viewport[0]!==width||metrics.viewport[1]!==height||metrics.dpr!==1)throw Error("INTERACTION_CAPTURE_VIEWPORT_MISMATCH");
+   if(metrics.theme!=="light")throw Error("INTERACTION_WHITE_TIGER_THEME_MISSING");
+   if(view==="issue"&&selector===".issue-shell"){
+    metrics.desktopRail=await ev(`(()=>{const rail=document.querySelector('.journey-guide'),banner=document.querySelector('.tiger-hero');return !!rail&&!!banner&&getComputedStyle(rail).position==='sticky'&&rail.getBoundingClientRect().right<banner.getBoundingClientRect().left})()`);
+    if(metrics.desktopRail!==(width>=1260))throw Error("INTERACTION_WHITE_TIGER_RAIL_LAYOUT_INVALID");
+    if(!await ev(`Array.from(document.querySelectorAll('.journey-guide a')).every(link=>document.querySelector(link.hash))`))throw Error("INTERACTION_WORKBENCH_LINK_TARGET_MISSING");
+   }
    if(view==="issue"&&selector===".trustflow-draft"){const expected=width>=1380?3:width>=1000?2:1;if(!metrics.columns||metrics.columns.trim().split(/\s+/).length!==expected)throw Error("INTERACTION_CAPTURE_GRID_MISMATCH")}
    if(view==="issue"&&selector===".trustflow-draft"){
     const priority=await ev(`(()=>{const p=document.querySelector('.trustflow-evidence .policy-priority'),chip=p?.querySelector('.status-chip'),source=document.querySelector('.trustflow-evidence .source-grid'),plan=document.querySelector('.trustflow-plan .operation-flow');if(!p||!chip||!plan)return null;const bounds=p.getBoundingClientRect();return {decision:chip.textContent.trim(),top:bounds.top,bottom:bounds.bottom,sourceTop:source?.getBoundingClientRect().top??null,operationsFit:[...plan.querySelectorAll('li>div')].every(el=>el.scrollWidth<=el.clientWidth+2)}})()`);
@@ -180,6 +187,7 @@ export async function browserInteraction(browser,{captureDir=null}={}){
      await activate("All evidence");
      await activate("Conflict paths");
      await capture(scenario,"issue",420,900,".trustflow-draft");
+     await capture(scenario,"issue",420,900,".issue-shell","-workspace");
     }
     await c("Emulation.setDeviceMetricsOverride",{width:420,height:900,deviceScaleFactor:1,mobile:false});
     await ev("window.scrollTo(0,0)");
@@ -214,7 +222,9 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await enterFocused();
     await until(()=>ev(`(()=>{const p=document.querySelector("#draft-policy"),r=p.getBoundingClientRect();return location.hash==="#draft-policy"&&document.activeElement===p&&r.top>=0&&r.top<innerHeight})()`),"INTERACTION_DRAFT_POLICY_JUMP_FAILED");
     await noOverflow();
-    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","AUTHORIZED_GRAPH_VALUE_LABELS","CONFLICT_FOCUS_FULL_TOGGLE","NARROW_ACTUAL_SIZE_AND_FIT_WIDTH","GRAPH_SELECTION_SYNC","KEYBOARD_GRAPH_DETAILS","KEYBOARD_POLICY_JUMP","NO_PAGE_OVERFLOW"]});continue;
+    await c("Emulation.setDeviceMetricsOverride",{width:320,height:850,deviceScaleFactor:1,mobile:false});
+    await noOverflow();
+    cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE","AUTHORIZED_GRAPH_VALUE_LABELS","CONFLICT_FOCUS_FULL_TOGGLE","NARROW_ACTUAL_SIZE_AND_FIT_WIDTH","GRAPH_SELECTION_SYNC","KEYBOARD_GRAPH_DETAILS","KEYBOARD_POLICY_JUMP","320PX_NO_PAGE_OVERFLOW"]});continue;
    }
    await activate("Save fresh review");
    const original=await until(()=>ev("document.querySelector('#saved-id')?.value.match(/^[a-f0-9]{64}$/)?.[0]??null"),"INTERACTION_REVIEW_ID_MISSING");
@@ -247,10 +257,13 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await activate("Load project overview",true);
     await waitText("#root","Showing 3 of 3 visible sampled reviews","INTERACTION_PROJECT_ROWS_NOT_VISIBLE");
     await capture(scenario,"project",1280,960,".shell");
+    await capture(scenario,"project",420,900,".shell");
+    await c("Emulation.setDeviceMetricsOverride",{width:320,height:850,deviceScaleFactor:1,mobile:false});
+    await noOverflow();
     await ev("Array.from(document.querySelectorAll('.sample-indicators button')).find(b=>b.textContent.includes('Verified historical report')).click()");
     await waitText("#root","Showing 0 of 3 visible sampled reviews","INTERACTION_PROJECT_FILTER_FAILED");
     await noOverflow();
-    cases.push({scenario,view:"project",checks:["KEYBOARD_LOAD","THREE_ROWS","REPORT_FILTER_EMPTY","NO_PAGE_OVERFLOW"]});
+    cases.push({scenario,view:"project",checks:["KEYBOARD_LOAD","THREE_ROWS","REPORT_FILTER_EMPTY","320PX_NO_PAGE_OVERFLOW"]});
    }
   }
   const judgeDir=await exportPreview("stable",{judgeRecovery:true});dirs.push(judgeDir);

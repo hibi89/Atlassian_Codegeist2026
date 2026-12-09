@@ -1,5 +1,7 @@
 # AGENTS — Atlassian Codegeist 2026 product-local instructions
 
+> **2026-12-09 KST — owner-selected WhiteTiger AI frontend.** Use the two owner-supplied light WhiteTiger references for the active HAE TrustFlow frontend. The [reference record](docs/FRONTEND_REFERENCE_WHITETIGER_20261209.md) supersedes the dark R2-B design direction. Keep the existing Forge behavior, bounded data and approvals. Independent review, production, distribution and submission still require their established gates.
+
 > **2026-12-09 KST — OWNER FINAL HANDOFF (supersedes earlier project-only FE role/freeze instructions):** Owner assigns requested GPT-6.2 Sol Max the remaining design, all verification/defect correction, and final submission work. Web High ends P1 groundwork at the verified functional baseline; no more discretionary coding by High. See [final handoff](docs/submission/SOLMAX_FINAL_HANDOFF_20261209.md). Actual model availability/assignment MODEL_UNVERIFIED / NOT_RUN. Preserve separate independent audits, approvals and safety gates; target 1–2 days is not a guarantee. No production/distribution/submission GO inferred. Other projects and central policy unchanged.
 
 

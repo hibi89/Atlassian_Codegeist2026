@@ -40,7 +40,7 @@ export function ignoredAppClean(raw){
  if(!raw.endsWith("\0"))return false;
  return raw.slice(0,-1).split("\0").every(p=>
   /^\.env(?:\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)?$/.test(p)||
-  /^src\/ui\/(?:dist|project-dist)\/(?:index\.html|app\.js|app\.css|app\.js\.LEGAL\.txt|app\.css\.LEGAL\.txt)$/.test(p));
+  /^src\/ui\/(?:dist|project-dist)\/(?:index\.html|app\.js|app\.css|app\.js\.LEGAL\.txt|app\.css\.LEGAL\.txt|white-tiger-ink\.jpg)$/.test(p));
 }
 function verifySourceInputs(){
  if(!sourceIndexClean(command("git",["ls-files","-v","-z","--","."],true,true)))throw Error("SOURCE_INDEX_FLAGS_UNSAFE");
@@ -68,8 +68,10 @@ export function validateArtifacts(base=root){
  }
  add("package-lock.json");
  directory("src");directory("src/ui");
+ const artworkName="white-tiger-ink.jpg";
  const required=["index.html","app.js","app.css"],optional=["app.js.LEGAL.txt","app.css.LEGAL.txt"];
- const permitted=new Set([...required,...optional]);
+ const permitted=new Set([...required,...optional,artworkName]);
+ const artworkCopies=[];
  for(const relative of ["src/ui/dist","src/ui/project-dist"]){
   const dir=directory(relative),names=readdirSync(dir);
   if(names.some(n=>!permitted.has(n)))throw Error("UNEXPECTED_RESOURCE_OUTPUT");
@@ -77,9 +79,16 @@ export function validateArtifacts(base=root){
   for(const name of required){
    const bytes=add(relative+"/"+name);
    if(name!=="index.html"&&bytes.toString("utf8").includes("For license information please see "+name+".LEGAL.txt")&&!names.includes(name+".LEGAL.txt"))throw Error("LINKED_LEGAL_OUTPUT_MISSING");
+   if(name==="app.js"&&bytes.includes(Buffer.from("./"+artworkName))!==names.includes(artworkName))throw Error("ARTWORK_REFERENCE_MISMATCH");
   }
   for(const name of optional)if(names.includes(name))add(relative+"/"+name);
+  if(names.includes(artworkName)){
+   const artwork=add(relative+"/"+artworkName);
+   if(artwork.length<5||artwork.subarray(0,3).toString("hex")!=="ffd8ff"||artwork.subarray(-2).toString("hex")!=="ffd9")throw Error("ARTWORK_JPEG_INVALID");
+   artworkCopies.push(artwork);
+  }
  }
+ if(artworkCopies.length!==0&&(artworkCopies.length!==2||!artworkCopies[0].equals(artworkCopies[1])))throw Error("ARTWORK_COPIES_MISMATCH");
  return out;
 }
 export function main(args){

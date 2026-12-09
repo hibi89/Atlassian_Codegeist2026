@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke } from "@forge/bridge";
 import "./styles.css";
-import "./trustflow-dark.css";
+import "./trustflow-white-tiger.css";
+import {WhiteTigerHero,WhiteTigerWordmark,modules} from "./WhiteTigerHero";
 import {JudgeEnrollment} from "./JudgeEnrollment";
 import {SourceReference} from "./SourceReference";
 import {ClaimExplorer} from "./ClaimExplorer";
@@ -139,13 +140,19 @@ function Overview({state}:{state:ReturnType<typeof overviewState>}){
   <div className="overview-tile"><span className="metric-label">Observed outcome</span><StatusChip tone={state.outcome.tone}>{state.outcome.label}</StatusChip><span className="metric-detail">Current session only</span></div>
  </div>;
 }
-function WorkbenchGuide({guide}:{guide:ReturnType<typeof workbenchGuide>}){
+function WorkbenchGuide({guide,draftVisible}:{guide:ReturnType<typeof workbenchGuide>;draftVisible:boolean}){
+ const moduleDestinations=draftVisible
+   ?["#review-workspace","#draft-plan","#draft-claims","#draft-policy","#draft-proof"]
+   :["#review-workspace","#review-workspace","#issue-heading","#report-workspace","#lineage-workspace"];
  return <nav className="journey-guide" aria-label="Review workspace navigation">
-   <div className="section-head"><h2>Review stages</h2><a className="workspace-settings" href="#settings-workspace">Usage &amp; settings</a></div>
+   <div className="rail-brand"><WhiteTigerWordmark/></div>
+   <h2>Review stages</h2>
    <div className="journey-rail">{guide.steps.map(step=><a key={step.key} href={step.href} className={guide.next===step.key?"journey-step suggested":"journey-step"} aria-describedby={guide.next===step.key?"workspace-suggestion":undefined}>
      <span className={"journey-dot tone-"+step.tone} aria-hidden="true"/><span className="journey-copy"><strong>{step.title}</strong><small>{step.label}</small></span>
    </a>)}</div>
+   <div className="rail-modules"><h2>Core modules</h2><ul>{modules.map((module,index)=><li key={module.name}><a href={moduleDestinations[index]}><strong>{module.name}</strong><small>{module.short}</small></a></li>)}</ul></div>
    <p id="workspace-suggestion" className="journey-hint"><strong>Suggested next step:</strong> {guide.reason}</p>
+   <a className="workspace-settings" href="#settings-workspace">Usage &amp; settings</a>
  </nav>;
 }
 function App(){
@@ -279,8 +286,12 @@ function App(){
   }
   const overview=overviewState({context,issue,preview,savedStatus,reviewId,commentState,reportState,unresolvedId,busy,selectedReportUnresolved});
   const guide=workbenchGuide({context,issue,preview,savedStatus,reviewId,reportRequest,reportState,reportDeadline,commentRequest,commentState,commentDeadline,unresolvedId,safety,selectedReportUnresolved});
-  return <main className="shell issue-shell" aria-busy={busy}><header className="hero"><div className="hero-top"><div className="brand"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30"><path d="M20 4 34 11v10c0 8-7 13-14 16C13 34 6 29 6 21V11z" fill="none" stroke="currentColor" strokeWidth="2"/><path d="m12 20 5 5 11-12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/></svg></span><div><h1>HAE TrustFlow</h1><p>Evidence and approval for Jira decisions</p></div></div><span className="environment-tag">{safety?.ok?safety.environment:"Environment unknown"}</span></div></header>
-    {context?.ok&&(!judgeSession||judgeCurrent)&&<><Overview state={overview}/><WorkbenchGuide guide={guide}/></>}
+  const workbenchVisible=context?.ok&&(!judgeSession||judgeCurrent);
+  return <main className={"shell issue-shell"+(workbenchVisible?" with-review-rail":"")} aria-busy={busy}>
+    <WhiteTigerHero label="Jira work console" title="HAE TrustFlow" headline="Evidence for every Jira decision" description="Review what changed, approve an exact action, and inspect the recorded outcome." environment={safety?.ok?safety.environment:"Environment unknown"} action={workbenchVisible?{href:"#review-workspace",text:"Open review workspace"}:undefined}/>
+    {workbenchVisible&&<WorkbenchGuide guide={guide} draftVisible={!!(preview?.ok&&preview.draft)}/>}
+    <div className="console-body">
+    {workbenchVisible&&<Overview state={overview}/>}
     <div className="notice" role="status">{environment.ready?(judgeSession?"Synthetic judge enrollment observed. Expires "+new Date(judgeSession.expires).toLocaleString()+". Each request rechecks access; external AI disabled.":"Development environment. Drafts are not verified or approved. Only a configured synthetic demo issue may receive an explicitly approved comment. External AI is off by default; only an explicitly qualified synthetic fixture can be sent."):msg(environment.code)}</div>
     {judgeAvailable&&!judgeSession&&devSafety?.environment!=="DEVELOPMENT"&&<JudgeEnrollment onActivate={(nonce,expires)=>{setLocalNow(Date.now());setJudgeSession({nonce,expires,current:true})}}/>}
     {judgeSession&&!judgeCurrent&&<section role="alert"><h2>Judge access is no longer established</h2><p>Previous evidence and approvals are hidden. Reload to verify the exact enrollment. Do not retry an unknown execution outcome.</p>{unresolvedId&&<p>Comment recovery reference: <code>{unresolvedId}</code></p>}{unresolvedReportIds.map(id=><p key={id}>Report recovery reference: <code>{id}</code></p>)}</section>}
@@ -331,6 +342,7 @@ function App(){
       </section>
     </>}
     {busy&&<div className="request-progress" role="status"><span className="progress-dot" aria-hidden="true"/>Request in progress…</div>}
+    </div>
   </main>
 }
 const el=document.getElementById("root");
