@@ -88,6 +88,11 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    const found=await ev("Boolean(document.querySelector("+JSON.stringify(selector)+"))");
    if(!found)throw Error("INTERACTION_CAPTURE_TARGET_MISSING");
    if(view==="issue"&&selector===".trustflow-draft"&&await ev("Boolean(document.querySelector('.trustflow-proof .graph-scroll svg'))")){
+    const all="Array.from(document.querySelectorAll('.trustflow-proof button')).find(b=>b.textContent.trim()==='Fit all')";
+    await until(()=>ev("Boolean("+all+"&&!"+all+".disabled)"),"INTERACTION_FIT_ALL_CONTROL_MISSING");
+    await ev("("+all+").click()");
+    const readAll=()=>ev(`(()=>{const el=document.querySelector('.trustflow-proof .graph-scroll'),svg=el.querySelector('svg'),style=getComputedStyle(el),w=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),h=el.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom),box=svg.viewBox.baseVal,expected=Math.max(25,Math.min(100,Math.floor(Math.min(w/box.width,h/box.height)*100)));return {expected,actual:Math.round(svg.getBoundingClientRect().width/box.width*100),pressed:el.closest('.graph-explorer').querySelector('.zoom-controls [aria-pressed="true"]')?.textContent==='Fit all',lanes:svg.querySelectorAll('.graph-lane').length,distinctX:new Set([...svg.querySelectorAll('.graph-node rect')].map(n=>n.getAttribute('x'))).size}})()`);
+    await until(async()=>{const state=await readAll();return state.pressed&&state.actual===state.expected&&state.lanes>0&&state.lanes===state.distinctX},"INTERACTION_FIT_ALL_OR_LANES_MISMATCH",3000);
     const fit="Array.from(document.querySelectorAll('.trustflow-proof button')).find(b=>b.textContent.trim()==='Fit width')";
     await until(()=>ev("Boolean("+fit+"&&!"+fit+".disabled)"),"INTERACTION_FIT_CONTROL_MISSING");
     await ev("("+fit+").click()");
