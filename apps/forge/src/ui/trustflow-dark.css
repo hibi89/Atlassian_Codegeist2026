@@ -201,3 +201,65 @@ code,pre {color:#d9edf1}
 .graph-selection small {color:var(--muted)}
 .graph-selection button {background:#142632;color:var(--ink);border-color:#46606e;max-width:100%}
 .node-inspector:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
+
+/* R2-B refinement: one cohesive workbench, restrained chrome, and graph-first
+   hierarchy. Existing sections/controls remain in the same accessible order. */
+:root {--deep:#09121d;--panel:#0e1a27;--surface:#132332;--line:#263b49;--muted:#aabecb}
+body {background:var(--deep)}
+.hero {background:linear-gradient(110deg,#162b37,#0e1b28 65%);padding:16px 20px}
+.hero h1 {font-size:26px}
+.hero-flow {margin-top:8px}
+.review-workspace {padding:16px;background:#0d1925}
+.trustflow-command {padding:0 0 14px}
+.trustflow-command .workflow-choice {min-height:86px;background:#10202e;border-color:#304554;padding:10px 12px;gap:4px}
+.trustflow-command .workflow-choice[aria-pressed=true] {background:#153238;border-color:#50c4bd;box-shadow:inset 3px 0 #43d9d3}
+.trustflow-draft {padding:0;border:1px solid #304655;background:#0b1622;overflow:visible}
+.trustflow-draft>.draft-heading {background:#132332;border-radius:11px 11px 0 0;padding:14px 18px}
+.trustflow-draft>.draft-heading h3 {font-size:clamp(18px,1.5vw,23px);font-weight:720;letter-spacing:-.025em}
+.trustflow-draft>.draft-jumps {margin:8px 12px 0}
+.trustflow-draft>.draft-policy-summary {margin:8px 12px 0}
+.trustflow-draft-grid {gap:0;margin-top:12px;border-top:1px solid var(--line);background:#0e1a27}
+.trustflow-plan,.trustflow-proof,.trustflow-evidence {border:0;border-radius:0;background:transparent;padding:16px}
+.trustflow-proof {background:#101e2c}
+.trustflow-draft-grid .module-heading {letter-spacing:-.015em;font-size:14px}
+.trustflow-draft-grid .module-index {width:25px;height:25px;background:#17373f}
+.trustflow-plan>ol:not(.operation-flow) {list-style:none;counter-reset:plan;display:grid;gap:0;margin:0 0 18px;padding:0}
+.trustflow-plan>ol:not(.operation-flow)>li {counter-increment:plan;position:relative;padding:7px 0 7px 35px;min-height:35px;line-height:1.45}
+.trustflow-plan>ol:not(.operation-flow)>li::before {content:counter(plan);position:absolute;left:0;top:5px;width:25px;height:25px;display:grid;place-items:center;background:#17373f;color:#a7f8f0;border:1px solid #34656b;border-radius:50%;font-size:11px;font-weight:700}
+.trustflow-plan .operation-flow {gap:0;margin-top:0;border-top:1px solid #2b4050}
+.trustflow-plan .operation-flow li {border:0;border-bottom:1px solid #2b4050;border-radius:0;background:transparent;padding:9px 2px;gap:2px 6px}
+.trustflow-plan .operation-flow li::before {background:transparent;color:#80b8c1;width:24px}
+.trustflow-plan .operation-flow .status-chip {padding:2px 6px;font-size:10px;background:#1b303d;border-color:#354b58}
+.trustflow-evidence .policy-priority {background:#182634;border:1px solid #394b59;padding:12px}
+.trustflow-evidence .source-card {background:#142330;border-color:#2d4352}
+.trustflow-evidence .source-card dl {gap:2px 6px}
+.trustflow-draft>p:not(.trustflow-foot) {padding:0 14px}
+.trustflow-draft>.trustflow-foot {margin:0;padding:12px 16px}
+.graph-scroll,.trustflow-proof .graph-scroll {height:clamp(300px,55vh,540px);min-height:0;max-height:none;background-color:#081520;background-image:radial-gradient(#243c4b 1px,transparent 1px);border-color:#294554;box-shadow:none}
+.graph-lane rect {fill:#112332;fill-opacity:.45;stroke:#274251;stroke-width:.7}
+.graph-lane text {fill:#a8bdcb;font-size:10px;font-weight:700;letter-spacing:.075em}
+.graph-node rect {fill:#142e3b;stroke:#447c86}
+.graph-node .node-kind {fill:#92c9ca}
+.graph-node .node-accent {stroke:#53c9c6;stroke-width:2.6;stroke-linecap:round}
+.graph-node.stale .node-accent {stroke:#ffce84}
+.graph-node.unknown .node-accent {stroke:#ffadb0}
+.graph-node.history .node-accent {stroke:#b8a8ed}
+.graph-node.stale .node-kind {fill:#ffce84}
+.graph-node.unknown .node-kind {fill:#ffadb0}
+.graph-node.history .node-kind {fill:#dcd2ff}
+.graph-node.selected rect {stroke:#ffcf83;stroke-width:2.5}
+.edge {stroke:#698b9b;stroke-width:1.15}
+.edge-selected {stroke:#6be6da;stroke-width:2.3}
+.graph-legend span {border-color:#314a58;background:transparent}
+.graph-legend .stale {border-color:#8d6a3e;background:#302719}
+.graph-legend .unknown {border-color:#854b5b;background:#30232e}
+.graph-legend .history {border-color:#61587d;background:#28253a}
+@media(min-width:1380px){
+ .trustflow-draft-grid {grid-template-columns:minmax(230px,1fr) minmax(450px,2.85fr) minmax(300px,1.25fr)}
+ .trustflow-proof {border-left:1px solid var(--line);border-right:1px solid var(--line)}
+ .trustflow-draft>.draft-jumps {margin-right:0}
+ .trustflow-draft>.draft-policy-summary {margin-left:0}
+}
+@media(min-width:1000px) and (max-width:1379px){.trustflow-proof {border-left:1px solid var(--line)}.trustflow-evidence {border-top:1px solid var(--line)}}
+@media(max-width:999px){.trustflow-proof,.trustflow-evidence {border-top:1px solid var(--line)}}
+@media(max-width:580px){.trustflow-plan,.trustflow-proof,.trustflow-evidence {padding:10px}.trustflow-draft>.draft-heading {padding:10px 12px}.graph-scroll,.trustflow-proof .graph-scroll {height:340px}.review-workspace {padding:8px}}
