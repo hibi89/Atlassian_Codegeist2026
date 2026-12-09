@@ -58,8 +58,10 @@ export function describePreviewNodes(graph,evidence,review,policy){
  }
  const subject=c=>sources.get(c.subject)??((c.predicate?.startsWith("jira.")||c.predicate==="confluence.page_version")?"Observed source":c.subject);
  // Only compact already-authorized fields. Keep exact original labels/details in the inspector.
- const predicateTitle=predicate=>({"ownership.reported_team":"Reported owner","test.reported_result":"Reported test","jira.status":"Issue status","jira.issue_type":"Issue type","confluence.page_version":"Page version"})[predicate]??String(predicate??"Claim");
- const checkTitle=predicate=>({"ownership.reported_team":"Ownership check","test.reported_result":"Test result check","jira.status":"Status check","jira.issue_type":"Issue type check","confluence.page_version":"Version check"})[predicate]??"Recorded check";
+ const predicateTitles=new Map([["ownership.reported_team","Reported owner"],["test.reported_result","Reported test"],["jira.status","Issue status"],["jira.issue_type","Issue type"],["confluence.page_version","Page version"]]);
+ const checkTitles=new Map([["ownership.reported_team","Ownership check"],["test.reported_result","Test result check"],["jira.status","Status check"],["jira.issue_type","Issue type check"],["confluence.page_version","Version check"]]);
+ const predicateTitle=predicate=>predicateTitles.get(predicate)??String(predicate??"Claim");
+ const checkTitle=predicate=>checkTitles.get(predicate)??"Recorded check";
  return nodes.map((n,i)=>{
   let label=n.kind+" "+(i+1),detail="Observed preview only",state="OBSERVED_PREVIEW",canvasTitle,canvasSubtitle;
   if(n.kind==="SOURCE"){label=sources.get(n.ref)??"Source details unavailable";}
