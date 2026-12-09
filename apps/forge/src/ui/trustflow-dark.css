@@ -173,3 +173,12 @@ code,pre {color:#d9edf1}
 @media (max-width:480px) {
  .trustflow-evidence .policy-priority dl {grid-template-columns:1fr}
 }
+
+/* Keep the same plan/graph/evidence order at every breakpoint while making server policy and long draft sections reachable without repeated scrolling. */
+.draft-jumps {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.draft-jumps a {display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border:1px solid #46606e;border-radius:7px;background:#152632;color:#b4fffa;font-weight:650;text-decoration:none}
+.draft-jumps a:hover {background:#204047;text-decoration:underline}
+.draft-policy-summary {padding:8px 10px;margin-top:8px;border-left:3px solid #52707c;overflow-wrap:anywhere;font-size:12px}
+#draft-plan,#draft-proof,#draft-policy {scroll-margin-top:16px}
+#draft-plan:focus-visible,#draft-proof:focus-visible,#draft-policy:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
+@media(max-width:580px){.draft-jumps a{flex:1 1 auto;justify-content:center;padding:5px 8px;font-size:12px}}
