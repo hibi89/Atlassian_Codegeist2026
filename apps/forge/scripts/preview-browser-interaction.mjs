@@ -103,6 +103,12 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    const metrics=await ev(`(()=>{const rect=s=>{const el=document.querySelector(s);if(!el)return null;const b=el.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),width:Math.round(b.width),height:Math.round(b.height),scrollWidth:el.scrollWidth}};const grid=document.querySelector('.trustflow-draft-grid');return {viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,scrollWidth:document.documentElement.scrollWidth,columns:grid?getComputedStyle(grid).gridTemplateColumns:null,plan:rect('.trustflow-plan'),proof:rect('.trustflow-proof'),evidence:rect('.trustflow-evidence'),graph:rect('.trustflow-proof .graph-scroll'),theme:getComputedStyle(document.documentElement).colorScheme}})()`);
    if(metrics.viewport[0]!==width||metrics.viewport[1]!==height||metrics.dpr!==1)throw Error("INTERACTION_CAPTURE_VIEWPORT_MISMATCH");
    if(view==="issue"&&selector===".trustflow-draft"){const expected=width>=1380?3:width>=1000?2:1;if(!metrics.columns||metrics.columns.trim().split(/\s+/).length!==expected)throw Error("INTERACTION_CAPTURE_GRID_MISMATCH")}
+   if(view==="issue"&&selector===".trustflow-draft"){
+    const priority=await ev(`(()=>{const p=document.querySelector('.trustflow-evidence .policy-priority'),chip=p?.querySelector('.status-chip'),source=document.querySelector('.trustflow-evidence .source-grid'),plan=document.querySelector('.trustflow-plan .operation-flow');if(!p||!chip||!plan)return null;const bounds=p.getBoundingClientRect();return {decision:chip.textContent.trim(),top:bounds.top,bottom:bounds.bottom,sourceTop:source?.getBoundingClientRect().top??null,operationsFit:[...plan.querySelectorAll('li>div')].every(el=>el.scrollWidth<=el.clientWidth+2)}})()`);
+    if(!priority||!priority.decision||!priority.operationsFit||(priority.sourceTop!==null&&priority.bottom>priority.sourceTop+2))throw Error("INTERACTION_POLICY_PRIORITY_INVALID");
+    if(width>=1380&&(priority.top<0||priority.bottom>height))throw Error("INTERACTION_POLICY_ABOVE_FOLD_MISSING");
+    metrics.policyPriority=priority;
+   }
    const raw=await c("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
    const bytes=Buffer.from(raw.data??"","base64");
    if(bytes.length<33||bytes.length>8*1024*1024||bytes.subarray(0,8).toString("hex")!=="89504e470d0a1a0a"||bytes.readUInt32BE(16)!==width||bytes.readUInt32BE(20)!==height)throw Error("INTERACTION_CAPTURE_PNG_INVALID");
