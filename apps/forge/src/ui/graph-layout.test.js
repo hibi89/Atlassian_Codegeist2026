@@ -337,3 +337,13 @@ import {graphFitZoom} from "./graph-layout.js";
 test("fit width is bounded, deterministic and recalculates with available viewport width",()=>{assert.equal(graphFitZoom(640,1000),64);assert.equal(graphFitZoom(655,1000),65);assert.equal(graphFitZoom(300,1500),25);assert.equal(graphFitZoom(1600,1000),100);assert.equal(graphFitZoom(0,1000),25);assert.equal(graphFitZoom(NaN,1000),100);assert.equal(graphFitZoom(500,0),100);assert.equal(graphFitZoom(501,1000),50)});
 
  test("connected graph layout centers sparse lanes and retains every real node",()=>{const nodes=[{id:"source",kind:"SOURCE"},{id:"a",kind:"CLAIM"},{id:"b",kind:"CLAIM"},{id:"c",kind:"CLAIM"},{id:"policy",kind:"POLICY"}],edges=[...["a","b","c"].map(to_dependent=>({from_dependency:"source",to_dependent})),...["a","b","c"].map(from_dependency=>({from_dependency,to_dependent:"policy"}))];const graph=layoutGraph(nodes,edges);assert.ok(graph);assert.deepEqual(graph.columns.map(c=>c.label),["SOURCE","CLAIM","POLICY"]);assert.equal(graph.positions.source.y,graph.positions.policy.y);const ys=["a","b","c"].map(id=>graph.positions[id].y).sort((a,b)=>a-b);assert.equal(graph.positions.source.y,ys[1]);assert.ok(ys[1]-ys[0]>=48&&ys[2]-ys[1]>=48);for(const n of nodes){const p=graph.positions[n.id];assert.ok(p.x>=0&&p.y>=0&&p.x+140<=graph.width&&p.y+48<=graph.height)}assert.deepEqual(graph,layoutGraph([...nodes].reverse(),[...edges].reverse()));});
+
+import {conflictPathView} from "./graph-layout.js";
+test("conflict path projection preserves real links, original indices and unrelated full graph",()=>{
+ const nodes=[{id:"s",kind:"SOURCE"},{id:"a",kind:"CLAIM"},{id:"b",kind:"CLAIM"},{id:"c",kind:"CHECK",state:"CONFLICT_FOUND"},{id:"x",kind:"CHECK",state:"OBSERVED_PREVIEW"},{id:"p",kind:"PLAN"},{id:"g",kind:"POLICY"}];
+ const edges=[["s","a"],["s","b"],["a","c"],["b","x"],["c","p"],["x","p"],["p","g"]].map(([from_dependency,to_dependent])=>({from_dependency,to_dependent,relation:"RECORDED"}));
+ const snapshot=JSON.stringify({nodes,edges}),v=conflictPathView(nodes,edges);
+ assert.ok(v);assert.equal(v.rootId,"c");assert.equal(v.conflicts,1);assert.deepEqual(v.nodes.map(n=>n.id),["s","a","c","p","g"]);assert.deepEqual(v.indices,[0,2,4,6]);assert.deepEqual(v.edges,v.indices.map(i=>edges[i]));assert.equal(JSON.stringify({nodes,edges}),snapshot);
+ assert.equal(conflictPathView(nodes.map(n=>({...n,state:"OBSERVED_PREVIEW"})),edges),null);
+ assert.equal(conflictPathView(nodes,[...edges,{from_dependency:"g",to_dependent:"s"}]),null);
+});
