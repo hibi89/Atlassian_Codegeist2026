@@ -2,6 +2,7 @@ import React,{useState,useRef} from "react";
 import {createRoot} from "react-dom/client";
 import {invoke,router} from "@forge/bridge";
 import "./styles.css";
+import "./trustflow-dark.css";
 import {projectResponse,projectSampleCounts,projectSampleRows} from "./project-state.js";
 type Row={review_id:string;intent:string;created_at:number;expires_at:number;source_count:number;comparison:string;journal_state?:string;comment_state?:string;invalidation?:string;detail_read_limit_reached:boolean};
 type Dashboard={ok:boolean;code?:string;project_key?:string;target?:string;observed_at?:number;scan_limit?:number;row_limit?:number;scan_truncated?:boolean;rows_truncated?:boolean;withheld_count?:number;rows?:Row[];retry_at?:number};

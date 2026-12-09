@@ -1,0 +1,114 @@
+
+/* CG-REF-20261209-R2-B-v1: app-owned Forge UI only. No external assets.
+   All state and interaction remain governed by existing React/server contracts. */
+:root {
+  color-scheme: dark;
+  --ink:#edf5fa; --muted:#a9becd; --line:#304653; --accent:#43d9d3;
+  --panel:#101e29; --radius:12px; --surface:#152632; --deep:#07121c;
+  --warning:#ffce84; --danger:#ffadb0; --focus:#83fff5;
+  color:var(--ink); background:var(--deep);
+}
+body {background:radial-gradient(ellipse at 60% 0,#172b38 0,transparent 38rem),var(--deep);color:var(--ink)}
+.shell {max-width:1680px;padding:20px 22px 48px}
+.project-shell {max-width:1500px}
+.hero {background:linear-gradient(115deg,#132633,#0b1723 72%);border-color:#354b58;border-radius:14px;box-shadow:none;padding:20px 24px}
+.hero h1 {font-size:clamp(24px,3vw,36px);letter-spacing:-.035em;font-weight:650}
+.hero p {color:var(--muted)}
+.eyebrow,.workspace-kicker {color:#90c9cb;letter-spacing:.12em}
+.brand-mark {color:var(--accent);background:#173a41;border-color:#32616a}
+.hero-flow span,.environment-tag {background:#172b36;border:1px solid #344c59;color:#d3e3ea}
+section,.review-workspace,.workspace-panel,.journey-guide,.settings-section {background:var(--panel);border-color:var(--line);box-shadow:none;color:var(--ink)}
+section {padding:18px}
+h2,h3,h4,h5,dt,label {color:var(--ink)}
+.muted,.metric-label,.metric-detail,.journey-copy small,.journey-hint,.graph-toolbar,.trace-controls p,.neighbor-link small,.count-comparison p,.sample-indicators button small,.workflow-choice small,.operation-flow li small,.revision-pair span {color:var(--muted)}
+a,.source-reference code {color:#8bece8}
+.notice,.request-summary,.request-progress,.trace-controls,.distribution-panel,.count-comparison,.journey-hint {background:#142631;color:var(--ink);border-color:#36515d}
+.overview-tile,.source-card,.node-inspector,.project-review-card,.claim-result,.revision-card {background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:none}
+.overview-tile {min-height:94px}
+.metric-value,.count-labels strong {color:var(--ink)}
+.section-nav {background:#101f2b;border-color:var(--line)}
+.section-nav a,.journey-step,.neighbor-link {color:var(--ink);background:#162936;border-color:#38505c}
+.section-nav a:hover,.journey-step:hover,.neighbor-link:not(:disabled):hover {background:#21404a;color:#c1fffa}
+.journey-step.suggested {background:#15373c;border-color:#4bc9c4;box-shadow:inset 0 0 0 1px #4bc9c4}
+.journey-index,.module-index,.workflow-id {color:#a1fffa;background:#1b4147;border-color:#34616a}
+input,select,textarea {background:#0b1823;color:var(--ink);border:1px solid #52707c;max-width:100%}
+input::placeholder,textarea::placeholder {color:#9bb2c2}
+button {background:#43d9d3;color:#071c22;border-color:#54e0da;font-weight:700}
+button:not(:disabled):hover {background:#90f3ed;color:#071c22}
+button:disabled,.zoom-controls button:disabled {background:#1b2933;color:#9aadb9;border-color:#465966;opacity:1}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible,.graph-scroll:focus-visible {outline:3px solid var(--focus);outline-offset:3px}
+.choices button,.zoom-controls button,.source-open,.claim-reset,.claim-filters button,.revision-filters button,.sample-indicators button {background:#142632;color:var(--ink);border-color:#46606e}
+.choices button[aria-pressed=true],.claim-filters button[aria-pressed=true],.revision-filters button[aria-pressed=true],.sample-indicators button[aria-pressed=true] {background:#204047;color:#b4fffa;border-color:#5bded5;box-shadow:inset 0 0 0 1px #5bded5}
+.choices button:not(:disabled):hover,.zoom-controls button:not(:disabled):hover,.source-open:not(:disabled):hover,.claim-reset:not(:disabled):hover,.claim-filters button:not(:disabled):hover,.revision-filters button:not(:disabled):hover,.sample-indicators button:not(:disabled):hover {background:#28424c;color:#e6ffff}
+.status-chip,.graph-legend span,.revision-flags span {background:#203542;color:#d6e6ee;border-color:#496371}
+.tone-warning,.graph-legend .stale {background:#362918;color:var(--warning);border-color:#a97d3d}
+.tone-danger,.graph-legend .unknown {background:#3c222d;color:var(--danger);border-color:#a35a6c}
+.tone-observed {background:#16383e;color:#9ff4ec;border-color:#43817e}
+.tone-success {background:#183b32;color:#b5f5d7;border-color:#478c72}
+.graph-legend .history {background:#2c2940;color:#dcd2ff;border-color:#8374ad}
+[role=alert] {color:var(--danger)}
+.invalidation-notice,.claim-result.claim-conflict {background:#35291c;color:var(--warning);border-color:#a97d3d}
+article {background:#13232d;color:var(--ink);border-color:#c59854}
+.draft-heading {border-color:var(--line)}
+.operation-flow li,.revision-pair>div {background:#132632;color:var(--ink);border-color:#405966}
+.operation-flow li:before {background:#1c3f46;color:#9df8ef}
+table {color:var(--ink)}
+th {background:#1a303d;color:#e2edf4}
+td,th {border-color:#36505e}
+code,pre {color:#d9edf1}
+.graph-scroll {max-height:620px;background-color:#081723;background-image:radial-gradient(#294451 1px,transparent 1px);background-size:20px 20px;border-color:#385662;padding:12px}
+.graph-node rect {fill:#17323e;stroke:#64bfc0}
+.graph-node text,.graph-node.path-muted text {fill:#edf5fa}
+.graph-node.stale rect {fill:#3d2d18;stroke:#e4b364}
+.graph-node.unknown rect {fill:#382633;stroke:#dc94aa}
+.graph-node.history rect {fill:#302d46;stroke:#b8a8ed}
+.graph-node.path-muted rect {fill:#12222e;stroke:#677e8b}
+.graph-node.path-muted.stale rect {fill:#392e1e;stroke:#ac8c57}
+.graph-node.path-muted.unknown rect {fill:#302430;stroke:#b38296}
+.graph-node.path-muted.history rect {fill:#27283b;stroke:#9687b6}
+.graph-node.neighbor rect {stroke:#83e5dd;stroke-width:1.8}
+.graph-node.selected rect {stroke:#ffcf83;stroke-width:3}
+.edge {stroke:#85a8b7;stroke-width:1.4}
+.edge-muted {stroke:#627985;stroke-width:1}
+.edge-selected {stroke:#72efe6;stroke-width:2.5}
+.distribution-track,.count-track {background:#324c5c}
+.distribution-version_observed,.distribution-source_observed {background:#54c5c3}
+.distribution-unverified_version,.distribution-unverified_claim,.count-track span {background:#e8b56c}
+.distribution-conflict_found {background:#ef9da3}
+.distribution-unknown {background:#9aaab5}
+.progress-dot {background:#57d9d2}
+.trustflow-command {border-bottom:1px solid var(--line);padding-bottom:12px}
+.trustflow-draft {padding:14px;border-left:0;border:1px solid #3c5966;border-radius:12px;background:#0c1b26}
+.trustflow-draft>.draft-heading {padding:10px 12px 14px;border-bottom:1px solid var(--line)}
+.trustflow-draft-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin-top:12px}
+.trustflow-draft-grid>* {min-width:0;margin:0}
+.trustflow-plan,.trustflow-proof,.trustflow-evidence {padding:12px;background:#10212d;border:1px solid var(--line);border-radius:10px;min-width:0}
+.trustflow-proof>section,.trustflow-evidence>section {margin:0;padding:12px 0;border:0;background:transparent}
+.trustflow-proof .graph-scroll {min-height:240px}
+.trustflow-evidence .source-grid {grid-template-columns:1fr}
+.trustflow-evidence .claim-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+.trustflow-evidence .claim-query,.trustflow-evidence .revision-pair {grid-template-columns:1fr}
+.trustflow-evidence .source-card dl {grid-template-columns:1fr}
+.trustflow-evidence .source-card dd {margin-bottom:4px}
+.trustflow-draft>.trustflow-foot {margin:12px 0 0;padding:10px 12px;color:var(--muted);border-top:1px solid var(--line)}
+@media (min-width:1000px) {
+ .trustflow-command {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}
+ .trustflow-command>.workspace-kicker,.trustflow-command>h2,.trustflow-command>p {grid-column:1/-1}
+ .trustflow-command>form {margin-top:0}
+ .trustflow-draft-grid {grid-template-columns:minmax(210px,1fr) minmax(320px,2.25fr)}
+ .trustflow-evidence {grid-column:1/-1}
+ .trustflow-evidence .source-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1380px) {
+ .trustflow-draft-grid {grid-template-columns:minmax(220px,1fr) minmax(430px,2.35fr) minmax(295px,1.25fr)}
+ .trustflow-evidence {grid-column:auto}
+ .trustflow-evidence .source-grid {grid-template-columns:1fr}
+ .trustflow-proof .graph-scroll {min-height:320px}
+}
+@media (max-width:580px) {
+ .shell {padding:10px 8px 42px}
+ .hero {padding:14px}
+ section,.trustflow-draft,.trustflow-plan,.trustflow-proof,.trustflow-evidence {padding:10px}
+ .trustflow-proof .graph-scroll {min-height:0;max-height:420px}
+ .choices {grid-template-columns:1fr}
+}
