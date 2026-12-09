@@ -1,5 +1,13 @@
 # Windows Node 22 and development revalidation — 2026-12-09 KST
 
+## Addendum — daily budget gate and install relationship (2026-12-09 KST)
+
+- Read-only Developer Console KVS search for `cg:dev-budget:2026-12-09:*` returned counters `:0` through `:20`: **21/24 admitted actions used, 3 remaining**. Search for `cg:demo-comment-day:2026-12-09` returned no matching data. This is a point-in-time console observation; no raw console export was saved. Because the remaining allowance cannot safely cover the approval-expiry-bounded validation sequence, no Forge app action was attempted during this check.
+- The report-completed C review (`b6e37b35a335a8237fd376683f55174b53add30b57c4938ed7653aebc9393c71`, journal `SUCCEEDED`) was not used for comment preparation again. Any future preparation is restricted to a freshly rechecked A or B review in `POLICY_REVIEW`; candidate B ID: `b45b9d6f123772d07ab053053da0f700a6145a1eddb7eaba5d0d8822ec68aa1e`. On 2026-12-10 00:00 UTC / 09:00 KST, first recheck server allowance and daily comment marker, then follow the runbook's exact approval, 120-second expiry, one-attempt/day and reconciliation rules. No comment text was prepared or dispatched here.
+- Read-only Developer Console installation page showed `one-atlas-rspc.atlassian.net`, environment `Development`, app version `3.3.0`, status `Up to date`. This establishes the visible version/status relationship only; Forge does not attest the installed Git SHA. No install/upgrade command was run or repeated, and no permission changes were made.
+- Follow-up for 2026-12-10 09:00 KST was rendered as a suggested automation card, but a private lookup did not confirm an active scheduled task. Do not represent it as scheduled unless the user accepts it and it appears active.
+- Product HEAD before this documentation addendum was `09ee6e68209d09a49cc2864339003afe02dc4ea6`, equal to fetched `origin/feature/forge-p1`; only documentation is changed here. Existing C preparation failure and prior 20/24 budget observation above remain preserved as historical evidence. Release HOLD.
+
 ## Scope and source identity
 
 - Repository: `hibi89/Atlassian_Codegeist2026`
