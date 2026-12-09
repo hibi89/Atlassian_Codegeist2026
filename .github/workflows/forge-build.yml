@@ -62,8 +62,15 @@ jobs:
           if [ -z "$browser" ]; then
             echo "CG_LOCAL_BROWSER_INTERACTION=NOT_RUN_BROWSER_UNAVAILABLE"
           else
-            node scripts/preview-browser-interaction.mjs --browser "$browser"
+            node scripts/preview-browser-interaction.mjs --browser "$browser" --capture-dir "${RUNNER_TEMP}/hae-synthetic-ui"
           fi
+      - name: Retain synthetic UI captures (not deployment or submission evidence)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hae-synthetic-ui-${{ github.sha }}
+          path: ${{ runner.temp }}/hae-synthetic-ui/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Installed dependency license inventory
         run: node scripts/dependency-inventory.mjs
       - name: Custom UI build

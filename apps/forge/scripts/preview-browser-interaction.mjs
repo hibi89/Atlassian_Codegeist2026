@@ -1,7 +1,8 @@
 // Real installed Chromium + existing synthetic React replay; no live site,
 // new dependencies, external network, sandbox bypass or visual acceptance.
 import {spawn} from "node:child_process";
-import {mkdtemp,rm,readFile} from "node:fs/promises";
+import {mkdtemp,rm,readFile,mkdir,writeFile} from "node:fs/promises";
+import {createHash} from "node:crypto";
 import {tmpdir} from "node:os";
 import {pathToFileURL,fileURLToPath} from "node:url";
 import path from "node:path";
@@ -29,12 +30,13 @@ async function connect(url){
   });
  }};
 }
-export async function browserInteraction(browser){
+export async function browserInteraction(browser,{captureDir=null}={}){
  if(typeof browser!=="string"||!path.isAbsolute(browser)||browser.length>1024)throw Error("INTERACTION_BROWSER_PATH_INVALID");
  const profile=await mkdtemp(path.join(tmpdir(),"hae-ui-interaction-")),dirs=[];
  const child=spawn(browser,["--headless","--disable-gpu","--disable-background-networking","--disable-component-update","--disable-default-apps","--disable-extensions","--disable-sync","--no-first-run","--no-default-browser-check","--host-resolver-rules=MAP * ~NOTFOUND","--remote-debugging-address=127.0.0.1","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore",windowsHide:true});
  let connection,spawnFailed=false;child.on("error",()=>{spawnFailed=true});
- const cases=[];
+ const cases=[],captures=[];
+ if(captureDir!==null&&(!path.isAbsolute(captureDir)||captureDir.length>1024))throw Error("INTERACTION_CAPTURE_PATH_INVALID");
  try{
   const port=await until(async()=>{if(spawnFailed||child.exitCode!==null)throw Error("INTERACTION_BROWSER_EXITED");try{const raw=await readFile(path.join(profile,"DevToolsActivePort"),"utf8"),p=raw.split("\n")[0];return /^[0-9]{1,5}$/.test(p)&&+p>0&&+p<65536?p:null}catch{return null}},"INTERACTION_PORT_NOT_READY");
   const list=await (await fetch("http://127.0.0.1:"+port+"/json/list",{signal:AbortSignal.timeout(5000),redirect:"error"})).json();
@@ -78,17 +80,49 @@ export async function browserInteraction(browser){
   async function noOverflow(){
    if(!await ev("document.documentElement.scrollWidth<=window.innerWidth+2"))throw Error("INTERACTION_PAGE_OVERFLOW");
   }
+  if(captureDir)await mkdir(captureDir,{recursive:false});
+  async function capture(scenario,view,width,height,selector){
+   if(!captureDir)return;
+   await c("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+   await ev("(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true})()");
+   const found=await ev("Boolean(document.querySelector("+JSON.stringify(selector)+"))");
+   if(!found)throw Error("INTERACTION_CAPTURE_TARGET_MISSING");
+   await ev("document.querySelector("+JSON.stringify(selector)+").scrollIntoView({block:'start',behavior:'instant'})");
+   await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
+   await noOverflow();
+   const metrics=await ev(`(()=>{const rect=s=>{const el=document.querySelector(s);if(!el)return null;const b=el.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),width:Math.round(b.width),height:Math.round(b.height),scrollWidth:el.scrollWidth}};const grid=document.querySelector('.trustflow-draft-grid');return {viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,scrollWidth:document.documentElement.scrollWidth,columns:grid?getComputedStyle(grid).gridTemplateColumns:null,plan:rect('.trustflow-plan'),proof:rect('.trustflow-proof'),evidence:rect('.trustflow-evidence'),graph:rect('.trustflow-proof .graph-scroll'),theme:getComputedStyle(document.documentElement).colorScheme}})()`);
+   if(metrics.viewport[0]!==width||metrics.viewport[1]!==height||metrics.dpr!==1)throw Error("INTERACTION_CAPTURE_VIEWPORT_MISMATCH");
+   if(view==="issue"&&selector===".trustflow-draft"){const expected=width>=1380?3:width>=1000?2:1;if(!metrics.columns||metrics.columns.trim().split(/\s+/).length!==expected)throw Error("INTERACTION_CAPTURE_GRID_MISMATCH")}
+   const raw=await c("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
+   const bytes=Buffer.from(raw.data??"","base64");
+   if(bytes.length<33||bytes.length>8*1024*1024||bytes.subarray(0,8).toString("hex")!=="89504e470d0a1a0a"||bytes.readUInt32BE(16)!==width||bytes.readUInt32BE(20)!==height)throw Error("INTERACTION_CAPTURE_PNG_INVALID");
+   const file=scenario+"-"+view+"-"+width+"x"+height+".png";
+   await writeFile(path.join(captureDir,file),bytes,{flag:"wx"});
+   captures.push({file,scenario,view,width,height,sha256:createHash("sha256").update(bytes).digest("hex"),metrics,scope:"LOCAL_SYNTHETIC_REPLAY_ONLY"});
+  }
   for(const scenario of ["stable","changed","conflict","denied"]){
    const dir=await exportPreview(scenario);dirs.push(dir);
    await navigate(dir,"issue",420,900);
    await activate("Read Jira",true);
    if(scenario==="denied"){
     await waitText("#root","Current user access could not be verified","INTERACTION_DENIAL_NOT_VISIBLE");
+    await capture(scenario,"issue",420,900,".shell");
     cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","DENIAL_VISIBLE"]});continue;
    }
    await waitText("#root","Synthetic release decision","INTERACTION_ISSUE_NOT_VISIBLE");
    await activate("Preview review");
    await waitText("#root",scenario==="conflict"?"CLAIM_CONFLICT":"ALLOW_PREVIEW","INTERACTION_POLICY_NOT_VISIBLE");
+   if(captureDir){
+    if(scenario==="conflict"&&await ev("Boolean(document.querySelector('.trustflow-proof .graph-scroll'))")){
+     const fit="Array.from(document.querySelectorAll('.trustflow-proof button')).find(b=>b.textContent.trim()==='Fit width')";
+     await ev("("+fit+").click()");
+     await until(()=>ev("Boolean("+fit+")"),"INTERACTION_FIT_CONTROL_MISSING");
+    }
+    await capture(scenario,"issue",1672,941,".trustflow-draft");
+    if(scenario==="conflict"){await capture(scenario,"issue",1100,900,".trustflow-draft");await capture(scenario,"issue",420,900,".trustflow-draft")}
+    await c("Emulation.setDeviceMetricsOverride",{width:420,height:900,deviceScaleFactor:1,mobile:false});
+    await ev("window.scrollTo(0,0)");
+   }
    if(scenario==="conflict"){
     cases.push({scenario,view:"issue",checks:["KEYBOARD_READ","CONFLICT_VISIBLE"]});continue;
    }
@@ -109,6 +143,7 @@ export async function browserInteraction(browser){
     await navigate(dir,"project",1280,960);
     await activate("Load project overview",true);
     await waitText("#root","Showing 3 of 3 visible sampled reviews","INTERACTION_PROJECT_ROWS_NOT_VISIBLE");
+    await capture(scenario,"project",1280,960,".shell");
     await ev("Array.from(document.querySelectorAll('.sample-indicators button')).find(b=>b.textContent.includes('Verified historical report')).click()");
     await waitText("#root","Showing 0 of 3 visible sampled reviews","INTERACTION_PROJECT_FILTER_FAILED");
     await noOverflow();
@@ -131,7 +166,8 @@ export async function browserInteraction(browser){
   if(!await ev("Boolean(document.querySelector('#judge-nonce'))&&document.querySelector('#judge-nonce').value==="+JSON.stringify(lookup)))throw Error("INTERACTION_JUDGE_REFERENCE_LOST");
   await noOverflow();
   cases.push({scenario:"judge-recovery",view:"issue",checks:["LOST_RESPONSE_VISIBLE","EXACT_NONCE_RETAINED","GRANT_CLEARED","EXPLICIT_VERIFY_NO_ACTIVATION","NO_PAGE_OVERFLOW"]});
-  return {ok:true,scope:"LOCAL_SYNTHETIC_REPLAY_INTERACTIONS_ONLY",cases,live_forge:"NOT_RUN",reference_comparison:"NOT_RUN",independent_ux:"NOT_RUN"};
+  if(captureDir)await writeFile(path.join(captureDir,"manifest.json"),JSON.stringify({scope:"LOCAL_SYNTHETIC_REPLAY_ONLY",source_sha:process.env.GITHUB_SHA??null,browser:await c("Browser.getVersion"),captures,reference_comparison:"NOT_RUN",live_forge:"NOT_RUN",independent_ux:"NOT_RUN"},null,2),{flag:"wx"});
+  return {ok:true,scope:"LOCAL_SYNTHETIC_REPLAY_INTERACTIONS_ONLY",cases,captures:captures.map(x=>({file:x.file,sha256:x.sha256,metrics:x.metrics})),live_forge:"NOT_RUN",reference_comparison:"NOT_RUN",independent_ux:"NOT_RUN"};
  }finally{
   connection?.close();child.kill();
   await until(()=>spawnFailed||child.exitCode!==null||child.signalCode!==null,"INTERACTION_BROWSER_CLEANUP",5000).catch(()=>child.kill("SIGKILL"));
@@ -140,8 +176,8 @@ export async function browserInteraction(browser){
  }
 }
 async function main(args){
- if(args.length!==2||args[0]!=="--browser")return 2;
- try{console.log("CG_LOCAL_BROWSER_INTERACTION:"+JSON.stringify(await browserInteraction(args[1])));return 0}
+ if(![2,4].includes(args.length)||args[0]!=="--browser"||(args.length===4&&args[2]!=="--capture-dir"))return 2;
+ try{console.log("CG_LOCAL_BROWSER_INTERACTION:"+JSON.stringify(await browserInteraction(args[1],{captureDir:args[3]??null})));return 0}
  catch(e){console.error("CG_LOCAL_BROWSER_INTERACTION_FAILED:"+(/^[A-Z_]+$/.test(e?.message??"")?e.message:"UNKNOWN"));return 1}
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))main(process.argv.slice(2)).then(code=>{process.exitCode=code});
