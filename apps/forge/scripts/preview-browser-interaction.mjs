@@ -87,6 +87,14 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    await ev("(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return true})()");
    const found=await ev("Boolean(document.querySelector("+JSON.stringify(selector)+"))");
    if(!found)throw Error("INTERACTION_CAPTURE_TARGET_MISSING");
+   if(view==="issue"&&selector===".trustflow-draft"&&await ev("Boolean(document.querySelector('.trustflow-proof .graph-scroll svg'))")){
+    const fit="Array.from(document.querySelectorAll('.trustflow-proof button')).find(b=>b.textContent.trim()==='Fit width')";
+    await until(()=>ev("Boolean("+fit+"&&!"+fit+".disabled)"),"INTERACTION_FIT_CONTROL_MISSING");
+    await ev("("+fit+").click()");
+    await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
+    const fitState=await ev(`(()=>{const el=document.querySelector('.trustflow-proof .graph-scroll'),svg=el.querySelector('svg'),style=getComputedStyle(el),available=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),original=svg.viewBox.baseVal.width,expected=Math.max(25,Math.min(100,Math.floor(Math.max(1,available)/original*100)));return {expected,actual:Math.round(svg.getBoundingClientRect().width/original*100)}})()`);
+    if(fitState.actual!==fitState.expected)throw Error("INTERACTION_FIT_WIDTH_MISMATCH");
+   }
    await ev("document.querySelector("+JSON.stringify(selector)+").scrollIntoView({block:'start',behavior:'instant'})");
    await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
    await noOverflow();
@@ -113,11 +121,6 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    await activate("Preview review");
    await waitText("#root",scenario==="conflict"?"CLAIM_CONFLICT":"ALLOW_PREVIEW","INTERACTION_POLICY_NOT_VISIBLE");
    if(captureDir){
-    if(scenario==="conflict"&&await ev("Boolean(document.querySelector('.trustflow-proof .graph-scroll'))")){
-     const fit="Array.from(document.querySelectorAll('.trustflow-proof button')).find(b=>b.textContent.trim()==='Fit width')";
-     await ev("("+fit+").click()");
-     await until(()=>ev("Boolean("+fit+")"),"INTERACTION_FIT_CONTROL_MISSING");
-    }
     await capture(scenario,"issue",1672,941,".trustflow-draft");
     if(scenario==="conflict"){await capture(scenario,"issue",1100,900,".trustflow-draft");await capture(scenario,"issue",420,900,".trustflow-draft")}
     await c("Emulation.setDeviceMetricsOverride",{width:420,height:900,deviceScaleFactor:1,mobile:false});
