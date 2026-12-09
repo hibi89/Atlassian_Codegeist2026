@@ -136,3 +136,17 @@ code,pre {color:#d9edf1}
  .zoom-controls {gap:4px}
  .trustflow-draft .draft-heading {padding:8px}
 }
+
+/* Corrections grounded in the rendered ef9f55a conflict fixture: graph was
+   below y=716 on a 941px viewport and several legacy foregrounds were too dark. */
+.source-card dt,.count-labels span,.count-comparison h5,.neighbor-link small,.revision-pair span,.source-card strong {color:#a9becd}
+.trustflow-proof>section>p {margin:6px 0 10px}
+.trustflow-proof .graph-legend {margin-top:6px}
+.trustflow-proof .graph-scroll {max-height:480px}
+.trustflow-proof .graph-scroll svg {display:block}
+.trustflow-draft>.draft-heading {padding:10px 12px}
+.trustflow-draft>.draft-heading h3 {margin:4px 0}
+.trustflow-draft>.draft-heading p {margin:4px 0}
+.jump-to-draft {display:inline-flex;align-items:center;min-height:44px;justify-self:start;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.trustflow-proof {scroll-margin-top:60px}
+@media (max-width:580px) {.trustflow-proof .graph-scroll {max-height:420px}}

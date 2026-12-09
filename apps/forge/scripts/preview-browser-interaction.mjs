@@ -95,7 +95,8 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     const fitState=await ev(`(()=>{const el=document.querySelector('.trustflow-proof .graph-scroll'),svg=el.querySelector('svg'),style=getComputedStyle(el),available=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),original=svg.viewBox.baseVal.width,expected=Math.max(25,Math.min(100,Math.floor(Math.max(1,available)/original*100)));return {expected,actual:Math.round(svg.getBoundingClientRect().width/original*100)}})()`);
     if(fitState.actual!==fitState.expected)throw Error("INTERACTION_FIT_WIDTH_MISMATCH");
    }
-   await ev("document.querySelector("+JSON.stringify(selector)+").scrollIntoView({block:'start',behavior:'instant'})");
+   const scrollTarget=selector===".trustflow-draft"&&width<1000?".trustflow-proof":selector;
+   await ev("document.querySelector("+JSON.stringify(scrollTarget)+").scrollIntoView({block:'start',behavior:'instant'})");
    await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
    await noOverflow();
    const metrics=await ev(`(()=>{const rect=s=>{const el=document.querySelector(s);if(!el)return null;const b=el.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),width:Math.round(b.width),height:Math.round(b.height),scrollWidth:el.scrollWidth}};const grid=document.querySelector('.trustflow-draft-grid');return {viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,scrollWidth:document.documentElement.scrollWidth,columns:grid?getComputedStyle(grid).gridTemplateColumns:null,plan:rect('.trustflow-plan'),proof:rect('.trustflow-proof'),evidence:rect('.trustflow-evidence'),graph:rect('.trustflow-proof .graph-scroll'),theme:getComputedStyle(document.documentElement).colorScheme}})()`);
@@ -121,6 +122,14 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    await activate("Preview review");
    await waitText("#root",scenario==="conflict"?"CLAIM_CONFLICT":"ALLOW_PREVIEW","INTERACTION_POLICY_NOT_VISIBLE");
    if(captureDir){
+    if(scenario==="conflict"){
+     const choice="Array.from(document.querySelectorAll(\'.workflow-choice\')).find(b=>b.querySelector(\'strong\')?.textContent===\'Coordinate incident\')";
+     await until(()=>ev("Boolean("+choice+"&&!"+choice+".disabled)"),"INTERACTION_INCIDENT_CHOICE_MISSING");
+     await ev("("+choice+").click()");
+     await activate("Preview review");
+     await waitText("#root","CLAIM_CONFLICT","INTERACTION_INCIDENT_CONFLICT_NOT_VISIBLE");
+     await until(()=>ev("Boolean(document.querySelector(\'[aria-label=\\\"Incident coordination assessment\\\"]\'))"),"INTERACTION_INCIDENT_ASSESSMENT_MISSING");
+    }
     await capture(scenario,"issue",1672,941,".trustflow-draft");
     if(scenario==="conflict"){await capture(scenario,"issue",1100,900,".trustflow-draft");await capture(scenario,"issue",420,900,".trustflow-draft")}
     await c("Emulation.setDeviceMetricsOverride",{width:420,height:900,deviceScaleFactor:1,mobile:false});
