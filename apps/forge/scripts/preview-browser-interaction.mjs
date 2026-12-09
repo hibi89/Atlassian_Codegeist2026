@@ -165,6 +165,10 @@ export async function browserInteraction(browser,{captureDir=null}={}){
     await ev("window.scrollTo(0,0)");
    }
    if(scenario==="conflict"){
+    const evidence=await ev(`(()=>{const root=document.querySelector(".trustflow-evidence"),summary=root?.querySelector(".evidence-conflict-summary"),source=root?.querySelector(".source-card"),details=source?.querySelector(".source-metadata");return {conflicts:summary?.querySelectorAll("li").length??0,values:summary?.querySelectorAll(".conflict-values span").length??0,link:summary?.querySelector("a")?.getAttribute("href"),target:!!document.querySelector("#draft-claims"),observation:!!source?.querySelector(".source-observation")?.textContent,metadata:!!details&&!details.open&&details.textContent.includes("Freshness deadline")&&details.textContent.includes("Version")}})()`);
+    if(!evidence.conflicts||!evidence.values||evidence.link!=="#draft-claims"||!evidence.target||!evidence.observation||!evidence.metadata)throw Error("INTERACTION_EVIDENCE_INSPECTOR_MISSING");
+    await ev('document.querySelector(".trustflow-evidence .source-metadata summary").click()');
+    await until(()=>ev('Boolean(document.querySelector(".trustflow-evidence .source-metadata[open]"))'),"INTERACTION_SOURCE_METADATA_UNAVAILABLE");
     const graphView=()=>ev(`(()=>{const g=document.querySelector(".trustflow-proof .graph-explorer"),buttons=g?.querySelectorAll(".graph-view-switch button"),count=g?.querySelectorAll(".graph-node").length;return {focused:g?.classList.contains("conflict-focus"),count,active:[...buttons??[]].filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.textContent),tableCount:document.querySelectorAll(".trustflow-proof table tbody tr").length}})()`);
     const initial=await graphView();
     if(!initial.focused||!initial.count||initial.active[0]!=="Conflict paths"||!initial.tableCount)throw Error("INTERACTION_CONFLICT_FOCUS_MISSING");
