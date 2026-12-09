@@ -104,3 +104,23 @@ export function graphFitZoom(available,width){
  if(!Number.isFinite(available)||!Number.isFinite(width)||width<=0)return 100;
  return Math.max(25,Math.min(100,Math.floor(Math.max(1,available)/width*100)));
 }
+
+// Display-only projection of recorded conflict paths. Keep all ancestors and
+// descendants of every observed conflicting check, with the original edge
+// indices for trace highlighting. Never infer a policy or hide the full graph.
+export function conflictPathView(nodes,edges){
+ if(!layoutGraph(nodes,edges))return null;
+ const roots=nodes.filter(n=>n.kind==="CHECK"&&n.state==="CONFLICT_FOUND");
+ if(!roots.length)return null;
+ const ids=new Set();
+ for(const root of roots)for(const direction of ["upstream","downstream"]){
+  const traced=traceVisibleGraph(nodes,edges,root.id,direction);
+  if(!traced)return null;
+  for(const id of traced.nodeIds)ids.add(id);
+ }
+ const selectedNodes=nodes.filter(n=>ids.has(n.id));
+ const indices=edges.map((e,i)=>ids.has(e.from_dependency)&&ids.has(e.to_dependent)?i:-1).filter(i=>i>=0);
+ const selectedEdges=indices.map(i=>edges[i]);
+ if(selectedNodes.length===nodes.length||!layoutGraph(selectedNodes,selectedEdges))return null;
+ return {nodes:selectedNodes,edges:selectedEdges,indices,rootId:roots[0].id,conflicts:roots.length};
+}
