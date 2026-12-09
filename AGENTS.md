@@ -1,5 +1,8 @@
 # AGENTS — Atlassian Codegeist 2026 product-local instructions
 
+> **2026-12-09 KST — OWNER FINAL HANDOFF (supersedes earlier project-only FE role/freeze instructions):** Owner assigns requested GPT-6.2 Sol Max the remaining design, all verification/defect correction, and final submission work. Web High ends P1 groundwork at the verified functional baseline; no more discretionary coding by High. See [final handoff](docs/submission/SOLMAX_FINAL_HANDOFF_20261209.md). Actual model availability/assignment MODEL_UNVERIFIED / NOT_RUN. Preserve separate independent audits, approvals and safety gates; target 1–2 days is not a guarantee. No production/distribution/submission GO inferred. Other projects and central policy unchanged.
+
+
 > **2026-12-09 22:49 KST — owner directive: FUNCTIONAL_FRONTEND_FREEZE.** Stop discretionary visual polish and frontend redesign for this hackathon; preserve existing working implementation and reference history. Prior visual-refinement work queues are superseded for this project only. Fix only functional, accessibility, safety, or contest-blocking defects, then pursue minimum truthful submission readiness. Owner has not approved visual quality as matching the reference; do not claim that. Required independent reviews, live installation, safety, costs, rights and explicit operational/submission GO remain in force. No scope deletion, release, deployment, or authority change is authorized by this directive.
 
 
