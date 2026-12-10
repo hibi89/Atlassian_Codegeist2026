@@ -1,5 +1,11 @@
 # Handoff — Codegeist 2026 (2026-11-24 KST)
 
+## 2026-12-10 KST — existing Development installation upgraded automatically
+
+- Forge Development `3.4.0` is the observed installation version for app source `5c4fc0503804e30178b6ba367cea30f11be51c7a`, deployed from clean checkout `6434d5379e0ed8999a39d257ce4e0877a84d5e68`. Exact-source app tree, CLI version result, console installation and live WhiteTiger UI establish the relationship. [Environment evidence](docs/submission/WHITETIGER_LIVE_DEVELOPMENT_20261210.md).
+- HTF-2 A/B/C and the read-only report are verified. Check the current UTC quota and comment marker before using the 12 remaining actions observed at 09:12 KST. A/B comments require fresh `POLICY_REVIEW`, exact scoped approval and at most 120 seconds. Obtain explicit authorization for the temporary source change before the stale test. If that test uses the one daily attempt, verify a fresh comment on or after December 11 at 09:00 KST, subject to actual capacity and exact text approval.
+- Billing support acknowledged the private January 1 inquiry. Obtain both the account-specific hosting answer and organizer's verified enrollment route before arranging clean judge installation. Owner approval remains required for production, distribution, registration and submission. Release HOLD.
+
 ## 2026-12-09 KST — WhiteTiger candidate and next live window
 
 - Verify branch source `5c4fc0503804e30178b6ba367cea30f11be51c7a`. Use [WhiteTiger reference](docs/FRONTEND_REFERENCE_WHITETIGER_20261209.md) and [exact-source Windows and CI evidence](docs/submission/WHITETIGER_FINAL_VERIFICATION_20261209.md). Both builds, 206 local tests, six Chrome and Edge scenarios each, and artifact verification passed. The browser evidence is synthetic. The existing dev install `3.3.0` predates this source and does not attest its SHA.

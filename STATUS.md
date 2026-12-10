@@ -1,5 +1,11 @@
 # STATUS — Codegeist 2026
 
+## 2026-12-10 KST — WhiteTiger 3.4.0 live Development verification
+
+- Tested app source `5c4fc0503804e30178b6ba367cea30f11be51c7a` deployed from clean checkout `6434d5379e0ed8999a39d257ce4e0877a84d5e68`. The existing approved Development installation shows `3.4.0`, `Up to date`, and the new WhiteTiger UI. No install upgrade command was needed. [Deployment and validation evidence](docs/submission/WHITETIGER_LIVE_DEVELOPMENT_20261210.md).
+- Real synthetic HTF-2 read, A/B/C preview and save, B recheck, C read-only report generation and recovery passed. An independent calculation matched the canonical report's SHA-256. The day's budget was 0/24 before validation and 12/24 afterward, with no comment-attempt marker. Old approval invalidation and a new comment with readback require their exact approvals.
+- Atlassian's private Billing support form confirmed receipt of the January 1 hosting inquiry. Current extra and forecasted usage charges both show USD 0.00. The account-specific support answer and the organizer's reply on private judge enrollment are pending. Release HOLD.
+
 ## 2026-12-09 KST — owner-approved WhiteTiger candidate ready for live development checks
 
 - Exact source `5c4fc0503804e30178b6ba367cea30f11be51c7a` is on `feature/forge-p1`. The owner-selected light WhiteTiger console and project overview preserve the real review workflow and observed counts. The UI blocks preparation on a report-completed or invalidated review. [Reference](docs/FRONTEND_REFERENCE_WHITETIGER_20261209.md).
