@@ -1,9 +1,10 @@
 // Local preflight: no network, credential reads, package installation, deploy or app writes.
 import {spawnSync} from "node:child_process";
-import {readFileSync,lstatSync,readdirSync} from "node:fs";
+import {existsSync,readFileSync,lstatSync,readdirSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
 import path from "node:path";
+import {serverNoticeFile} from "./distribution-notices.mjs";
 const root=fileURLToPath(new URL("../",import.meta.url));
 export function parsePreflightArgs(args){
  if(!Array.isArray(args)||![2,3].includes(args.length)||args[0]!=="--expected-sha"||!/^[a-f0-9]{40}$/.test(args[1])||args.length===3&&args[2]!=="--outputs-only")return null;
@@ -39,6 +40,7 @@ export function ignoredAppClean(raw){
  if(raw==="")return true;
  if(!raw.endsWith("\0"))return false;
  return raw.slice(0,-1).split("\0").every(p=>
+  p===serverNoticeFile||
   /^\.env(?:\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)?$/.test(p)||
   /^src\/ui\/(?:dist|project-dist)\/(?:index\.html|app\.js|app\.css|app\.js\.LEGAL\.txt|app\.css\.LEGAL\.txt|white-tiger-ink\.jpg)$/.test(p));
 }
@@ -51,7 +53,7 @@ function command(executable,args,quiet=false,preserveWhitespace=false){
  if(r.error||r.status!==0)throw Error("COMMAND_FAILED");
  return quiet?(preserveWhitespace?r.stdout:r.stdout.trim()):"";
 }
-export function validateArtifacts(base=root){
+export function validateArtifacts(base=root,{requireNotices=false}={}){
  const out=[];
  function directory(relative){
   const dir=path.join(base,relative),st=lstatSync(dir);
@@ -67,6 +69,7 @@ export function validateArtifacts(base=root){
   return bytes;
  }
  add("package-lock.json");
+ if(requireNotices||existsSync(path.join(base,serverNoticeFile)))add(serverNoticeFile);
  directory("src");directory("src/ui");
  const artworkName="white-tiger-ink.jpg";
  const required=["index.html","app.js","app.css"],optional=["app.js.LEGAL.txt","app.css.LEGAL.txt"];
@@ -76,6 +79,7 @@ export function validateArtifacts(base=root){
   const dir=directory(relative),names=readdirSync(dir);
   if(names.some(n=>!permitted.has(n)))throw Error("UNEXPECTED_RESOURCE_OUTPUT");
   if(required.some(n=>!names.includes(n)))throw Error("ARTIFACT_MISSING_OR_SIZE_INVALID");
+  if(requireNotices&&!names.includes("app.js.LEGAL.txt"))throw Error("PACKAGED_CLIENT_NOTICE_MISSING");
   for(const name of required){
    const bytes=add(relative+"/"+name);
    if(name!=="index.html"&&bytes.toString("utf8").includes("For license information please see "+name+".LEGAL.txt")&&!names.includes(name+".LEGAL.txt"))throw Error("LINKED_LEGAL_OUTPUT_MISSING");
@@ -110,7 +114,7 @@ export function main(args){
    }
    command(process.execPath,["src/ui/build.mjs"]);
   }
-  for(const item of validateArtifacts())console.log(JSON.stringify(item));
+  for(const item of validateArtifacts(root,{requireNotices:true}))console.log(JSON.stringify(item));
   const finalHead=command("git",["rev-parse","HEAD"],true),finalStatus=command("git",["status","--porcelain","--untracked-files=no"],true);
   if(!trackedClean(finalStatus,finalHead,opts.sha)||!untrackedAppClean(command("git",["ls-files","--others","--exclude-standard","-z","--","."],true,true)))throw Error("SOURCE_CHANGED_DURING_CHECK");
   verifySourceInputs();

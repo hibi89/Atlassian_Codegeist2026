@@ -4,13 +4,14 @@ import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
 import path from "node:path";
 import {validateArtifacts} from "./live-preflight.mjs";
+import {serverNoticeFile} from "./distribution-notices.mjs";
 const schema="hae.build.evidence.v1";
 const sha=x=>typeof x==="string"&&/^[a-f0-9]{40}$/.test(x);
 const hash=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 const positive=x=>Number.isSafeInteger(x)&&x>0;
 const metadataFiles=["dependency-inventory.json","third-party-notices-review.txt"];
 const required=["package-lock.json",...["src/ui/dist","src/ui/project-dist"].flatMap(d=>["index.html","app.js","app.css"].map(f=>d+"/"+f)),...metadataFiles];
-const optional=["src/ui/dist","src/ui/project-dist"].flatMap(d=>["app.js.LEGAL.txt","app.css.LEGAL.txt","white-tiger-ink.jpg"].map(f=>d+"/"+f));
+const optional=[serverNoticeFile,...["src/ui/dist","src/ui/project-dist"].flatMap(d=>["app.js.LEGAL.txt","app.css.LEGAL.txt","white-tiger-ink.jpg"].map(f=>d+"/"+f))];
 const permitted=new Set([...required,...optional]);
 function metadata(base,file){
  const target=path.join(base,file),st=lstatSync(target);

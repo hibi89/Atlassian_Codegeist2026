@@ -50,7 +50,7 @@ test("preflight source input parsers reject malformed lists and unknown ignored 
  assert.equal(ignoredAppClean(""),true);
  assert.equal(ignoredAppClean("src/ui/dist/app.css.LEGAL.txt\0src/ui/project-dist/white-tiger-ink.jpg\0.env.local\0"),true);
 });
-test("preflight requires both identical local artwork images when the app resources reference them",()=>{
+test("preflight checks packaged notices and identical referenced artwork",()=>{
  const dir=mkdtempSync(path.join(tmpdir(),"cg-preflight-artwork-"));
  const issue="src/ui/dist",project="src/ui/project-dist",artwork="white-tiger-ink.jpg";
  const put=(name,value="synthetic")=>{const target=path.join(dir,name);mkdirSync(path.dirname(target),{recursive:true});writeFileSync(target,value);};
@@ -60,6 +60,11 @@ test("preflight requires both identical local artwork images when the app resour
    put(resource+"/index.html");put(resource+"/app.css");put(resource+"/app.js");
   }
   assert.equal(validateArtifacts(dir).length,7);
+  assert.throws(()=>validateArtifacts(dir,{requireNotices:true}),/ARTIFACT_MISSING|ENOENT/);
+  put("THIRD_PARTY_NOTICES.txt");
+  assert.throws(()=>validateArtifacts(dir,{requireNotices:true}),/PACKAGED_CLIENT_NOTICE_MISSING/);
+  for(const resource of [issue,project])put(resource+"/app.js.LEGAL.txt");
+  assert.equal(validateArtifacts(dir,{requireNotices:true}).length,10);
   for(const resource of [issue,project])put(resource+"/app.js",'"./white-tiger-ink.jpg"');
   assert.throws(()=>validateArtifacts(dir),/ARTWORK_REFERENCE_MISMATCH/);
   const image=Buffer.from("ffd8ff01ffd9","hex");

@@ -70,7 +70,7 @@ export function inspectDependencies(base,lock){
  const manual=inventory.filter(x=>x.license_review==="NEEDS_MANUAL_REVIEW");
  const summary={lock_entries:inventory.length,installed:inventory.filter(x=>x.installed).length,manual_review:manual.length,optional_absent:inventory.filter(x=>!x.installed).length,legal_status:"NOT_REVIEWED"};
  const notices="HAE TrustFlow — installed dependency license/NOTICE evidence for review only.\nMissing or inconsistent entries listed below; not a complete distribution notice or legal approval.\n"+manual.map(x=>x.path+" "+x.name+"@"+x.version+" declared "+x.license+" installed "+x.installed_license+" "+x.review_reasons.join(",")).join("\n")+"\n\n"+noticeSections.join("\n\n")+"\n";
- return {summary,inventory,notices};
+ return {summary,inventory,notices,noticeSections};
 }
 function main(){
  const base=resolve("."),lock=JSON.parse(readBounded(join(base,"package-lock.json"),10485760).toString("utf8"));

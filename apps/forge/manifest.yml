@@ -41,6 +41,9 @@ app:
       required: false
   runtime:
     name: nodejs22.x
+  package:
+    extraFiles:
+      - THIRD_PARTY_NOTICES.txt
 environment:
   variables:
     - FORGE_APP_ID
