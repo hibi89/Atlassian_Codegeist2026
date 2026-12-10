@@ -1,0 +1,276 @@
+:root {
+  color-scheme: light;
+  --ui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif;
+  --ink: #19212f;
+  --muted: #46556a;
+  --line: #d4dce8;
+  --accent: #304b72;
+  --focus: #29578f;
+  --panel: #fcfdff;
+  --paper: #eef2f8;
+  --shadow: 0 4px 14px #18283d0f;
+  font-family: var(--ui-font);
+  background: var(--paper);
+  color: var(--ink);
+}
+:lang(ko) {font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", var(--ui-font)}
+body {background: linear-gradient(150deg,#f7f9fc 0%,#e9eef5 45%,#f3f5fa 100%)}
+.shell {max-width: 1730px; padding: 18px 20px 46px}
+.console-body {min-width: 0}
+.project-shell {max-width: 1500px}
+a {color: var(--accent); text-underline-offset: 3px}
+button {background: #233149; border-color: #233149; color: #fff}
+button:not(:disabled):hover {background: #365782; border-color: #365782}
+button:disabled {background: #ebeff5; color: #58687c; border-color: #bec8d6}
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px solid var(--focus); outline-offset: 3px}
+
+.tiger-hero {
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: #f8faff;
+  border: 1px solid #cbd5e3;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.tiger-hero-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  min-height: 60px;
+  padding: 8px clamp(14px,2.5vw,34px);
+  border-bottom: 1px solid #d9e1ec;
+  background: linear-gradient(#fff,#f4f6fa);
+}
+.tiger-wordmark {display: flex; align-items: center; gap: 9px; min-width: 0}
+.tiger-wordmark strong,.tiger-wordmark small {display: block}
+.tiger-wordmark strong {font-size: 16px; letter-spacing: -.035em; line-height: 1.15}
+.tiger-wordmark small {font-size: 11px; line-height: 1.4; margin-top: 2px}
+.tiger-emblem {border-radius: 9px; border: 1px solid #aebbd0; object-fit: cover; object-position: 88% 24%; flex: none}
+.tiger-module-label {color: var(--muted); font-size: 12px; font-weight: 650}
+.tiger-hero-bar .environment-tag {margin-left: auto; color: #293b54; border-color: #aebcd0; border-radius: 99px; background: #e8edf5}
+.tiger-hero-banner {position: relative; isolation: isolate; min-height: 242px; display: flex; align-items: center}
+.tiger-hero-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 86%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 24%;
+  z-index: -2;
+}
+.tiger-hero-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg,#f8faff 0%,#f8fafff5 27%,#f8faffe0 43%,#f8faff00 72%);
+  pointer-events: none;
+}
+.tiger-hero-copy {padding: 22px clamp(16px,3.3vw,46px) 23px; max-width: 72%}
+.tiger-hero h1 {margin: 0 0 4px; font-size: clamp(27px,4vw,48px); font-weight: 780; letter-spacing: -.05em; line-height: 1.08}
+.tiger-hero .tiger-hero-headline {margin: 3px 0 7px; color: var(--ink); font-size: clamp(17px,2vw,23px); font-weight: 680; letter-spacing: -.023em}
+.tiger-hero .tiger-hero-description {color: var(--muted); margin: 0; max-width: 42ch; font-size: 13px}
+.tiger-hero-action {display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; padding: 7px 14px; border-radius: 8px; background: #222d41; color: #fff; font-size: 13px; font-weight: 650; text-decoration: none}
+.tiger-hero-action:hover {background: #3b5479; text-decoration: underline}
+
+.issue-shell .journey-guide {padding: 12px; margin: 12px 0 0; border: 1px solid #353f50; border-radius: 13px; background: #242a35; color: #f5f7fc}
+.rail-brand,.rail-modules {display: none}
+.journey-guide h2 {margin: 3px 2px 8px; color: #edf1f8; font-size: 13px}
+.issue-shell .journey-rail {gap: 6px; margin: 0}
+.issue-shell .journey-step {min-height: 48px; padding: 7px 8px; border-color: #566378; background: #303847; color: #f8faff; gap: 8px}
+.issue-shell .journey-step:hover {background: #45536a}
+.issue-shell .journey-step.suggested {background: #52647e; border-color: #a9bddd; box-shadow: inset 3px 0 #d9e5f7}
+.journey-copy small {color: #e0e8f3}
+.journey-step .journey-dot {background: #c1cada; border-color: transparent; width: 8px; height: 8px}
+.journey-step .journey-dot.tone-observed {background: #a9cef9}
+.journey-step .journey-dot.tone-warning {background: #f6c577}
+.journey-step .journey-dot.tone-danger {background: #ffa6b0}
+.journey-step .journey-dot.tone-success {background: #93d8b8}
+.issue-shell .journey-hint {margin: 8px 0 0; padding: 8px; background: #303847; color: #e0e8f3; line-height: 1.4}
+.workspace-settings {display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: #e1ecff; font-size: 12px}
+.journey-guide a:focus-visible {outline-color: #c6e0ff}
+
+.overview-grid {gap: 10px; margin: 13px 0}
+.overview-tile {
+  min-height: 100px;
+  gap: 5px;
+  padding: 12px 14px;
+  background: linear-gradient(140deg,#fff 0%,#fbfcfe 56%,#e9eff8 100%);
+  box-shadow: var(--shadow);
+  border: 1px solid #cfd9e7;
+  border-radius: 12px;
+}
+.metric-label,.metric-detail {color: var(--muted)}
+.metric-value {font-size: 27px; color: var(--ink)}
+.overview-tile .status-chip {margin-top: 1px}
+.notice {border-color: #cbd6e6; background: #f1f5fb; color: #35465f}
+.console-body>section,.project-shell>section {background: var(--panel); box-shadow: var(--shadow)}
+.console-body>.issue-context {margin: 9px 0; padding: 12px 15px}
+.issue-context h2 {margin: 0}
+.issue-context .section-head {margin: 0; align-items: center}
+.issue-context .section-head button {flex-shrink: 0}
+.issue-summary {margin: 3px 0 0; color: var(--muted); overflow-wrap: anywhere}
+.issue-context .issue-facts {display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 7px 0 0; font-size: 12px}
+.issue-facts>div {display: flex; flex-wrap: wrap; gap: 3px 6px; min-width: 0}
+.issue-facts dd {margin: 0; overflow-wrap: anywhere}
+.issue-sources>summary,.source-metadata>summary {display: list-item; padding: 11px 2px; min-height: 44px; color: var(--accent); font-weight: 650}
+.issue-sources[open]>summary,.source-metadata[open] {border-bottom: 1px solid var(--line)}
+.issue-sources ul {padding-left: 18px; font-size: 12px}
+
+.workspace-kicker,.eyebrow {color: var(--accent); letter-spacing: .095em}
+.trustflow-command {padding-bottom: 13px}
+.trustflow-command h2 {margin: 3px 0}
+.trustflow-command>p {margin: 3px 0 10px}
+.trustflow-command .workflow-choice {min-height: 82px; padding: 10px 12px; gap: 4px; background: linear-gradient(#fff,#edf2f9); border-color: #bfcde0; min-width: 0}
+.trustflow-command .workflow-choice[aria-pressed=true] {background: #e2ebfa; border-color: #5276a8; box-shadow: inset 3px 0 #365981}
+.workflow-choice strong {overflow-wrap: anywhere}
+.jump-to-draft,.draft-jumps a {display: inline-flex; align-items: center; min-height: 44px; font-weight: 650}
+.trustflow-draft {display: block; padding: 0; border: 1px solid #bfcde0; border-radius: 12px; background: #f8fafd; scroll-margin-top: 76px}
+.trustflow-draft>.draft-heading {padding: 12px 16px; border-radius: 11px 11px 0 0; border-bottom: 1px solid var(--line); background: linear-gradient(115deg,#e5ecf8,#f6f9fd)}
+.trustflow-draft>.draft-heading.draft-decision-review {background: linear-gradient(115deg,#fff2d9,#f6f8fc); box-shadow: inset 3px 0 #906019}
+.trustflow-draft>.draft-heading.draft-decision-deny {background: linear-gradient(115deg,#fce9eb,#f7f9fc); box-shadow: inset 3px 0 #9e3545}
+.trustflow-draft>.draft-heading h3 {margin: 3px 0; font-size: clamp(18px,1.6vw,23px); line-height: 1.25}
+.trustflow-draft>.draft-heading p {display: inline; margin-left: 8px; font-size: 12px}
+.draft-workflow-title {font-size: 13px; color: var(--muted); font-weight: 650}
+.draft-jumps {display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 12px 0}
+.draft-jumps a {padding: 5px 10px; border-radius: 7px; border: 1px solid #b9c9df; background: #edf3fc; text-decoration: none; font-size: 12px}
+.draft-jumps a:hover {background: #dce9fa; text-decoration: underline}
+.draft-policy-summary {margin: 8px 12px 0; padding: 8px 9px; border-left: 3px solid #7290b6; overflow-wrap: anywhere; font-size: 12px}
+.trustflow-draft-grid {display: grid; grid-template-columns: minmax(0,1fr); align-items: start; margin-top: 10px; border-top: 1px solid var(--line)}
+.trustflow-plan,.trustflow-proof,.trustflow-evidence {min-width: 0; padding: 13px; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent}
+.trustflow-proof {background: #edf2f9; border-top: 1px solid var(--line)}
+.trustflow-evidence {border-top: 1px solid var(--line)}
+.trustflow-proof>section,.trustflow-evidence>section {margin: 0; padding: 4px 0 10px; border: 0; box-shadow: none; background: transparent}
+.trustflow-proof>section>.module-heading {margin: 0 0 6px}
+.trustflow-plan>h4 {margin: 4px 0 10px}
+.trustflow-plan>ol:not(.operation-flow) {padding-left: 20px; line-height: 1.5}
+.trustflow-plan .operation-flow {padding: 0}
+.trustflow-plan .operation-flow li {grid-template-columns: 24px minmax(0,1fr); padding: 7px; gap: 3px 6px}
+.trustflow-plan .operation-flow li::before {grid-row: 1/3; align-self: start}
+.trustflow-plan .operation-flow li>div {min-width: 0}
+.trustflow-plan .operation-flow li>div code {font-size: 12px; overflow-wrap: anywhere}
+.trustflow-plan .operation-flow li>.status-chip {grid-column: 2; justify-self: start; font-size: 10px; padding: 2px 5px}
+.trustflow-draft>p {padding: 10px 13px; margin: 0; border-top: 1px solid var(--line); color: var(--muted)}
+
+.policy-priority {padding: 10px; margin: 0 0 14px; border: 1px solid #bbc9df; border-radius: 9px; background: #edf2fb}
+.policy-priority>.module-heading {margin: 0 0 7px}
+.policy-priority dl {grid-template-columns: minmax(0,auto) minmax(0,1fr); gap: 4px 9px; margin: 8px 0 0}
+.policy-priority dd {min-width: 0}
+.trustflow-evidence .source-grid,.trustflow-evidence .claim-query,.trustflow-evidence .source-card dl {grid-template-columns: minmax(0,1fr)}
+.trustflow-evidence .claim-filters {grid-template-columns: repeat(2,minmax(0,1fr))}
+.trustflow-evidence .distribution-panel,.trustflow-evidence .source-card {padding: 10px}
+.evidence-conflict-summary {padding: 10px; margin: 9px 0; border: 1px solid #ccad75; border-left: 3px solid #906019; border-radius: 8px; background: #fff5e3; color: #61421e}
+.evidence-conflict-summary ul {padding: 0; margin: 6px 0; list-style: none}
+.evidence-conflict-summary li {border-top: 1px solid #e3cfa7; padding: 6px 0; min-width: 0}
+.evidence-conflict-summary small {display: block; overflow-wrap: anywhere}
+.evidence-conflict-summary>a {display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; font-size: 12px}
+.conflict-values {display: flex; flex-wrap: wrap; gap: 4px; margin: 5px 0}
+.conflict-values>span {background: #f6e7ca; border: 1px solid #ccad75; border-radius: 5px; padding: 3px 6px; font-size: 12px; overflow-wrap: anywhere; max-width: 100%}
+.evidence-kpis {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 8px 0; margin: 8px 0; border-block: 1px solid var(--line)}
+.evidence-kpis>div {display: grid; gap: 3px; min-width: 0}
+.evidence-kpis>div+div {padding-left: 8px; border-left: 1px solid var(--line)}
+.evidence-kpis strong {font-size: 23px; line-height: 1.1; font-variant-numeric: tabular-nums}
+.evidence-document-status,.source-observation {font-size: 12px; color: var(--muted); overflow-wrap: anywhere}
+.source-observation {margin: 6px 0}
+
+.proof-context,.graph-scope-row {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 9px; font-size: 12px; color: var(--muted)}
+.proof-context .status-chip {font-size: 10px; padding: 2px 5px}
+.proof-disclaimer {margin: 4px 0; font-size: 12px}
+.graph-scope-row {margin: 6px 0}
+.graph-scope-row .graph-legend {gap: 4px; margin: 0}
+.graph-view-switch,.graph-view-switch>div,.zoom-controls {display: flex; flex-wrap: wrap; align-items: center; gap: 4px}
+.graph-view-switch>div {padding: 3px; border-radius: 8px; background: #dde6f3}
+.graph-view-switch button {margin: 0; background: #f8faff; border-color: #b3bfd3; color: #34445f; font-size: 12px}
+.graph-view-switch button:not(:disabled):hover,.graph-view-switch button[aria-pressed=true],.zoom-controls button[aria-pressed=true] {background: #d6e4f8; color: #183c6b; border-color: #6885b3}
+.graph-toolbar {margin: 5px 0 6px}
+.zoom-controls button {font-size: 12px}
+.graph-scroll {scrollbar-gutter: stable; background-color: #f8faff; background-image: radial-gradient(#cfdbeb 1px,transparent 1px); border-color: #b9cadf}
+.trustflow-proof .graph-scroll {height: clamp(275px,48vh,475px); max-height: none}
+.trustflow-proof .conflict-focus .graph-scroll {height: clamp(240px,35vh,330px)}
+.conflict-focus .graph-scroll svg {margin-inline: auto}
+.graph-lane rect {fill: #e7eef8; fill-opacity: .78; stroke: #c7d5e7; stroke-width: .7}
+.graph-lane text {fill: #43526c; font-size: 10px; font-weight: 750; letter-spacing: .07em}
+.graph-node .node-kind {font: 650 10px var(--ui-font); fill: #334e77}
+.graph-node .node-value {font: 650 12px var(--ui-font); fill: #202b40}
+.graph-node .node-accent {stroke: #5474a0; stroke-width: 2.6; stroke-linecap: round}
+.graph-node.stale .node-accent,.graph-node.stale.selected rect {stroke: #99671f}
+.graph-node.unknown .node-accent,.graph-node.unknown.selected rect {stroke: #93394e}
+.graph-node.history .node-accent {stroke: #696095}
+.graph-node.path-muted rect {stroke: #8997ad; fill-opacity: .68}
+.edge-muted {stroke: #919daf}
+.graph-selection {display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 9px 10px; border: 1px solid #bccce2; border-radius: 8px; background: #f7faff}
+.graph-selection>div {display: grid; gap: 2px; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere}
+.graph-selection small {color: var(--muted)}
+.graph-scroll-help {display: none}
+
+.core-module-grid {display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); list-style: none; padding: 0; margin: 0; gap: 9px}
+.core-module-grid>li {display: grid; align-content: start; gap: 5px; min-width: 0; padding: 12px; border: 1px solid #c8d4e6; border-radius: 10px; background: linear-gradient(144deg,#fff,#edf2f9)}
+.core-module-grid p {margin: 0; font-size: 12px; color: var(--muted)}
+.module-label {justify-self: start; padding: 3px 6px; border-radius: 5px; background: #dae5f5; color: #273d60; font-size: 11px; font-weight: 650}
+:is(#issue-heading,.review-workspace,.workspace-panel,.settings-section,#draft-plan,#draft-proof,#draft-policy,#draft-claims,#project-snapshots) {scroll-margin-top: 16px}
+
+@media(min-width: 1000px) {
+  .trustflow-command {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 15px; align-items: start}
+  .trustflow-command>.workspace-kicker,.trustflow-command>h2,.trustflow-command>p {grid-column: 1/-1}
+  .trustflow-command>form {margin: 0}
+  .trustflow-draft-grid {grid-template-columns: minmax(190px,1fr) minmax(310px,2.45fr)}
+  .trustflow-proof {border-top: 0; border-left: 1px solid var(--line)}
+  .trustflow-evidence {grid-column: 1/-1}
+  .trustflow-evidence .source-grid {grid-template-columns: repeat(2,minmax(0,1fr))}
+}
+@media(min-width: 1260px) {
+  .with-review-rail {display: grid; grid-template-columns: clamp(180px,13.2vw,222px) minmax(0,1fr); grid-template-areas: "rail banner" "rail console"; column-gap: 15px; align-items: start}
+  .issue-shell>.tiger-hero {grid-area: banner}
+  .issue-shell>.console-body {grid-area: console}
+  .with-review-rail>.journey-guide {grid-area: rail; position: sticky; top: 14px; max-height: calc(100vh - 28px); margin: 0; padding: 13px; overflow: auto; background: linear-gradient(155deg,#292e38,#212631 74%,#303a4a)}
+  .rail-brand,.rail-modules {display: block; padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px solid #606b7c}
+  .rail-brand .tiger-wordmark {padding: 3px 0 6px}
+  .rail-brand small {color: #e1e7f3}
+  .issue-shell .journey-rail {grid-template-columns: minmax(0,1fr)}
+  .rail-modules {margin-top: 12px}
+  .rail-modules ul {list-style: none; margin: 0; padding: 0}
+  .rail-modules a {display: grid; min-height: 44px; align-content: center; color: #f3f6fc; padding: 4px 6px; border-radius: 6px; text-decoration: none; font-size: 12px; line-height: 1.25}
+  .rail-modules a small {margin-top: 2px; color: #d7e0ef}
+  .rail-modules a:hover,.workspace-settings:hover {background: #434d5f; text-decoration: underline}
+  .with-review-rail>.tiger-hero .tiger-wordmark {display: none}
+}
+@media(min-width: 1380px) {
+  .trustflow-command>form {grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 5px 8px}
+  .trustflow-command>form>label,.trustflow-command>form>#intent-help,.trustflow-command>form>.jump-to-draft {grid-column: 1/-1; margin: 0}
+  .trustflow-command>form>input,.trustflow-command>form>button {margin: 0}
+  .trustflow-draft {display: grid; grid-template-columns: minmax(0,max-content) minmax(0,1fr); column-gap: 8px; align-items: start}
+  .trustflow-draft>.draft-heading,.trustflow-draft>.trustflow-draft-grid,.trustflow-draft>p {grid-column: 1/-1}
+  .trustflow-draft>.draft-jumps {grid-column: 1; margin-right: 0}
+  .trustflow-draft>.draft-policy-summary {grid-column: 2; min-width: 0; min-height: 44px; margin-left: 0; align-content: center}
+  .trustflow-draft-grid {grid-template-columns: minmax(190px,1fr) minmax(340px,2.4fr) minmax(245px,1.25fr)}
+  .trustflow-evidence {grid-column: auto; border-top: 0; border-left: 1px solid var(--line)}
+  .trustflow-evidence .source-grid {grid-template-columns: minmax(0,1fr)}
+}
+@media(max-width: 800px) {.core-module-grid {grid-template-columns: repeat(2,minmax(0,1fr))}}
+@media(max-width: 580px) {
+  .shell {padding: 8px 8px 36px}
+  .tiger-hero-bar {padding: 7px 10px; gap: 6px 12px}
+  .tiger-module-label {display: none}
+  .tiger-hero-banner {min-height: 200px}
+  .tiger-hero-art {width: 100%; object-position: 94% 22%}
+  .tiger-hero-banner::after {background: linear-gradient(90deg,#f8faff 0%,#f8fafff5 29%,#f8faffd9 57%,#f8faff40 100%)}
+  .tiger-hero-copy {max-width: 88%; padding: 14px 12px}
+  .tiger-hero h1 {font-size: clamp(25px,7vw,34px)}
+  .tiger-hero .tiger-hero-description {max-width: 33ch}
+  .issue-shell .journey-guide {padding: 8px}
+  .overview-grid {gap: 6px; margin: 9px 0}
+  .overview-tile {padding: 8px 9px; min-height: 88px}
+  .console-body>.issue-context,.trustflow-plan,.trustflow-proof,.trustflow-evidence {padding: 9px}
+  .trustflow-command .choices,.core-module-grid {grid-template-columns: minmax(0,1fr)}
+  .trustflow-command .workflow-choice {min-height: 50px}
+  .trustflow-draft>.draft-heading p {display: block; margin: 3px 0}
+  .draft-jumps a {flex: 1 1 auto; justify-content: center}
+  .policy-priority dl {grid-template-columns: minmax(0,1fr)}
+  .graph-view-switch>div {width: 100%}
+  .graph-view-switch button {flex: 1 1 0}
+  .trustflow-proof .conflict-focus .graph-scroll {height: 258px}
+  .graph-scroll-help {display: block; margin: 4px 0; font-size: 12px; color: var(--muted)}
+}

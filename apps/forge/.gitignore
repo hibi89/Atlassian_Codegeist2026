@@ -1,0 +1,9 @@
+node_modules/
+src/ui/dist/
+src/ui/project-dist/
+.forge/
+/THIRD_PARTY_NOTICES.txt
+.env
+.env.*
+!.env.example
+*.log
