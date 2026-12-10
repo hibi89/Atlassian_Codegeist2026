@@ -1,5 +1,11 @@
 # STATUS — Codegeist 2026
 
+## 2026-12-10 KST — Development 3.5.0 distribution notices and report recovery
+
+- Code `d141982b05ff872c83b2a981e2ec04bed8afdc05` packages notices for the nine traced dependencies in each Custom UI bundle and the eight packages observed in the Forge backend source map. Windows Node 22.23.5 passed 125 smoke, 76 regression and 5 submission checks. Forge lint reported zero errors and one existing egress warning. Exact-source GitHub CI passed. [Forge build](https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/48499327215).
+- The approved development installation shows `3.5.0 · Up to date`. The actual upload archive contains all three notice files. The app's client and resolver code match 3.4.0 byte for byte. The Forge-generated wrapper and runtime metadata differ. On the new version, real HTF-2 recovered the earlier C report digest, with comment preparation disabled for the finished review. [Deployment evidence](docs/submission/WHITETIGER_LIVE_DEVELOPMENT_20261210.md#development-350-notice-build).
+- Development quota was 13 of 24 used after the one report recovery. The comment-attempt marker was absent. The Forge SDK terms review, independent technical and UX sign-offs, exact stale and fresh-comment approvals, final video, hosting answer, and judge enrollment route remain open. Release HOLD.
+
 ## 2026-12-10 KST — WhiteTiger 3.4.0 live Development verification
 
 - Tested app source `5c4fc0503804e30178b6ba367cea30f11be51c7a` deployed from clean checkout `6434d5379e0ed8999a39d257ce4e0877a84d5e68`. The existing approved Development installation shows `3.4.0`, `Up to date`, and the new WhiteTiger UI. No install upgrade command was needed. [Deployment and validation evidence](docs/submission/WHITETIGER_LIVE_DEVELOPMENT_20261210.md).

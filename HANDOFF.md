@@ -1,5 +1,10 @@
 # Handoff — Codegeist 2026 (2026-11-24 KST)
 
+## 2026-12-10 KST — continue from Development 3.5.0
+
+- `d141982b05ff872c83b2a981e2ec04bed8afdc05` is the exact notice build and is on the existing Development installation. Reuse the preceding A/B/C evidence and the current report-recovery proof. Browser and resolver code hashes matched 3.4.0. Verify the 13/24 quota observation and comment-attempt marker before the next live action. [Windows, CI and upload archive evidence](docs/submission/WHITETIGER_LIVE_DEVELOPMENT_20261210.md#development-350-notice-build).
+- The owner must authorize the exact temporary HTF-2 label change and the exact new comment. The stale check and fresh comment each follow the runbook and the 120-second window. Finish the independent reviews and the real demo footage, then use the organizer and hosting responses to clear the judge-install gate. Production, sharing, and final submission require the owner's approvals. Release HOLD.
+
 ## 2026-12-10 KST — existing Development installation upgraded automatically
 
 - Forge Development `3.4.0` is the observed installation version for app source `5c4fc0503804e30178b6ba367cea30f11be51c7a`, deployed from clean checkout `6434d5379e0ed8999a39d257ce4e0877a84d5e68`. Exact-source app tree, CLI version result, console installation and live WhiteTiger UI establish the relationship. [Environment evidence](docs/submission/WHITETIGER_LIVE_DEVELOPMENT_20261210.md).
