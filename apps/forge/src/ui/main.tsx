@@ -170,6 +170,7 @@ function App(){
   const [commentId,setCommentId]=useState("");
   const [history,setHistory]=useState<HistoricalGraph|null>(null);
   const [devSafety,setSafety]=useState<SafetySettings|null>(null);
+  const [selfService,setSelfService]=useState(false);
   const [judgeAvailable,setJudgeAvailable]=useState(false);
   const [judgeSession,setJudgeSession]=useState<{nonce:string;expires:number;current:boolean}|null>(null);
   const [localNow,setLocalNow]=useState(()=>Date.now());
@@ -197,7 +198,7 @@ function App(){
   useEffect(()=>{if(!reportRequest&&!commentRequest&&!judgeSession)return;setLocalNow(Date.now());const timer=window.setInterval(()=>setLocalNow(Date.now()),1000);return()=>window.clearInterval(timer)},[reportRequest,commentRequest,judgeSession]);
   useEffect(()=>{if(!judgeSession||judgeCurrent)return;setIssue(null);setPreview(null);setHistory(null);setSavedStatus(null);setReportRequest(null);setReportState(null);setCommentRequest(null);setCommentState(null);},[judgeSession,judgeCurrent]);
   const reportDeadline=requestDeadline(reportRequest,reportState,"READ_ONLY_APPROVED",localNow),commentDeadline=requestDeadline(commentRequest,commentState,"COMMENT_APPROVED",localNow);
-  useEffect(()=>{let alive=true;invoke<SafetySettings>("getSafetySettings").then(v=>{if(alive)setSafety(v)}).catch(()=>{if(alive)setSafety({ok:false})});invoke<{ok:boolean;enabled?:boolean}>("judgeAvailability").then(v=>{if(alive&&v?.ok&&v.enabled===true)setJudgeAvailable(true)}).catch(()=>{});invoke<Result>("getPanelContext").then(v=>{if(alive)setContext(v)}).catch(()=>{if(alive)setContext({ok:false,code:"BACKEND_UNAVAILABLE"})});return()=>{alive=false}},[]);
+  useEffect(()=>{let alive=true;invoke<SafetySettings>("getSafetySettings").then(v=>{if(alive)setSafety(v)}).catch(()=>{if(alive)setSafety({ok:false})});invoke<{ok:boolean;enabled?:boolean;selfService?:boolean}>("judgeAvailability").then(v=>{if(alive&&v?.ok&&v.enabled===true){setSelfService(v.selfService===true);setJudgeAvailable(true)}}).catch(()=>{});invoke<Result>("getPanelContext").then(v=>{if(alive)setContext(v)}).catch(()=>{if(alive)setContext({ok:false,code:"BACKEND_UNAVAILABLE"})});return()=>{alive=false}},[]);
   async function loadIssue(){
     if(!environment.ready)return;
     const token=gate.current.begin();if(token===null)return;setBusy(true);setIssue(null);setPreview(null);setHistory(null);setReportState(null);setReportRequest(null);setCommentRequest(null);setCommentState(null);setSavedStatus(null);setReviewId("");setCommentId("");
@@ -286,17 +287,18 @@ function App(){
   }
   const overview=overviewState({context,issue,preview,savedStatus,reviewId,commentState,reportState,unresolvedId,busy,selectedReportUnresolved});
   const guide=workbenchGuide({context,issue,preview,savedStatus,reviewId,reportRequest,reportState,reportDeadline,commentRequest,commentState,commentDeadline,unresolvedId,safety,selectedReportUnresolved});
-  const workbenchVisible=context?.ok&&(!judgeSession||judgeCurrent);
+  const needsCode=selfService&&!judgeSession&&devSafety?.environment!=="DEVELOPMENT";
+  const workbenchVisible=!needsCode&&context?.ok&&(!judgeSession||judgeCurrent);
   return <main className={"shell issue-shell"+(workbenchVisible?" with-review-rail":"")} aria-busy={busy}>
     <WhiteTigerHero label="Jira work console" title="HAE TrustFlow" headline="Evidence for every Jira decision" description="Review what changed, approve an exact action, and inspect the recorded outcome." environment={safety?.ok?safety.environment:"Environment unknown"} action={workbenchVisible?{href:"#review-workspace",text:"Open review workspace"}:undefined}/>
     {workbenchVisible&&<WorkbenchGuide guide={guide} draftVisible={!!(preview?.ok&&preview.draft)}/>}
     <div className="console-body">
     {workbenchVisible&&<Overview state={overview}/>}
-    <div className="notice" role="status">{environment.ready?(judgeSession?"Synthetic judge enrollment observed. Expires "+new Date(judgeSession.expires).toLocaleString()+". Each request rechecks access; external AI disabled.":"Development environment. Drafts are not verified or approved. Only a configured synthetic demo issue may receive an explicitly approved comment. External AI is off by default; only an explicitly qualified synthetic fixture can be sent."):msg(environment.code)}</div>
-    {judgeAvailable&&!judgeSession&&devSafety?.environment!=="DEVELOPMENT"&&<JudgeEnrollment onActivate={(nonce,expires)=>{setLocalNow(Date.now());setJudgeSession({nonce,expires,current:true})}}/>}
+    <div className="notice" role="status">{needsCode?"Enter your private test code below to start or resume.":environment.ready?(judgeSession?"Synthetic judge enrollment observed. Expires "+new Date(judgeSession.expires).toLocaleString()+". Each request rechecks access; external AI disabled.":"Development environment. Drafts are not verified or approved. Only a configured synthetic demo issue may receive an explicitly approved comment. External AI is off by default; only an explicitly qualified synthetic fixture can be sent."):msg(environment.code)}</div>
+    {judgeAvailable&&!judgeSession&&devSafety?.environment!=="DEVELOPMENT"&&<JudgeEnrollment selfService={selfService} onActivate={(nonce,expires)=>{setLocalNow(Date.now());setJudgeSession({nonce,expires,current:true})}}/>}
     {judgeSession&&!judgeCurrent&&<section role="alert"><h2>Judge access is no longer established</h2><p>Previous evidence and approvals are hidden. Reload to verify the exact enrollment. Do not retry an unknown execution outcome.</p>{unresolvedId&&<p>Comment recovery reference: <code>{unresolvedId}</code></p>}{unresolvedReportIds.map(id=><p key={id}>Report recovery reference: <code>{id}</code></p>)}</section>}
     {quotaResetAt!==null&&<div className="notice" role="status"><strong>Daily admission limit reached.</strong> The next UTC reset is {new Date(quotaResetAt).toLocaleString()} (local time), {new Date(quotaResetAt).toISOString()} UTC. No automatic retry. The server will check admission again on your next request.</div>}
-    {judgeSession&&!judgeCurrent?null:!context?<p role="status">Loading issue context…</p>:!context.ok?<p role="alert">{msg(context.code)}</p>:<>
+    {needsCode||judgeSession&&!judgeCurrent?null:!context?<p role="status">Loading issue context…</p>:!context.ok?<p role="alert">{msg(context.code)}</p>:<>
       <section className="issue-context" aria-labelledby="issue-heading">
         <div className="section-head"><div><h2 id="issue-heading" tabIndex={-1}>Current issue · {context.key}</h2>{issue?.ok&&issue.snapshot&&<p className="issue-summary">{issue.snapshot.summary}</p>}</div><button type="button" disabled={busy||!environment.ready} onClick={loadIssue}>Read Jira</button></div>
         {!issue?<p className="muted">Read the current issue using your Jira access.</p>:issue.ok&&issue.snapshot?<>
@@ -333,7 +335,7 @@ function App(){
             <button type="button" disabled={busy||!requestMatches(commentRequest,commentState)||!!unresolvedId||commentState?.status!=="COMMENT_APPROVED"} onClick={()=>commentAction("revokeDemoComment")}>Revoke comment approval</button></>}
           <label htmlFor="comment-request-id">Comment request ID for read-only reconciliation</label><input id="comment-request-id" value={commentId} maxLength={64} disabled={busy} onChange={e=>setCommentId(e.target.value)}/>
           <button type="button" disabled={busy||!safety?.synthetic_storage_ready||!/^[a-f0-9]{64}$/.test(commentId)||!!unresolvedId&&commentId!==unresolvedId} onClick={()=>commentAction("reconcileDemoComment")}>Reconcile observed comment</button>
-          {commentState&&<div role="status"><p>{commentState.status??commentState.code??"REQUEST_UNKNOWN"}</p>{commentState.code&&<p>{commentState.code}</p>}{commentState.request_id&&<p>Response request digest: <code>{commentState.request_id}</code></p>}{commentState.comment_id&&<p>Observed comment ID: {commentState.comment_id}</p>}{commentState.receipt_digest&&<p>Receipt digest: <code>{commentState.receipt_digest}</code></p>}{commentState.observation_digest&&<p>Read-back digest: <code>{commentState.observation_digest}</code></p>}{commentState.lineage&&<p>Persisted lineage: {commentState.lineage.nodes.map(n=>n.kind).join(" → ")} · {commentState.lineage.edges.length} links</p>}{commentState.status==="UNKNOWN_OUTCOME_REVIEW"&&<p>Do not submit a replacement comment. Reconcile this request first.</p>}</div>}
+          {commentState&&<div role="status"><p>{commentState.status??commentState.code??"REQUEST_UNKNOWN"}</p>{commentState.status&&commentState.code&&<p>{commentState.code}</p>}{commentState.request_id&&<p>Response request digest: <code>{commentState.request_id}</code></p>}{commentState.comment_id&&<p>Observed comment ID: {commentState.comment_id}</p>}{commentState.receipt_digest&&<p>Receipt digest: <code>{commentState.receipt_digest}</code></p>}{commentState.observation_digest&&<p>Read-back digest: <code>{commentState.observation_digest}</code></p>}{commentState.lineage&&<p>Persisted lineage: {commentState.lineage.nodes.map(n=>n.kind).join(" → ")} · {commentState.lineage.edges.length} links</p>}{commentState.status==="UNKNOWN_OUTCOME_REVIEW"&&<p>Do not submit a replacement comment. Reconcile this request first.</p>}</div>}
         </section>}
       </section>
       <section id="settings-workspace" tabIndex={-1} aria-label="Cost and provider controls" className="settings-section"><h2>Usage and data transfer controls</h2>

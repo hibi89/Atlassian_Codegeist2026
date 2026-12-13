@@ -18,6 +18,12 @@ function execute(browser,args,timeout=20000){
  }
  return result.stdout;
 }
+function windowsBrowserVersion(browser){
+ const ps=path.join(process.env.SystemRoot,"System32","WindowsPowerShell","v1.0","powershell.exe");
+ const probe=spawnSync(ps,["-NoProfile","-NonInteractive","-Command",'$v=(Get-Item -LiteralPath $env:TRUSTFLOW_BROWSER_FILE).VersionInfo; Write-Output ($v.ProductName+" "+$v.ProductVersion)'],
+  {env:{...process.env,TRUSTFLOW_BROWSER_FILE:browser},encoding:"utf8",windowsHide:true,timeout:20000});
+ return probe.status===0?probe.stdout.trim():"";
+}
 export function renderedFixture(html,view){
  if(typeof html!=="string"||html.length>cap||!["issue","project"].includes(view))return false;
  const root=html.indexOf('<div id="root">');
@@ -36,8 +42,22 @@ export async function browserSmoke(browser){
  if(typeof browser!=="string"||!path.isAbsolute(browser)||browser.length>1024||!lstatSync(browser).isFile()&&!lstatSync(browser).isSymbolicLink())throw Error("LOCAL_BROWSER_PATH_INVALID");
  // A slow runner may delay even the read-only executable version probe.
  // Keep an explicit bounded timeout; any failure still fails the job.
- const version=execute(browser,["--version"],20000).trim();
+ // GUI browsers on Windows may open the default profile for --version.
+ const version=process.platform==="win32"?windowsBrowserVersion(browser):execute(browser,["--version"],20000).trim();
  if(!/^(?:Google Chrome|Chromium|Microsoft Edge)\b/.test(version)||version.length>200)throw Error("LOCAL_BROWSER_VERSION_UNKNOWN");
+ if(process.platform==="win32"){
+  // The Windows GUI launcher may re-exec without forwarding --dump-dom stdout.
+  const {browserInteraction}=await import("./preview-browser-interaction.mjs");
+  const evidence=[];
+  const actual=await browserInteraction(browser,{initialSmoke(view,width,height,html,png){
+   if(!renderedFixture(html,view))throw Error("LOCAL_BROWSER_REACT_ROOT_NOT_RENDERED");
+   const size=pngSize(png);
+   if(size.width!==width||size.height!==height)throw Error("LOCAL_BROWSER_VIEWPORT_MISMATCH");
+   evidence.push({view,width,height,dpr:1,png_sha256:createHash("sha256").update(png).digest("hex"),dom:"RENDERED_ROOT_OBSERVED",scope:"EXPLORATORY_SYNTHETIC_INITIAL_STATE_ONLY"});
+  }});
+  if(evidence.length!==2||!actual?.product)throw Error("LOCAL_BROWSER_SMOKE_INCOMPLETE");
+  return {ok:true,browser:version,product:actual.product,scenario:"changed",evidence,process_failures:[],reference_comparison:"NOT_RUN",live_forge:"NOT_RUN",interaction:"NOT_RUN",visual_review:"NOT_RUN",screenshot_retention:"TEMPORARY_DELETED"};
+ }
  const target=await exportPreview("changed"),profile=await mkdtemp(path.join(tmpdir(),"hae-browser-profile-"));
  const evidence=[],processFailures=[];
  async function isolatedLaunch(flags,phase,url){
@@ -52,7 +72,7 @@ export async function browserSmoke(browser){
   for(const view of ["issue","project"]){
    const width=view==="issue"?420:1280,height=view==="issue"?900:960;
    const url=pathToFileURL(path.join(target,view,"index.html")).href;
-   const flags=["--headless","--disable-gpu","--disable-background-networking","--disable-component-update","--disable-default-apps","--disable-extensions","--disable-sync","--no-first-run","--no-default-browser-check","--host-resolver-rules=MAP * ~NOTFOUND","--force-device-scale-factor=1","--window-size="+width+","+height,"--virtual-time-budget=3000"];
+   const flags=["--headless=new","--disable-gpu","--disable-background-networking","--disable-component-update","--disable-default-apps","--disable-extensions","--disable-sync","--no-first-run","--no-default-browser-check","--host-resolver-rules=MAP * ~NOTFOUND","--force-device-scale-factor=1","--window-size="+width+","+height,"--virtual-time-budget=3000"];
    const html=await isolatedLaunch(flags,"--dump-dom",url);
    if(!renderedFixture(html,view))throw Error("LOCAL_BROWSER_REACT_ROOT_NOT_RENDERED");
    const screenshot=path.join(profile,view+".png");
@@ -69,4 +89,4 @@ async function main(args){
  try{console.log("CG_LOCAL_BROWSER_SMOKE:"+JSON.stringify(await browserSmoke(args[1])));return 0}
  catch(e){console.error("CG_LOCAL_BROWSER_SMOKE_FAILED:"+(/^[A-Z_]+$/.test(e?.message??"")?e.message:"UNKNOWN"));return 1}
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))main(process.argv.slice(2)).then(code=>{process.exitCode=code});
+if(import.meta.main??(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)))main(process.argv.slice(2)).then(code=>{process.exitCode=code});

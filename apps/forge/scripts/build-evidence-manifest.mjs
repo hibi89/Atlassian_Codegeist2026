@@ -65,6 +65,6 @@ function main(args){
   console.log("BUILD_EVIDENCE_VERIFY="+JSON.stringify({...r,manifest_sha256:actualDigest,external_digest_match:args[5]===undefined?"NOT_CHECKED":"MATCH"}));
  }
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+if(import.meta.main??(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))){
  try{main(process.argv.slice(2))}catch(e){console.error(typeof e?.message==="string"&&/^[A-Z0-9_]+$/.test(e.message)?e.message:"BUILD_EVIDENCE_UNKNOWN");process.exitCode=1}
 }

@@ -14,8 +14,11 @@ function createReplay(f,intentPreview){
  const invoke=async(operation,payload={})=>{
   if(operation==="getPanelContext")return structuredClone(f.context);
   if(operation==="getSafetySettings")return f.judgeRecovery?{ok:true,environment:"DISABLED"}:structuredClone(f.safety);
-  if(operation==="judgeAvailability"&&f.judgeRecovery)return {ok:true,enabled:true};
+  if(operation==="judgeAvailability"&&f.judgeRecovery)return {ok:true,enabled:true,selfService:!!f.campaign};
   if(operation==="judgeControl"&&f.judgeRecovery){
+   if(f.campaign&&payload.operation==="challenge")return {ok:true,challenge:"a".repeat(64),day:1};
+   if(f.campaign&&payload.operation==="start"&&/^[a-f0-9]{64}$/.test(payload.args.proof)&&!payload.args.code)throw Error("lost response");
+   if(f.campaign&&payload.operation==="resume")return {ok:false,code:"JUDGE_SESSION_NOT_CURRENT"};
    // Test-only bridge fault injection. No enrollment is authorized or
    // persisted; inspect returns unknown even for the exact synthetic hint.
    if(payload.operation==="enroll"&&payload.args?.grant?.nonce==="a".repeat(64)){
@@ -51,10 +54,11 @@ export function previewBridge(fixture){
   builder.onLoad({filter:/.*/,namespace:"local-fixture"},()=>({contents:code,loader:"js",resolveDir:ui}));
  }};
 }
-export async function buildPreview(scenario,view,{judgeRecovery=false}={}){
+export async function buildPreview(scenario,view,{judgeRecovery=false,campaign=false}={}){
  if(!previewCases.includes(scenario)||!["issue","project"].includes(view))throw Error("LOCAL_PREVIEW_ARGS_INVALID");
  const f=await createPreviewFixture(scenario);
  if(judgeRecovery===true&&scenario==="stable"&&view==="issue")f.judgeRecovery=true;
+ if(campaign&&f.judgeRecovery)f.campaign=true;
  const result=await build({absWorkingDir:root,entryPoints:[path.join(ui,view==="issue"?"main.tsx":"project.tsx")],outfile:path.join(root,"app.js"),write:false,bundle:true,format:"iife",platform:"browser",target:"es2022",jsx:"automatic",metafile:true,legalComments:"linked",define:{"process.env.NODE_ENV":'"production"'},plugins:[previewBridge(f)]});
  if(!Object.keys(result.metafile.inputs).some(p=>p==="local-fixture:bridge")||Object.keys(result.metafile.inputs).some(p=>p.replaceAll("\\","/").includes("node_modules/@forge/bridge/"))||Object.values(result.metafile.outputs).some(o=>o.imports.some(i=>i.external)))throw Error("LOCAL_PREVIEW_BRIDGE_ISOLATION_FAILED");
  const outputs=new Map(result.outputFiles.map(o=>[path.basename(o.path),o.contents]));
@@ -77,4 +81,4 @@ async function main(args){
  try{console.log("LOCAL_PREVIEW_DIRECTORY="+await exportPreview(args[0]));console.log("BROWSER_CAPTURE=NOT_RUN; LIVE_FORGE=NOT_RUN; VISUAL_REFERENCE=NOT_SELECTED");return 0;}
  catch{console.error("LOCAL_PREVIEW_BUILD_FAILED");return 1;}
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))main(process.argv.slice(2)).then(code=>{process.exitCode=code});
+if(import.meta.main??(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)))main(process.argv.slice(2)).then(code=>{process.exitCode=code});

@@ -30,15 +30,16 @@ async function connect(url){
   });
  }};
 }
-export async function browserInteraction(browser,{captureDir=null}={}){
+export async function browserInteraction(browser,{captureDir=null,initialSmoke=null}={}){
  if(typeof browser!=="string"||!path.isAbsolute(browser)||browser.length>1024)throw Error("INTERACTION_BROWSER_PATH_INVALID");
  const profile=await mkdtemp(path.join(tmpdir(),"hae-ui-interaction-")),dirs=[];
- const child=spawn(browser,["--headless","--disable-gpu","--disable-background-networking","--disable-component-update","--disable-default-apps","--disable-extensions","--disable-sync","--no-first-run","--no-default-browser-check","--host-resolver-rules=MAP * ~NOTFOUND","--remote-debugging-address=127.0.0.1","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore",windowsHide:true});
+ const child=spawn(browser,["--headless=new","--disable-gpu","--disable-background-networking","--disable-component-update","--disable-default-apps","--disable-extensions","--disable-sync","--no-first-run","--no-default-browser-check","--host-resolver-rules=MAP * ~NOTFOUND","--remote-debugging-address=127.0.0.1","--remote-debugging-port=0","--user-data-dir="+profile,"about:blank"],{stdio:"ignore",windowsHide:true});
  let connection,spawnFailed=false;child.on("error",()=>{spawnFailed=true});
  const cases=[],captures=[];
  if(captureDir!==null&&(!path.isAbsolute(captureDir)||captureDir.length>1024))throw Error("INTERACTION_CAPTURE_PATH_INVALID");
  try{
-  const port=await until(async()=>{if(spawnFailed||child.exitCode!==null)throw Error("INTERACTION_BROWSER_EXITED");try{const raw=await readFile(path.join(profile,"DevToolsActivePort"),"utf8"),p=raw.split("\n")[0];return /^[0-9]{1,5}$/.test(p)&&+p>0&&+p<65536?p:null}catch{return null}},"INTERACTION_PORT_NOT_READY");
+  const port=await until(async()=>{// Windows Edge may relaunch itself with this private profile and exit zero.
+  if(spawnFailed||child.signalCode!==null||(child.exitCode!==null&&child.exitCode!==0)){console.error("Browser startup failed",child.exitCode,child.signalCode);throw Error("INTERACTION_BROWSER_EXITED")}try{const raw=await readFile(path.join(profile,"DevToolsActivePort"),"utf8"),p=raw.split("\n")[0];return /^[0-9]{1,5}$/.test(p)&&+p>0&&+p<65536?p:null}catch{return null}},"INTERACTION_PORT_NOT_READY");
   const list=await (await fetch("http://127.0.0.1:"+port+"/json/list",{signal:AbortSignal.timeout(5000),redirect:"error"})).json();
   const page=list.find(x=>x.type==="page"&&x.url==="about:blank");
   connection=await connect(page?.webSocketDebuggerUrl?.replace("ws://localhost:","ws://127.0.0.1:")??"");
@@ -84,6 +85,16 @@ export async function browserInteraction(browser,{captureDir=null}={}){
   async function noOverflow(){
    if(!await ev("document.documentElement.scrollWidth<=window.innerWidth+2"))throw Error("INTERACTION_PAGE_OVERFLOW");
   }
+  if(initialSmoke){
+   const dir=await exportPreview("changed");dirs.push(dir);
+   for(const [view,width,height] of [["issue",420,900],["project",1280,960]]){
+    await navigate(dir,view,width,height);
+    const html=await ev("document.documentElement.outerHTML");
+    const png=await c("Page.captureScreenshot",{format:"png",captureBeyondViewport:false,fromSurface:true});
+    initialSmoke(view,width,height,html,Buffer.from(png.data,"base64"));
+   }
+   return await c("Browser.getVersion");
+  }
   if(captureDir)await mkdir(captureDir,{recursive:false});
   async function capture(scenario,view,width,height,selector,suffix=""){
    if(!captureDir)return;
@@ -108,6 +119,7 @@ export async function browserInteraction(browser,{captureDir=null}={}){
    const scrollTarget=selector===".trustflow-draft"&&width<1000?".trustflow-proof":selector;
    if(selector===".issue-shell"||selector===".shell")await ev("window.scrollTo(0,0)");
    else await ev("document.querySelector("+JSON.stringify(scrollTarget)+").scrollIntoView({block:'start',behavior:'instant'})");
+   if(scenario==="judge-window")await ev("window.scrollBy(0,-95)");
    await ev("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))");
    await noOverflow();
    const metrics=await ev(`(()=>{const rect=s=>{const el=document.querySelector(s);if(!el)return null;const b=el.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),width:Math.round(b.width),height:Math.round(b.height),scrollWidth:el.scrollWidth}};const grid=document.querySelector('.trustflow-draft-grid');return {viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,scrollWidth:document.documentElement.scrollWidth,columns:grid?getComputedStyle(grid).gridTemplateColumns:null,plan:rect('.trustflow-plan'),proof:rect('.trustflow-proof'),evidence:rect('.trustflow-evidence'),graph:rect('.trustflow-proof .graph-scroll'),theme:getComputedStyle(document.documentElement).colorScheme}})()`);
@@ -282,10 +294,28 @@ export async function browserInteraction(browser,{captureDir=null}={}){
   if(!await ev("Boolean(document.querySelector('#judge-nonce'))&&document.querySelector('#judge-nonce').value==="+JSON.stringify(lookup)))throw Error("INTERACTION_JUDGE_REFERENCE_LOST");
   await noOverflow();
   cases.push({scenario:"judge-recovery",view:"issue",checks:["LOST_RESPONSE_VISIBLE","EXACT_NONCE_RETAINED","GRANT_CLEARED","EXPLICIT_VERIFY_NO_ACTIVATION","NO_PAGE_OVERFLOW"]});
+  const campaignDir=await exportPreview("stable",{judgeRecovery:true,campaign:true});dirs.push(campaignDir);
+  await navigate(campaignDir,"issue",360,900);
+  await until(()=>ev("Boolean(document.querySelector('#judge-code'))"),"CAMPAIGN_MISSING");
+  await noOverflow();
+  if(await ev("Boolean(document.querySelector('.issue-context'))"))throw Error("CAMPAIGN_PREMATURE_WORKBENCH");
+  await capture("judge-window","issue",360,900,judgeSection);
+  for(const [action,message] of [["Start today's review","Session outcome unknown"],["Resume today's review","JUDGE_SESSION_NOT_CURRENT"]]){
+   await ev("document.querySelector('#judge-code').focus()");
+   await c("Input.insertText",{text:"b".repeat(64)});
+   await activate(action);
+   await waitText(judgeSection,message,"CAMPAIGN_RESPONSE_MISSING");
+   if(await ev("document.querySelector('#judge-code').value"))throw Error("CAMPAIGN_CODE_RETAINED");
+   await noOverflow();
+  }
+  cases.push({scenario:"judge-window",view:"issue",checks:["LOST_RESPONSE","RESUME_DENIED","CODE_CLEARED","360PX_NO_PAGE_OVERFLOW"]});
   if(captureDir)await writeFile(path.join(captureDir,"manifest.json"),JSON.stringify({scope:"LOCAL_SYNTHETIC_REPLAY_ONLY",source_sha:process.env.GITHUB_SHA??null,browser:await c("Browser.getVersion"),captures,reference_comparison:"NOT_RUN",live_forge:"NOT_RUN",independent_ux:"NOT_RUN"},null,2),{flag:"wx"});
   return {ok:true,scope:"LOCAL_SYNTHETIC_REPLAY_INTERACTIONS_ONLY",cases,captures:captures.map(x=>({file:x.file,sha256:x.sha256,metrics:x.metrics})),live_forge:"NOT_RUN",reference_comparison:"NOT_RUN",independent_ux:"NOT_RUN"};
  }finally{
-  connection?.close();child.kill();
+  // Close only the browser attached through our newly created private profile.
+  if(connection)await connection.call("Browser.close").catch(()=>{});
+  connection?.close();
+  if(child.exitCode===null&&child.signalCode===null&&!connection)child.kill();
   await until(()=>spawnFailed||child.exitCode!==null||child.signalCode!==null,"INTERACTION_BROWSER_CLEANUP",5000).catch(()=>child.kill("SIGKILL"));
   for(const dir of dirs)await rm(dir,{recursive:true,force:true});
   await rm(profile,{recursive:true,force:true,maxRetries:3,retryDelay:100});
@@ -296,4 +326,4 @@ async function main(args){
  try{console.log("CG_LOCAL_BROWSER_INTERACTION:"+JSON.stringify(await browserInteraction(args[1],{captureDir:args[3]??null})));return 0}
  catch(e){console.error("CG_LOCAL_BROWSER_INTERACTION_FAILED:"+(/^[A-Z_]+$/.test(e?.message??"")?e.message:"UNKNOWN"));return 1}
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))main(process.argv.slice(2)).then(code=>{process.exitCode=code});
+if(import.meta.main??(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)))main(process.argv.slice(2)).then(code=>{process.exitCode=code});

@@ -44,6 +44,8 @@ export function requestStage(kind,request,result,deadline,unresolvedId=""){
  if(kind==="comment"&&unresolvedId)return {label:"Reconciliation required",tone:"danger"};
  if(kind==="report"&&unresolvedId)return {label:"Receipt review required",tone:"warning"};
  if(!requestMatches(request,result))return {label:"Current request status not established",tone:"neutral"};
+ if(kind==="comment"&&result.ok===false&&!result.status&&result.code==="WRITE_REVIEW_STALE_OR_UNKNOWN")
+  return {label:"This attempt stopped before sending. Recheck the saved review and request a new approval.",tone:"warning"};
  const s=result.status;
  if(result.ok===true&&s===(kind==="comment"?"AWAITING_COMMENT_APPROVAL":"AWAITING_READ_ONLY_APPROVAL"))return {label:deadline?.ready?"Awaiting explicit approval":"Approval window unavailable or expired",tone:"warning"};
  if(result.ok===true&&s===(kind==="comment"?"COMMENT_APPROVED":"READ_ONLY_APPROVED"))return {label:deadline?.ready?"Approved · not executed":"Approval window unavailable or expired",tone:"warning"};

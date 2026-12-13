@@ -123,4 +123,4 @@ export function main(args){
   return 0;
  }catch(e){console.error("LOCAL_PREFLIGHT_FAILED="+(typeof e?.message==="string"&&/^[A-Z0-9_]+$/.test(e.message)?e.message:"LOCAL_CHECK_UNKNOWN"));return 1;}
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=main(process.argv.slice(2));
+if(import.meta.main??(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)))process.exitCode=main(process.argv.slice(2));

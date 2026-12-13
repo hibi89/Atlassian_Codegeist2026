@@ -69,7 +69,8 @@ export function createCommentService({store,clock,digest,preview,development,non
   const p=actor(context);if(!p||!hex(id))return denyWrite("WRITE_CONTEXT_DENIED");
   try{
    const plan=await load(p,id);if(!plan)return denyWrite("WRITE_REQUEST_UNAVAILABLE");
-   const c=await current(p,context,plan,id);if(!c.ok)return c;
+   const c=await current(p,context,plan,id);
+   if(!c.ok)return c.code==="WRITE_REVIEW_STALE_OR_UNKNOWN"?{...c,request_id:id}:c;
    if(!canDispatch())return denyWrite("WRITE_INVOCATION_TIME_BUDGET");
    const broker=createApprovalBroker(store,clock),a=await broker.consume(p,id,c.binding);if(!a.ok)return a;
    // Re-read authoritative evidence and permission again at actual executor boundary.

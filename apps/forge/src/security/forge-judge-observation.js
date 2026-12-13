@@ -1,5 +1,6 @@
 // Server-only judge observation adapter. No client-supplied identity.
 // All reads are asUser, fixed Jira paths, metadata only, no new scope or write.
+import {syntheticIssue} from "./judge-fixture.js";
 import apiModule,{route,getAppContext} from "@forge/api";
 import {resolveForgeApi} from "../forge-interop.js";
 import {issueHint} from "../security-context.js";
@@ -20,7 +21,7 @@ function permission(value,key){
  const item=value?.permissions?.[key];
  return item?.key===key&&item.type==="PROJECT"&&typeof item.havePermission==="boolean"?item.havePermission:null;
 }
-export async function readJudgeObservation(context,{getContext,readIssue,readProjectPermissions,readIssuePermissions,clock=Date.now}){
+export async function readJudgeObservation(context,{campaign=false,getContext,readIssue,readProjectPermissions,readIssuePermissions,clock=Date.now}){
  try{
   const hint=issueHint(context),started=clock();
   if(!hint.ok||!site(context.installContext)||!Number.isSafeInteger(started))return null;
@@ -29,6 +30,7 @@ export async function readJudgeObservation(context,{getContext,readIssue,readPro
   if(context.environmentId!==undefined&&context.environmentId!==env.split("/").at(-1))return null;
   const issue=await boundedJson(await readIssue(hint.key));
   if(!issue||issue.key!==hint.key||!id(issue.id)||!id(issue.fields?.project?.id))return null;
+  if(campaign&&!syntheticIssue(issue,"HTF-2"))return null;
   const project_id=issue.fields.project.id,issue_id=issue.id;
   if(context.extension?.issue?.id!==undefined&&String(context.extension.issue.id)!==issue_id)return null;
   if(context.extension?.project?.id!==undefined&&String(context.extension.project.id)!==project_id)return null;
@@ -39,18 +41,19 @@ export async function readJudgeObservation(context,{getContext,readIssue,readPro
   ]);
   const administer_projects=permission(project,"ADMINISTER_PROJECTS"),projectBrowse=permission(project,"BROWSE_PROJECTS"),issueBrowse=permission(scoped,"BROWSE_PROJECTS");
   const finished=clock();
+  if(campaign&&administer_projects!==true)return null;
   if([administer_projects,projectBrowse,issueBrowse].some(x=>x===null)||!Number.isSafeInteger(finished)||finished<started||finished-started>5000)return null;
   return {environment_type:runtime.environmentType,app_ari:app,environment_ari:env,installation_ari:installation,install_context:context.installContext,account_id:context.accountId,project_id,issue_id,administer_projects,browse_projects:projectBrowse&&issueBrowse,issue_access:true,observed_at:started};
  }catch{return null}
 }
 // Only the server judge resolver constructs this adapter.
 // It accepts the server resolver context, never a bridge-supplied context.
-export function isolatedForgeJudgeObserver(context){
+export function isolatedForgeJudgeObserver(context,campaign=false){
  const api=resolveForgeApi(apiModule);
  const opts={method:"GET",headers:{Accept:"application/json"}};
  return ()=>readJudgeObservation(context,{
-  getContext:getAppContext,
-  readIssue:key=>api.asUser().requestJira(route`/rest/api/3/issue/${key}?fields=project`,opts),
+  campaign,getContext:getAppContext,
+  readIssue:key=>campaign?api.asUser().requestJira(route`/rest/api/3/issue/${key}?fields=project,summary,labels`,opts):api.asUser().requestJira(route`/rest/api/3/issue/${key}?fields=project`,opts),
   readProjectPermissions:projectId=>api.asUser().requestJira(route`/rest/api/3/mypermissions?projectId=${projectId}&permissions=ADMINISTER_PROJECTS,BROWSE_PROJECTS`,opts),
   readIssuePermissions:issueId=>api.asUser().requestJira(route`/rest/api/3/mypermissions?issueId=${issueId}&permissions=BROWSE_PROJECTS`,opts)
  });
