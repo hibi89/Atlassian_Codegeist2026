@@ -1,5 +1,12 @@
 # Handoff — Codegeist 2026 (2026-11-24 KST)
 
+## 2026-12-13 KST — Development 3.6.0 and self-service candidate
+
+Application source `ae80ba1dfa089459329939d2187a47fd0ce29316`. [Verification and independent review](docs/submission/DEVELOPMENT_360_20261213.md) · [English testing guide](docs/submission/JUDGE_SELF_SERVICE_20261213.md). CG-SWU-24/25/26, CG-19/20/21/22/23. P1 28/28 candidates. Current P2 evidence assessment 2 PASS, 11 PARTIAL, 2 NOT_RUN. Weighted rates UNASSESSED. Historical ledger snapshots remain intact. RELEASE HOLD.
+
+Use the new private-code design for judging. Owner coordination was rejected. Latest KVS check on December 13 showed 16/24 used and no comment marker. Check again before a fresh A/B POLICY_REVIEW and exact-text owner-approved write. Never post from C. Verify ambiguous outcomes first. No production secrets or installation link exist. Resolve billing, final rights, independent clean-site testing, real footage, publication and submission approvals. Do not repeat the label change or install upgrade.
+
+
 ## 2026-12-10 KST — continue from Development 3.5.0
 
 - `d141982b05ff872c83b2a981e2ec04bed8afdc05` is the exact notice build and is on the existing Development installation. Reuse the preceding A/B/C evidence and the current report-recovery proof. Browser and resolver code hashes matched 3.4.0. Verify the 13/24 quota observation and comment-attempt marker before the next live action. [Windows, CI and upload archive evidence](docs/submission/WHITETIGER_LIVE_DEVELOPMENT_20261210.md#development-350-notice-build).

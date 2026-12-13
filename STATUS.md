@@ -1,5 +1,12 @@
 # STATUS — Codegeist 2026
 
+## 2026-12-13 KST — Development 3.6.0 and self-service candidate
+
+Application source `ae80ba1dfa089459329939d2187a47fd0ce29316`. [Verification and independent review](docs/submission/DEVELOPMENT_360_20261213.md) · [English testing guide](docs/submission/JUDGE_SELF_SERVICE_20261213.md). CG-SWU-24/25/26, CG-19/20/21/22/23. P1 28/28 candidates. Current P2 evidence assessment 2 PASS, 11 PARTIAL, 2 NOT_RUN. Weighted rates UNASSESSED. Historical ledger snapshots remain intact. RELEASE HOLD.
+
+Windows 214/214, Chrome and Edge seven cases each, lint zero errors and one existing warning, three successful CI runs. Development 3.5.0 blocked an obsolete approval before expiry. Development 3.6.0 B preview and C receipt recovery matched. The new production-only judge path remains off. Candidate A/B reviews are not final release acceptance.
+
+
 ## 2026-12-10 KST — Development 3.5.0 distribution notices and report recovery
 
 - Code `d141982b05ff872c83b2a981e2ec04bed8afdc05` packages notices for the nine traced dependencies in each Custom UI bundle and the eight packages observed in the Forge backend source map. Windows Node 22.23.5 passed 125 smoke, 76 regression and 5 submission checks. Forge lint reported zero errors and one existing egress warning. Exact-source GitHub CI passed. [Forge build](https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/48499327215).

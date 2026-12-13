@@ -1,5 +1,12 @@
 # Exact-source live acceptance & judge access packet — 2026-12-03 KST
 
+## 2026-12-13 KST — Development 3.6.0 and self-service candidate
+
+Application source `ae80ba1dfa089459329939d2187a47fd0ce29316`. [Verification and independent review](DEVELOPMENT_360_20261213.md) · [English testing guide](JUDGE_SELF_SERVICE_20261213.md). CG-SWU-24/25/26, CG-19/20/21/22/23. P1 28/28 candidates. Current P2 evidence assessment 2 PASS, 11 PARTIAL, 2 NOT_RUN. Weighted rates UNASSESSED. Historical ledger snapshots remain intact. RELEASE HOLD.
+
+The former enrollment-by-contact steps below are historical. Use the new judge guide for self-service. Preserve the exact Development approval and evidence requirements.
+
+
 Status: PREPARED / NOT_RUN. Current code evidence 2514f19bfbfc019e8c4201d71089b78cf5973687, Actions [47048967677](https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/47048967677), successful retry job 144056122178. No actual app configuration, site edits, key issuance, deployment, paid use, sharing or submission performed. Existing owner approvals and scope boundaries remain controlling; explicit production/distribution GO still required.
 
 ## 1. Critical scheduling blocker — judge availability

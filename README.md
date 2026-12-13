@@ -1,5 +1,12 @@
 # HAE TrustFlow for Atlassian — Codegeist 2026
 
+## 2026-12-13 KST — Development 3.6.0 and self-service candidate
+
+Application source `ae80ba1dfa089459329939d2187a47fd0ce29316`. [Verification and independent review](docs/submission/DEVELOPMENT_360_20261213.md) · [English testing guide](docs/submission/JUDGE_SELF_SERVICE_20261213.md). CG-SWU-24/25/26, CG-19/20/21/22/23. P1 28/28 candidates. Current P2 evidence assessment 2 PASS, 11 PARTIAL, 2 NOT_RUN. Weighted rates UNASSESSED. Historical ledger snapshots remain intact. RELEASE HOLD.
+
+HAE TrustFlow helps Jira teams see which decisions need a new review after evidence changes. Trace claims, inspect their dependencies and approve a bounded action or generate a read-only report. The dated snapshots below describe earlier builds.
+
+
 **Status (2026-11-24):** P0 owner-locked v2; P1 25/25 candidates; P2 1/15 PASS, 11 PARTIAL, 3 NOT_RUN; release & Devpost SUBMISSION HOLD. See STATUS.md for exact evidence.
 **Repository:** https://github.com/hibi89/Atlassian_Codegeist2026
 **Deadline:** 2026-12-22 12:00 PST = 2026-12-23 05:00 KST.

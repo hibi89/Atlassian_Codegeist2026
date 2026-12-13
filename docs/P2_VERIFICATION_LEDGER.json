@@ -617,6 +617,294 @@
     ]
   },
   "current_candidate": {
+    "date_kst": "2026-12-13",
+    "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+    "p1_candidates": 28,
+    "p1_total": 28,
+    "p2_total": 15,
+    "p2_pass": 2,
+    "p2_partial": 11,
+    "p2_not_run": 2,
+    "weighted_implementation": "UNASSESSED",
+    "weighted_verification": "UNASSESSED",
+    "records": [
+      {
+        "gate_id": "P2-01",
+        "req_ids": [
+          "CG-01",
+          "CG-19"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PASS",
+        "observed": "Exact Windows Node 22.23.5 preflight and UI builds, both CI builds, Forge lint (0 errors, one existing egress warning), Development deployment and installation 3.6.0 confirmed.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-01",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-02",
+        "req_ids": [
+          "CG-01",
+          "CG-19",
+          "CG-20"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "NOT_RUN",
+        "observed": "Self-service candidate is disabled. Production, sharing, real link and independent installation not exercised.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-02",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-03",
+        "req_ids": [
+          "CG-03",
+          "CG-14"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "Development 3.6.0 B preview and C report on Jira plus configured Confluence metadata observed. Denied scopes, pagination and tenant matrix still require live testing.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-03",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-04",
+        "req_ids": [
+          "CG-02",
+          "CG-04",
+          "CG-05",
+          "CG-17"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PASS",
+        "observed": "Existing intent and IR gate retained after native regression, including malformed plans, cycles and input denial. No change to the planner.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-04",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-05",
+        "req_ids": [
+          "CG-03",
+          "CG-04",
+          "CG-21",
+          "CG-22"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "Local denied, changed and conflicting evidence scenarios. Live Development 3.5.0 detected changed source. Clean-site comparison pending.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-05",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-06",
+        "req_ids": [
+          "CG-06",
+          "CG-07",
+          "CG-12",
+          "CG-21",
+          "CG-22"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "Scoped campaign negative tests and independent static recheck. Real identity, KVS races, permission changes and abuse resistance remain open.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-06",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-07",
+        "req_ids": [
+          "CG-07",
+          "CG-08",
+          "CG-09",
+          "CG-22"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "Development 3.5.0 blocked the superseded approval before expiry. No fresh comment/readback on this candidate. Reconciliation alone returned unknown.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-07",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-08",
+        "req_ids": [
+          "CG-09",
+          "CG-10",
+          "CG-18",
+          "CG-21"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "Development 3.6.0 report receipt recovered with identical digest. Local bounded state tests pass. No cross-day campaign recovery claim.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-08",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-09",
+        "req_ids": [
+          "CG-06",
+          "CG-12",
+          "CG-22"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "Approval interlock observed on 3.5.0, scoped dispatch regression on candidate. No live judge authority.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-09",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-10",
+        "req_ids": [
+          "CG-13",
+          "CG-17"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "External AI stayed off. Native privacy and quota cases passed. Provider, secret-storage operations and live boundary audit incomplete.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-10",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-11",
+        "req_ids": [
+          "CG-11"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "Two Windows browsers, seven synthetic scenarios each and 22 verified captures. B candidate review. Live screen reader and clean judge flow pending.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-11",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-12",
+        "req_ids": [
+          "CG-04",
+          "CG-19",
+          "CG-21",
+          "CG-22"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "Windows 125 smoke, 84 regression and five submission tests passed. No controlled live performance baseline.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-12",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-13",
+        "req_ids": [
+          "CG-11",
+          "CG-12",
+          "CG-19"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "Separate candidate reviewers A and B reviewed 18c3daf and rechecked ae80ba. A residual recovery risks remain. Formal final independent release audit NOT_RUN.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "Candidate reviews A and B, final sign-off NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-13",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-14",
+        "req_ids": [
+          "CG-01",
+          "CG-20"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "NOT_RUN",
+        "observed": "No public video, production judge link or independent site test. English guide prepared.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-14",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      },
+      {
+        "gate_id": "P2-15",
+        "req_ids": [
+          "CG-12",
+          "CG-13",
+          "CG-20"
+        ],
+        "source_sha": "ae80ba1dfa089459329939d2187a47fd0ce29316",
+        "status": "PARTIAL",
+        "observed": "Upload and notices verified. Forecast zero, account warning unresolved. Rights, operational approval and hosting continuity remain open.",
+        "env": "Windows Node 22.23.5, GitHub Actions, scoped Development observations as specified",
+        "actor": "Codex candidate verification",
+        "independent_reviewer": "NOT_RUN",
+        "test_command_or_url": "https://github.com/hibi89/Atlassian_Codegeist2026/actions/runs/49106158612",
+        "artifact_ref": "docs/submission/DEVELOPMENT_360_20261213.md",
+        "expected": "docs/ACCEPTANCE_MATRIX.md P2-15",
+        "approval_ref": "Existing Development only. Synthetic label change and restoration. No production or fresh comment approval."
+      }
+    ],
+    "run_id": 49106158612,
+    "job_id": 151055127712,
+    "history_preserved": "Historical baseline 2/10/3 and wave1 exact-source 1/11/3 preserved. No new full live gate acceptance."
+  },
+  "previous_candidate_20261203": {
     "date_kst": "2026-12-03",
     "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
     "p1_candidates": 28,
