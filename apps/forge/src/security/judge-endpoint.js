@@ -49,7 +49,7 @@ function validPayload(operation,payload){
 // key, storage, clock, context, permissions or operation outside this allowlist.
 // The runtime shares the installation daily cap with business
 // operations and perform current enrollment/rights checks before each effect.
-export function createIsolatedJudgeEndpoint({enabled=false,publicKey,kvs,observe,clock=Date.now}={}){
+export function createIsolatedJudgeEndpoint({enabled=false,campaign=null,publicKey,kvs,observe,clock=Date.now}={}){
  const ready=enabled===true&&validKey(publicKey)&&typeof kvs?.get==="function"&&typeof kvs?.set==="function"&&typeof observe==="function";
  return async function handle(operation,payload){
   if(!ready)return denied("JUDGE_ENDPOINT_DISABLED");
@@ -58,7 +58,7 @@ export function createIsolatedJudgeEndpoint({enabled=false,publicKey,kvs,observe
    // Copy the fully validated JSON contract before any asynchronous work.
    const input=JSON.parse(JSON.stringify(payload));
    const now=clock();
-   const admission=await reserveDailySlot(kvs,now,24,clock);
+   const admission=await reserveDailySlot(kvs,now,campaign&&operation!=="revoke"?20:24,clock);
    if(!admission.ok)return {...denied(admission.code),...(admission.retry_at?{retry_at:admission.retry_at}:{})};
    let observations=0;
    const boundedObserve=async()=>{if(++observations>3)throw Error("JUDGE_OBSERVATION_LIMIT");return observe()};

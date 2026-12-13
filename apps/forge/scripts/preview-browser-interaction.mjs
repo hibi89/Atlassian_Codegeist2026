@@ -298,6 +298,8 @@ export async function browserInteraction(browser,{captureDir=null,initialSmoke=n
   await navigate(campaignDir,"issue",360,900);
   await until(()=>ev("Boolean(document.querySelector('#judge-code'))"),"CAMPAIGN_MISSING");
   await noOverflow();
+  await waitText("body","Judge sign-in","CAMPAIGN_SIGNIN_MISSING");
+  await waitText(judgeSection,"64 characters","CAMPAIGN_FORMAT_MISSING");
   if(await ev("Boolean(document.querySelector('.issue-context'))"))throw Error("CAMPAIGN_PREMATURE_WORKBENCH");
   await capture("judge-window","issue",360,900,judgeSection);
   for(const [action,message] of [["Start today's review","Session outcome unknown"],["Resume today's review","JUDGE_SESSION_NOT_CURRENT"]]){

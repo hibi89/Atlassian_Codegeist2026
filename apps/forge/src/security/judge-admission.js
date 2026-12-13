@@ -24,7 +24,7 @@ export function judgeMonotonicClock(clock){
 export function judgeBinding(observation,now,{admin=false}={}){
  if(!Number.isSafeInteger(now)||!Number.isSafeInteger(observation?.observed_at)||observation.observed_at>now||now-observation.observed_at>MAX_OBSERVATION||observation.environment_type!=="PRODUCTION"||![observation.app_ari,observation.environment_ari,observation.installation_ari,observation.install_context,observation.account_id].every(ascii)||!id(observation.project_id)||!id(observation.issue_id)||observation.browse_projects!==true||observation.issue_access!==true||(admin&&observation.administer_projects!==true))return null;
  if(!observation.app_ari.startsWith("ari:")||!observation.environment_ari.startsWith("ari:")||!observation.installation_ari.startsWith("ari:")||!/^ari:cloud:jira::site\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(observation.install_context))return null;
- const audience=hash(["hae.judge.audience.v1",observation.app_ari,observation.environment_ari,observation.installation_ari,observation.install_context]);
+ const audience=hash([observation.campaign===true?"hae.judge.codegeist2026.v1":"hae.judge.audience.v1",observation.app_ari,observation.environment_ari,observation.installation_ari,observation.install_context]);
  return {audience,actor_ref:hash(["hae.judge.actor.v1",audience,observation.account_id]),target_ref:hash(["hae.judge.target.v1",audience,observation.project_id,observation.issue_id])};
 }
 function validGrant(g){

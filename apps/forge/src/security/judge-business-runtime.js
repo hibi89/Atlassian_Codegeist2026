@@ -76,7 +76,7 @@ export function judgeBusinessStore(store,nonce,{clock=Date.now,expires=()=>0}={}
   }
  };
 }
-export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,clock:sourceClock=Date.now,context,makeStore,dispatch}={}){
+export function createJudgeBusinessRuntime({enabled=false,campaign=null,publicKey,kvs,observe,clock:sourceClock=Date.now,context,makeStore,dispatch}={}){
  const ready=judgeConfigReady(enabled,publicKey)&&typeof kvs?.get==="function"&&typeof kvs?.set==="function"&&typeof observe==="function"&&typeof makeStore==="function"&&typeof dispatch==="function";
  return async function run(nonce,operation,args){
   if(!ready)return denied("JUDGE_RUNTIME_DISABLED");
@@ -88,13 +88,15 @@ export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,
   try{
    const clock=judgeMonotonicClock(sourceClock);
    input=structuredClone(args);const physical=boundedJudgeKvs(kvs);
-   const slot=await reserveDailySlot(physical,clock(),24,clock);
+   if(campaign?.revoked.has(nonce))return denied("JUDGE_REVOKED_OR_UNKNOWN");
+   const recovery=["reconcileDemoComment","recoverSavedReport","revokeDemoComment","revokeReadOnlyReport"].includes(operation);
+   const slot=await reserveDailySlot(physical,clock(),campaign&&!recovery?20:24,clock);
    if(!slot.ok)return {...denied(slot.code),...(slot.retry_at?{retry_at:slot.retry_at}:{})};
    let identity=null,observations=0;
    const tracked=async()=>{
     if(++observations>12)throw Error("JUDGE_OBSERVATION_LIMIT");
     const o=await observe(),binding=judgeBinding(o,clock());
-    if(!binding||!id(o.issue_id)||!id(o.project_id)||o.account_id!==context.accountId||o.install_context!==context.installContext)return null;
+    if(!!campaign!==(o?.campaign===true)||!binding||!id(o.issue_id)||!id(o.project_id)||o.account_id!==context.accountId||o.install_context!==context.installContext)return null;
     const next={...binding,issue_id:o.issue_id,project_id:o.project_id};
     if(identity&&Object.keys(next).some(k=>identity[k]!==next[k]))return null;
     identity=next;return o;
@@ -109,6 +111,8 @@ export function createJudgeBusinessRuntime({enabled=false,publicKey,kvs,observe,
     expires=status.expires_at;return true;
    };
    if(!await checkAdmission())return denied("JUDGE_ENROLLMENT_NOT_CURRENT");
+   if(campaign&&["prepareDemoComment","prepareReadOnlyReport"].includes(operation)&&expires-clock()<=120000)
+    return denied("JUDGE_TOO_CLOSE_TO_EXPIRY");
    const target=Object.freeze({...identity});
    enteredDispatch=true;
    const result=await dispatch({operation,args:input,context,target,store:judgeBusinessStore(makeStore(physical,clock),nonce,{clock,expires:()=>expires}),checkAdmission,admitted:()=>expires>clock()});

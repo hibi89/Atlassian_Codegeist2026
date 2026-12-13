@@ -22,7 +22,7 @@ function config(context){
   const target=principal(context,digest)?.target==="HTF-2";
   const requested=["TRUSTFLOW_JUDGE_WINDOW","TRUSTFLOW_CAMPAIGN_PKCS8","TRUSTFLOW_INVITE_SHA256","TRUSTFLOW_JUDGE_REVOKED"].some(k=>Object.hasOwn(process.env,k));
   const campaign=requested&&production&&target?campaignConfig(process.env,publicKey):null;
-  return {campaign,enabled:(!requested||(!!campaign&&inWindow(Date.now())))&&production&&target&&judgeConfigReady(process.env.TRUSTFLOW_JUDGE_ENABLED==="true",publicKey),publicKey};
+  return {campaign,enabled:(requested?!!campaign&&inWindow(Date.now()):process.env.TRUSTFLOW_JUDGE_MODE==="manual")&&production&&target&&judgeConfigReady(process.env.TRUSTFLOW_JUDGE_ENABLED==="true",publicKey),publicKey};
  }catch{return {enabled:false}}
 }
 export function judgeAvailability(context){

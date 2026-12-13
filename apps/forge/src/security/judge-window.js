@@ -32,9 +32,11 @@ export async function openCampaign({config,kvs,observe,clock=Date.now},operation
  try{
   const tick=judgeMonotonicClock(clock),at=tick(),epoch=Math.floor(at/day);
   if(!inWindow(at)||(operation!=="challenge"&&input.day!==epoch))return deny("JUDGE_WINDOW_CLOSED_OR_DATE_CHANGED");
-  const slot=await reserveDailySlot(kvs,at,24,tick);
+  // Leave the last two slots for revocation or read-only outcome recovery.
+  const slot=await reserveDailySlot(kvs,at,operation==="start"?20:22,tick);
   if(!slot.ok)return {...deny(slot.code),retry_at:slot.retry_at};
-  const binding=judgeBinding(await observe(),tick(),{admin:true});
+  const observation=await observe();
+  const binding=observation?.campaign===true&&judgeBinding(observation,tick(),{admin:true});
   if(!binding)return deny("JUDGE_SYNTHETIC_ADMIN_REQUIRED");
   const nonce=hash(JSON.stringify(["cg2026",epoch,binding.audience,binding.actor_ref,binding.target_ref])).toString("hex");
   if(config.revoked.has(nonce))return deny("JUDGE_REVOKED_OR_UNKNOWN");

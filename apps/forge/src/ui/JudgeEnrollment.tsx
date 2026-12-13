@@ -42,7 +42,9 @@ export function JudgeEnrollment({onActivate,selfService}:{selfService?:boolean;o
   <p>Use a clean Jira test site as project administrator. Only synthetic HTF-2 and its HTF-1 evidence are supported. Sessions end at midnight UTC or when judging closes.</p>
   <form onSubmit={e=>{e.preventDefault();void enter("start")}}>
    <label htmlFor="judge-code">Test code from the private submission instructions</label>
-   <input id="judge-code" type="password" autoComplete="off" maxLength={64} disabled={busy} value={grant} onChange={e=>setGrant(e.target.value.trim())}/>
+   <p id="code-format">Paste all 64 characters (0–9 and lowercase a–f). Never enter your Atlassian password.</p>
+   <input id="judge-code" aria-describedby="code-format" aria-invalid={!!grant&&!hex(grant)} type="password" autoComplete="off" maxLength={64} disabled={busy} value={grant} onChange={e=>setGrant(e.target.value.trim())}/>
+   {grant&&!hex(grant)&&<p role="alert">Check the length and characters of the test code.</p>}
    <button disabled={busy||!hex(grant)}>Start today's review</button>
    <button type="button" disabled={busy||!hex(grant)} onClick={()=>enter("resume")}>Resume today's review</button>
   </form>

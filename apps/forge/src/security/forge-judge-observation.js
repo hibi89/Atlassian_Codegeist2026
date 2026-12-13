@@ -43,7 +43,7 @@ export async function readJudgeObservation(context,{campaign=false,getContext,re
   const finished=clock();
   if(campaign&&administer_projects!==true)return null;
   if([administer_projects,projectBrowse,issueBrowse].some(x=>x===null)||!Number.isSafeInteger(finished)||finished<started||finished-started>5000)return null;
-  return {environment_type:runtime.environmentType,app_ari:app,environment_ari:env,installation_ari:installation,install_context:context.installContext,account_id:context.accountId,project_id,issue_id,administer_projects,browse_projects:projectBrowse&&issueBrowse,issue_access:true,observed_at:started};
+  return {...(campaign?{campaign:true}:{}),environment_type:runtime.environmentType,app_ari:app,environment_ari:env,installation_ari:installation,install_context:context.installContext,account_id:context.accountId,project_id,issue_id,administer_projects,browse_projects:projectBrowse&&issueBrowse,issue_access:true,observed_at:started};
  }catch{return null}
 }
 // Only the server judge resolver constructs this adapter.
