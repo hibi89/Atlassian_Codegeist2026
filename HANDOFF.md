@@ -1,5 +1,7 @@
 # Handoff — Codegeist 2026 (2026-11-24 KST)
 
+> **2026-12-16 KST — OWNER_APPROVED_DIRECTION: Digital Haechi.** See [reference manifest](docs/FRONTEND_REFERENCE_HAECHI_20261216.md). The three new owner-selected images supersede WhiteTiger as forward visual direction only. Original PNG upload BLOCKED; exact files/hash manifest retained. Existing code, verification, Development install, functional freeze and release gates are unchanged. Visual implementation NOT_RUN; RELEASE HOLD.
+
 ## 2026-12-13 KST — Development 3.6.0 and self-service candidate
 
 Application source `ae80ba1dfa089459329939d2187a47fd0ce29316`. [Verification and independent review](docs/submission/DEVELOPMENT_360_20261213.md) · [English testing guide](docs/submission/JUDGE_SELF_SERVICE_20261213.md). CG-SWU-24/25/26, CG-19/20/21/22/23. P1 28/28 candidates. Current P2 evidence assessment 2 PASS, 11 PARTIAL, 2 NOT_RUN. Weighted rates UNASSESSED. Historical ledger snapshots remain intact. RELEASE HOLD.
