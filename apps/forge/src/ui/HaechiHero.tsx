@@ -47,7 +47,7 @@ export function HaechiHero({label,title,headline,description,environment,action}
         <img src={artwork} className="haechi-hero-art" alt="" width={1672} height={941} fetchPriority="high"/>
       </div>
       <div className="haechi-hero-copy">
-        <div className="hero-identity"><Emblem/><h1>{title==="HAE TrustFlow"?<>HAE <span>TrustFlow</span></>:title}</h1></div>
+        <div className="hero-identity"><Emblem/><h1>{title}</h1></div>
         <p className="haechi-hero-headline">{headline}</p>
         <p className="haechi-hero-description">{description}</p>
         {action&&<a className="haechi-hero-action" href={action.href}>{action.text}<span aria-hidden="true">→</span></a>}

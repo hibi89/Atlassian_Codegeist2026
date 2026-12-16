@@ -55,7 +55,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
 .hero-identity {display:flex; align-items:center; gap:16px}
 .hero-identity .haechi-emblem {width:clamp(60px,5.3vw,88px)}
 .haechi-hero h1 {color:#fff; line-height:1; font-size:clamp(30px,2.7vw,46px); margin:0; letter-spacing:-.035em}
-.hero-identity h1 span {display:block}
+.issue-shell .hero-identity h1 {max-width:5.5em}
 .module-mark {color:#075af0; flex:none}
 .core-module-grid .module-mark {display:block; margin-bottom:8px}
 .overview-tile {position:relative}
