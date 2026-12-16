@@ -46,13 +46,13 @@ test("preflight ignored source scan excludes dependency/cache directories but de
 });
 test("preflight source input parsers reject malformed lists and unknown ignored paths",()=>{
  for(const raw of ["","H file","h file\0","S file\0","H \0",null])assert.equal(sourceIndexClean(raw),false);
- for(const raw of ["src/hidden.log\0","src/ui/dist/sub/app.js\0","src/ui/dist/sub/white-tiger-ink.jpg\0",".env.local/child\0",".env\n\0",null])assert.equal(ignoredAppClean(raw),false);
+ for(const raw of ["src/hidden.log\0","src/ui/dist/sub/app.js\0","src/ui/dist/sub/haechi-guardian.jpg\0",".env.local/child\0",".env\n\0",null])assert.equal(ignoredAppClean(raw),false);
  assert.equal(ignoredAppClean(""),true);
- assert.equal(ignoredAppClean("src/ui/dist/app.css.LEGAL.txt\0src/ui/project-dist/white-tiger-ink.jpg\0.env.local\0"),true);
+ assert.equal(ignoredAppClean("src/ui/dist/app.css.LEGAL.txt\0src/ui/project-dist/haechi-guardian.jpg\0.env.local\0"),true);
 });
 test("preflight checks packaged notices and identical referenced artwork",()=>{
  const dir=mkdtempSync(path.join(tmpdir(),"cg-preflight-artwork-"));
- const issue="src/ui/dist",project="src/ui/project-dist",artwork="white-tiger-ink.jpg";
+ const issue="src/ui/dist",project="src/ui/project-dist",artwork="haechi-guardian.jpg";
  const put=(name,value="synthetic")=>{const target=path.join(dir,name);mkdirSync(path.dirname(target),{recursive:true});writeFileSync(target,value);};
  try{
   put("package-lock.json");
@@ -65,7 +65,7 @@ test("preflight checks packaged notices and identical referenced artwork",()=>{
   assert.throws(()=>validateArtifacts(dir,{requireNotices:true}),/PACKAGED_CLIENT_NOTICE_MISSING/);
   for(const resource of [issue,project])put(resource+"/app.js.LEGAL.txt");
   assert.equal(validateArtifacts(dir,{requireNotices:true}).length,10);
-  for(const resource of [issue,project])put(resource+"/app.js",'"./white-tiger-ink.jpg"');
+  for(const resource of [issue,project])put(resource+"/app.js",'"./haechi-guardian.jpg"');
   assert.throws(()=>validateArtifacts(dir),/ARTWORK_REFERENCE_MISMATCH/);
   const image=Buffer.from("ffd8ff01ffd9","hex");
   for(const resource of [issue,project])put(resource+"/"+artwork,image);

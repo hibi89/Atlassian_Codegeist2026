@@ -11,7 +11,7 @@ const hash=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
 const positive=x=>Number.isSafeInteger(x)&&x>0;
 const metadataFiles=["dependency-inventory.json","third-party-notices-review.txt"];
 const required=["package-lock.json",...["src/ui/dist","src/ui/project-dist"].flatMap(d=>["index.html","app.js","app.css"].map(f=>d+"/"+f)),...metadataFiles];
-const optional=[serverNoticeFile,...["src/ui/dist","src/ui/project-dist"].flatMap(d=>["app.js.LEGAL.txt","app.css.LEGAL.txt","white-tiger-ink.jpg"].map(f=>d+"/"+f))];
+const optional=[serverNoticeFile,...["src/ui/dist","src/ui/project-dist"].flatMap(d=>["app.js.LEGAL.txt","app.css.LEGAL.txt","haechi-guardian.jpg"].map(f=>d+"/"+f))];
 const permitted=new Set([...required,...optional]);
 function metadata(base,file){
  const target=path.join(base,file),st=lstatSync(target);

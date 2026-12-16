@@ -17,7 +17,7 @@ async function appendNotices(name, result, directory) {
 }
 const copyResources=directory=>Promise.all([
   copyFile(path.join(here,"index.html"),path.join(directory,"index.html")),
-  copyFile(path.join(here,"assets","white-tiger-ink.jpg"),path.join(directory,"white-tiger-ink.jpg"))
+  copyFile(path.join(here,"assets","haechi-guardian.jpg"),path.join(directory,"haechi-guardian.jpg"))
 ]);
 await mkdir(out, { recursive: true });
 const issueBuild=await build({ absWorkingDir:root,metafile:true,entryPoints: [path.join(here, "main.tsx")], outfile: path.join(out, "app.js"), bundle: true, minify: true, platform: "browser", target: "es2022", jsx: "automatic", legalComments: "linked", define: { "process.env.NODE_ENV": '"production"' } });

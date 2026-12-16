@@ -80,7 +80,7 @@ export async function browserInteraction(browser,{captureDir=null,initialSmoke=n
    await c("Page.navigate",{url});
    await until(()=>ev("location.href==="+JSON.stringify(url)+"&&document.readyState==='complete'&&!!document.querySelector('#root h1')"),"INTERACTION_PAGE_NOT_READY");
    await waitText("body","LOCAL SYNTHETIC PREVIEW","INTERACTION_BANNER_MISSING");
-   await until(()=>ev(`(()=>{const art=document.querySelector('.tiger-hero-art');return art?.complete&&art.naturalWidth===2098&&art.naturalHeight===749&&art.getAttribute('src')==='./white-tiger-ink.jpg'})()`),"INTERACTION_LOCAL_HERO_ART_NOT_LOADED");
+   await until(()=>ev(`(()=>{const art=document.querySelector('.haechi-hero-art');return art?.complete&&art.naturalWidth===2172&&art.naturalHeight===724&&art.getAttribute('src')==='./haechi-guardian.jpg'})()`),"INTERACTION_LOCAL_HERO_ART_NOT_LOADED");
   }
   async function noOverflow(){
    if(!await ev("document.documentElement.scrollWidth<=window.innerWidth+2"))throw Error("INTERACTION_PAGE_OVERFLOW");
@@ -124,10 +124,10 @@ export async function browserInteraction(browser,{captureDir=null,initialSmoke=n
    await noOverflow();
    const metrics=await ev(`(()=>{const rect=s=>{const el=document.querySelector(s);if(!el)return null;const b=el.getBoundingClientRect();return {x:Math.round(b.x),y:Math.round(b.y),width:Math.round(b.width),height:Math.round(b.height),scrollWidth:el.scrollWidth}};const grid=document.querySelector('.trustflow-draft-grid');return {viewport:[innerWidth,innerHeight],dpr:devicePixelRatio,scrollWidth:document.documentElement.scrollWidth,columns:grid?getComputedStyle(grid).gridTemplateColumns:null,plan:rect('.trustflow-plan'),proof:rect('.trustflow-proof'),evidence:rect('.trustflow-evidence'),graph:rect('.trustflow-proof .graph-scroll'),theme:getComputedStyle(document.documentElement).colorScheme}})()`);
    if(metrics.viewport[0]!==width||metrics.viewport[1]!==height||metrics.dpr!==1)throw Error("INTERACTION_CAPTURE_VIEWPORT_MISMATCH");
-   if(metrics.theme!=="light")throw Error("INTERACTION_WHITE_TIGER_THEME_MISSING");
+   if(metrics.theme!=="light")throw Error("INTERACTION_HAECHI_THEME_MISSING");
    if(view==="issue"&&selector===".issue-shell"){
-    metrics.desktopRail=await ev(`(()=>{const rail=document.querySelector('.journey-guide'),banner=document.querySelector('.tiger-hero');return !!rail&&!!banner&&getComputedStyle(rail).position==='sticky'&&rail.getBoundingClientRect().right<banner.getBoundingClientRect().left})()`);
-    if(metrics.desktopRail!==(width>=1260))throw Error("INTERACTION_WHITE_TIGER_RAIL_LAYOUT_INVALID");
+    metrics.desktopRail=await ev(`(()=>{const rail=document.querySelector('.journey-guide'),banner=document.querySelector('.haechi-hero');return !!rail&&!!banner&&getComputedStyle(rail).position==='sticky'&&rail.getBoundingClientRect().right<banner.getBoundingClientRect().left})()`);
+    if(metrics.desktopRail!==(width>=1260))throw Error("INTERACTION_HAECHI_RAIL_LAYOUT_INVALID");
     if(!await ev(`Array.from(document.querySelectorAll('.journey-guide a')).every(link=>document.querySelector(link.hash))`))throw Error("INTERACTION_WORKBENCH_LINK_TARGET_MISSING");
    }
    if(view==="issue"&&selector===".trustflow-draft"){const expected=width>=1380?3:width>=1000?2:1;if(!metrics.columns||metrics.columns.trim().split(/\s+/).length!==expected)throw Error("INTERACTION_CAPTURE_GRID_MISMATCH")}

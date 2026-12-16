@@ -1,11 +1,11 @@
 :root {
   color-scheme: light;
   --ui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif;
-  --ink: #19212f;
+  --ink: #0b1e40;
   --muted: #46556a;
   --line: #d4dce8;
-  --accent: #304b72;
-  --focus: #29578f;
+  --accent: #074bc1;
+  --focus: #075eec;
   --panel: #fcfdff;
   --paper: #eef2f8;
   --shadow: 0 4px 14px #18283d0f;
@@ -19,77 +19,83 @@ body {background: linear-gradient(150deg,#f7f9fc 0%,#e9eef5 45%,#f3f5fa 100%)}
 .console-body {min-width: 0}
 .project-shell {max-width: 1500px}
 a {color: var(--accent); text-underline-offset: 3px}
-button {background: #233149; border-color: #233149; color: #fff}
-button:not(:disabled):hover {background: #365782; border-color: #365782}
+button {background: #0954d8; border-color: #0954d8; color: #fff}
+button:not(:disabled):hover {background: #083ca0; border-color: #083ca0}
 button:disabled {background: #ebeff5; color: #58687c; border-color: #bec8d6}
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
 a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px solid var(--focus); outline-offset: 3px}
 
-.tiger-hero {
+.haechi-hero {
   padding: 0;
   overflow: hidden;
-  color: var(--ink);
-  background: #f8faff;
+  color: #fff;
+  background: #020e24;
   border: 1px solid #cbd5e3;
   border-radius: 16px;
   box-shadow: var(--shadow);
 }
-.tiger-hero-bar {
+.haechi-hero-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 20px;
   min-height: 60px;
   padding: 8px clamp(14px,2.5vw,34px);
-  border-bottom: 1px solid #d9e1ec;
-  background: linear-gradient(#fff,#f4f6fa);
+  border-bottom: 1px solid #26426b;
+  background: linear-gradient(110deg,#04142e,#0c2854);
 }
-.tiger-wordmark {display: flex; align-items: center; gap: 9px; min-width: 0}
-.tiger-wordmark strong,.tiger-wordmark small {display: block}
-.tiger-wordmark strong {font-size: 16px; letter-spacing: -.035em; line-height: 1.15}
-.tiger-wordmark small {font-size: 11px; line-height: 1.4; margin-top: 2px}
-.tiger-emblem {border-radius: 9px; border: 1px solid #aebbd0; object-fit: cover; object-position: 88% 24%; flex: none}
-.tiger-module-label {color: var(--muted); font-size: 12px; font-weight: 650}
-.tiger-hero-bar .environment-tag {margin-left: auto; color: #293b54; border-color: #aebcd0; border-radius: 99px; background: #e8edf5}
-.tiger-hero-banner {position: relative; isolation: isolate; min-height: 242px; display: flex; align-items: center}
-.tiger-hero-art {
+.haechi-wordmark {display: flex; align-items: center; gap: 9px; min-width: 0}
+.haechi-wordmark strong,.haechi-wordmark small {display: block}
+.haechi-wordmark strong {font-size: 16px; letter-spacing: -.035em; line-height: 1.15}
+.haechi-wordmark small {font-size: 11px; line-height: 1.4; margin-top: 2px}
+.haechi-emblem {flex: none}
+.module-mark {color: #0859de}
+.overview-tile .module-mark {position:absolute; top:13px; right:12px}
+.overview-tile {position:relative}
+.overview-tile .metric-label {padding-right:30px}
+.core-module-grid .module-mark {display:block; margin-bottom:10px}
+.haechi-module-label {color: #c3dcff; font-size: 12px; font-weight: 650}
+.haechi-hero-bar .environment-tag {margin-left: auto; color: #eaf4ff; border-color: #4678bf; border-radius: 99px; background: #10356a}
+.haechi-hero-banner {position: relative; isolation: isolate; min-height: 242px; display: flex; align-items: center}
+.haechi-hero-art {
   position: absolute;
   inset: 0 0 0 auto;
-  width: 86%;
+  width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 100% 24%;
+  object-position: 63% 10%;
   z-index: -2;
 }
-.tiger-hero-banner::after {
+.haechi-hero-banner::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg,#f8faff 0%,#f8fafff5 27%,#f8faffe0 43%,#f8faff00 72%);
+  background: linear-gradient(90deg,#020e24 0%,#020e24bd 33%,transparent 58%);
   pointer-events: none;
 }
-.tiger-hero-copy {padding: 22px clamp(16px,3.3vw,46px) 23px; max-width: 72%}
-.tiger-hero h1 {margin: 0 0 4px; font-size: clamp(27px,4vw,48px); font-weight: 780; letter-spacing: -.05em; line-height: 1.08}
-.tiger-hero .tiger-hero-headline {margin: 3px 0 7px; color: var(--ink); font-size: clamp(17px,2vw,23px); font-weight: 680; letter-spacing: -.023em}
-.tiger-hero .tiger-hero-description {color: var(--muted); margin: 0; max-width: 42ch; font-size: 13px}
-.tiger-hero-action {display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; padding: 7px 14px; border-radius: 8px; background: #222d41; color: #fff; font-size: 13px; font-weight: 650; text-decoration: none}
-.tiger-hero-action:hover {background: #3b5479; text-decoration: underline}
+.haechi-hero-copy {padding: 22px clamp(16px,3.3vw,46px) 23px; max-width: 54%}
+.haechi-hero a:focus-visible {outline-color:#a7ddff}
+.haechi-hero h1 {color:white; margin: 0 0 4px; font-size: clamp(27px,4vw,48px); font-weight: 780; letter-spacing: -.05em; line-height: 1.08}
+.haechi-hero .haechi-hero-headline {margin: 3px 0 7px; font-style:italic; color: #e0edff; font-size: clamp(17px,2vw,23px); font-weight: 680; letter-spacing: -.023em}
+.haechi-hero .haechi-hero-description {color: #bed5f6; margin: 0; max-width: 42ch; font-size: 13px}
+.haechi-hero-action {display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; padding: 7px 14px; border-radius: 8px; background: #0954d8; color: #fff; font-size: 13px; font-weight: 650; text-decoration: none}
+.haechi-hero-action:hover {background: #0742ac; text-decoration: underline}
 
-.issue-shell .journey-guide {padding: 12px; margin: 12px 0 0; border: 1px solid #353f50; border-radius: 13px; background: #242a35; color: #f5f7fc}
+.issue-shell .journey-guide {padding: 12px; margin: 12px 0 0; border: 1px solid #122f61; border-radius: 13px; background: #061a3b; color: #f5f7fc}
 .rail-brand,.rail-modules {display: none}
 .journey-guide h2 {margin: 3px 2px 8px; color: #edf1f8; font-size: 13px}
 .issue-shell .journey-rail {gap: 6px; margin: 0}
-.issue-shell .journey-step {min-height: 48px; padding: 7px 8px; border-color: #566378; background: #303847; color: #f8faff; gap: 8px}
-.issue-shell .journey-step:hover {background: #45536a}
-.issue-shell .journey-step.suggested {background: #52647e; border-color: #a9bddd; box-shadow: inset 3px 0 #d9e5f7}
+.issue-shell .journey-step {min-height: 48px; padding: 7px 8px; border-color: #274679; background: #0e2954; color: #f8faff; gap: 8px}
+.issue-shell .journey-step:hover {background: #173e7b}
+.issue-shell .journey-step.suggested {background: #0954d8; border-color: #3881ff; box-shadow: inset 3px 0 #d9e5f7}
 .journey-copy small {color: #e0e8f3}
 .journey-step .journey-dot {background: #c1cada; border-color: transparent; width: 8px; height: 8px}
 .journey-step .journey-dot.tone-observed {background: #a9cef9}
 .journey-step .journey-dot.tone-warning {background: #f6c577}
 .journey-step .journey-dot.tone-danger {background: #ffa6b0}
 .journey-step .journey-dot.tone-success {background: #93d8b8}
-.issue-shell .journey-hint {margin: 8px 0 0; padding: 8px; background: #303847; color: #e0e8f3; line-height: 1.4}
+.issue-shell .journey-hint {margin: 8px 0 0; padding: 8px; background: #0e2954; color: #e0e8f3; line-height: 1.4}
 .workspace-settings {display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: #e1ecff; font-size: 12px}
 .journey-guide a:focus-visible {outline-color: #c6e0ff}
 
@@ -125,7 +131,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
 .trustflow-command h2 {margin: 3px 0}
 .trustflow-command>p {margin: 3px 0 10px}
 .trustflow-command .workflow-choice {min-height: 82px; padding: 10px 12px; gap: 4px; background: linear-gradient(#fff,#edf2f9); border-color: #bfcde0; min-width: 0}
-.trustflow-command .workflow-choice[aria-pressed=true] {background: #e2ebfa; border-color: #5276a8; box-shadow: inset 3px 0 #365981}
+.trustflow-command .workflow-choice[aria-pressed=true] {background: #e2ebfa; border-color: #1265eb; box-shadow: inset 3px 0 #0755dd}
 .workflow-choice strong {overflow-wrap: anywhere}
 .jump-to-draft,.draft-jumps a {display: inline-flex; align-items: center; min-height: 44px; font-weight: 650}
 .trustflow-draft {display: block; padding: 0; border: 1px solid #bfcde0; border-radius: 12px; background: #f8fafd; scroll-margin-top: 76px}
@@ -223,19 +229,19 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
 }
 @media(min-width: 1260px) {
   .with-review-rail {display: grid; grid-template-columns: clamp(180px,13.2vw,222px) minmax(0,1fr); grid-template-areas: "rail banner" "rail console"; column-gap: 15px; align-items: start}
-  .issue-shell>.tiger-hero {grid-area: banner}
+  .issue-shell>.haechi-hero {grid-area: banner}
   .issue-shell>.console-body {grid-area: console}
-  .with-review-rail>.journey-guide {grid-area: rail; position: sticky; top: 14px; max-height: calc(100vh - 28px); margin: 0; padding: 13px; overflow: auto; background: linear-gradient(155deg,#292e38,#212631 74%,#303a4a)}
+  .with-review-rail>.journey-guide {grid-area: rail; position: sticky; top: 14px; max-height: calc(100vh - 28px); margin: 0; padding: 13px; overflow: auto; background: linear-gradient(155deg,#071e45,#051634 74%,#0b2a5c)}
   .rail-brand,.rail-modules {display: block; padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px solid #606b7c}
-  .rail-brand .tiger-wordmark {padding: 3px 0 6px}
+  .rail-brand .haechi-wordmark {padding: 3px 0 6px}
   .rail-brand small {color: #e1e7f3}
   .issue-shell .journey-rail {grid-template-columns: minmax(0,1fr)}
   .rail-modules {margin-top: 12px}
   .rail-modules ul {list-style: none; margin: 0; padding: 0}
   .rail-modules a {display: grid; min-height: 44px; align-content: center; color: #f3f6fc; padding: 4px 6px; border-radius: 6px; text-decoration: none; font-size: 12px; line-height: 1.25}
   .rail-modules a small {margin-top: 2px; color: #d7e0ef}
-  .rail-modules a:hover,.workspace-settings:hover {background: #434d5f; text-decoration: underline}
-  .with-review-rail>.tiger-hero .tiger-wordmark {display: none}
+  .rail-modules a:hover,.workspace-settings:hover {background: #193e78; text-decoration: underline}
+  .with-review-rail>.haechi-hero .haechi-wordmark {display: none}
 }
 @media(min-width: 1380px) {
   .trustflow-command>form {grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 5px 8px}
@@ -252,14 +258,14 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
 @media(max-width: 800px) {.core-module-grid {grid-template-columns: repeat(2,minmax(0,1fr))}}
 @media(max-width: 580px) {
   .shell {padding: 8px 8px 36px}
-  .tiger-hero-bar {padding: 7px 10px; gap: 6px 12px}
-  .tiger-module-label {display: none}
-  .tiger-hero-banner {min-height: 200px}
-  .tiger-hero-art {width: 100%; object-position: 94% 22%}
-  .tiger-hero-banner::after {background: linear-gradient(90deg,#f8faff 0%,#f8fafff5 29%,#f8faffd9 57%,#f8faff40 100%)}
-  .tiger-hero-copy {max-width: 88%; padding: 14px 12px}
-  .tiger-hero h1 {font-size: clamp(25px,7vw,34px)}
-  .tiger-hero .tiger-hero-description {max-width: 33ch}
+  .haechi-hero-bar {padding: 7px 10px; gap: 6px 12px}
+  .haechi-module-label {display: none}
+  .haechi-hero-banner {min-height: 200px}
+  .haechi-hero-art {height: 152px; object-position: 71% 0}
+  .haechi-hero-banner::after {background: linear-gradient(180deg,transparent 80px,#020e24 152px)}
+  .haechi-hero-copy {max-width: 100%; padding: 130px 16px 16px}
+  .haechi-hero h1 {font-size: clamp(25px,7vw,34px)}
+  .haechi-hero .haechi-hero-description {max-width: 33ch}
   .issue-shell .journey-guide {padding: 8px}
   .overview-grid {gap: 6px; margin: 9px 0}
   .overview-tile {padding: 8px 9px; min-height: 88px}

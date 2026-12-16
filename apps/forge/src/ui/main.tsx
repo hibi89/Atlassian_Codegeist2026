@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke } from "@forge/bridge";
 import "./styles.css";
-import "./trustflow-white-tiger.css";
-import {WhiteTigerHero,WhiteTigerWordmark,modules} from "./WhiteTigerHero";
+import "./trustflow-haechi.css";
+import {HaechiHero,HaechiWordmark,Mark,modules} from "./HaechiHero";
 import {JudgeEnrollment} from "./JudgeEnrollment";
 import {SourceReference} from "./SourceReference";
 import {ClaimExplorer} from "./ClaimExplorer";
@@ -134,10 +134,10 @@ function StatusChip({children,tone="neutral"}:{children:React.ReactNode;tone?:st
 }
 function Overview({state}:{state:ReturnType<typeof overviewState>}){
  return <div className="overview-grid" aria-label="Current session overview">
-  <div className="overview-tile"><span className="metric-label">Visible sources</span><strong className="metric-value">{state.sourceCount??"—"}</strong><span className="metric-detail">{state.coverage}</span></div>
-  <div className="overview-tile"><span className="metric-label">Evidence uncertainties</span><strong className="metric-value">{state.unknownCount??"—"}</strong><span className="metric-detail">Not a confidence score</span></div>
-  <div className="overview-tile"><span className="metric-label">Policy</span><StatusChip tone={state.policyTone}>{state.policy}</StatusChip><span className="metric-detail">Server decides authority</span></div>
-  <div className="overview-tile"><span className="metric-label">Observed outcome</span><StatusChip tone={state.outcome.tone}>{state.outcome.label}</StatusChip><span className="metric-detail">Current session only</span></div>
+  <div className="overview-tile"><Mark index={0}/><span className="metric-label">Visible sources</span><strong className="metric-value">{state.sourceCount??"—"}</strong><span className="metric-detail">{state.coverage}</span></div>
+  <div className="overview-tile"><Mark index={1}/><span className="metric-label">Evidence uncertainties</span><strong className="metric-value">{state.unknownCount??"—"}</strong><span className="metric-detail">Not a confidence score</span></div>
+  <div className="overview-tile"><Mark index={2}/><span className="metric-label">Policy</span><StatusChip tone={state.policyTone}>{state.policy}</StatusChip><span className="metric-detail">Server decides authority</span></div>
+  <div className="overview-tile"><Mark index={3}/><span className="metric-label">Observed outcome</span><StatusChip tone={state.outcome.tone}>{state.outcome.label}</StatusChip><span className="metric-detail">Current session only</span></div>
  </div>;
 }
 function WorkbenchGuide({guide,draftVisible}:{guide:ReturnType<typeof workbenchGuide>;draftVisible:boolean}){
@@ -145,7 +145,7 @@ function WorkbenchGuide({guide,draftVisible}:{guide:ReturnType<typeof workbenchG
    ?["#review-workspace","#draft-plan","#draft-claims","#draft-policy","#draft-proof"]
    :["#review-workspace","#review-workspace","#issue-heading","#report-workspace","#lineage-workspace"];
  return <nav className="journey-guide" aria-label="Review workspace navigation">
-   <div className="rail-brand"><WhiteTigerWordmark/></div>
+   <div className="rail-brand"><HaechiWordmark/></div>
    <h2>Review stages</h2>
    <div className="journey-rail">{guide.steps.map(step=><a key={step.key} href={step.href} className={guide.next===step.key?"journey-step suggested":"journey-step"} aria-describedby={guide.next===step.key?"workspace-suggestion":undefined}>
      <span className={"journey-dot tone-"+step.tone} aria-hidden="true"/><span className="journey-copy"><strong>{step.title}</strong><small>{step.label}</small></span>
@@ -297,7 +297,7 @@ function App(){
   const needsCode=selfService&&!judgeSession&&devSafety?.environment!=="DEVELOPMENT";
   const workbenchVisible=!needsCode&&context?.ok&&(!judgeSession||judgeCurrent);
   return <main className={"shell issue-shell"+(workbenchVisible?" with-review-rail":"")} aria-busy={busy}>
-    <WhiteTigerHero label="Jira work console" title="HAE TrustFlow" headline="Evidence for every Jira decision" description="Review what changed, approve an exact action, and inspect the recorded outcome." environment={needsCode?"Judge sign-in":safety?.ok?safety.environment:"Environment unknown"} action={workbenchVisible?{href:"#review-workspace",text:"Open review workspace"}:undefined}/>
+    <HaechiHero label="Jira work console" title="HAE TrustFlow" headline="Where Truth Governs Action." description="Check the evidence behind a Jira change before you approve an action." environment={needsCode?"Judge sign-in":safety?.ok?safety.environment:"Environment unknown"} action={workbenchVisible?{href:"#review-workspace",text:"Open review workspace"}:undefined}/>
     {workbenchVisible&&<WorkbenchGuide guide={guide} draftVisible={!!(preview?.ok&&preview.draft)}/>}
     <div className="console-body">
     {workbenchVisible&&<Overview state={overview}/>}

@@ -42,7 +42,7 @@ export function ignoredAppClean(raw){
  return raw.slice(0,-1).split("\0").every(p=>
   p===serverNoticeFile||
   /^\.env(?:\.[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)?$/.test(p)||
-  /^src\/ui\/(?:dist|project-dist)\/(?:index\.html|app\.js|app\.css|app\.js\.LEGAL\.txt|app\.css\.LEGAL\.txt|white-tiger-ink\.jpg)$/.test(p));
+  /^src\/ui\/(?:dist|project-dist)\/(?:index\.html|app\.js|app\.css|app\.js\.LEGAL\.txt|app\.css\.LEGAL\.txt|haechi-guardian\.jpg)$/.test(p));
 }
 function verifySourceInputs(){
  if(!sourceIndexClean(command("git",["ls-files","-v","-z","--","."],true,true)))throw Error("SOURCE_INDEX_FLAGS_UNSAFE");
@@ -71,7 +71,7 @@ export function validateArtifacts(base=root,{requireNotices=false}={}){
  add("package-lock.json");
  if(requireNotices||existsSync(path.join(base,serverNoticeFile)))add(serverNoticeFile);
  directory("src");directory("src/ui");
- const artworkName="white-tiger-ink.jpg";
+ const artworkName="haechi-guardian.jpg";
  const required=["index.html","app.js","app.css"],optional=["app.js.LEGAL.txt","app.css.LEGAL.txt"];
  const permitted=new Set([...required,...optional,artworkName]);
  const artworkCopies=[];
