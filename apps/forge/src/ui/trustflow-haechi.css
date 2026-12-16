@@ -34,52 +34,38 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
   border-radius: 16px;
   box-shadow: var(--shadow);
 }
-.haechi-hero-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  min-height: 60px;
-  padding: 8px clamp(14px,2.5vw,34px);
-  border-bottom: 1px solid #26426b;
-  background: linear-gradient(110deg,#04142e,#0c2854);
-}
 .haechi-wordmark {display: flex; align-items: center; gap: 9px; min-width: 0}
 .haechi-wordmark strong,.haechi-wordmark small {display: block}
 .haechi-wordmark strong {font-size: 16px; letter-spacing: -.035em; line-height: 1.15}
 .haechi-wordmark small {font-size: 11px; line-height: 1.4; margin-top: 2px}
-.haechi-emblem {flex: none}
-.module-mark {color: #0859de}
-.overview-tile .module-mark {position:absolute; top:13px; right:12px}
+
+/* Display only the shield and the guardian in the 1672 × 941 artwork.
+   The reference dashboard begins at y=267 and stays outside both windows. */
+.haechi-emblem,.guardian-window {display:block; overflow:hidden; position:relative; flex:none; pointer-events:none}
+.haechi-emblem {width:34px; aspect-ratio:158/180; clip-path:polygon(0 20%,50% 0,100% 20%,100% 68%,83% 77%,80% 76%,74% 80%,55% 95%,55% 100%,0 76%)}
+.haechi-emblem img,.guardian-window img {display:block; position:absolute; max-width:none; height:auto; top:0}
+.haechi-emblem img {width:1058.23%; left:-47%; top:-10%}
+.haechi-hero {position:relative; background:radial-gradient(ellipse at 63% 115%,#274972,#102646 43%,#041126 85%)}
+.haechi-hero-banner {position:relative; isolation:isolate; display:flex; align-items:center; min-height:clamp(222px,16vw,275px)}
+.guardian-window {position:absolute; z-index:-1; right:2%; top:0; width:46%; height:100%; mask-image:linear-gradient(90deg,transparent,#000 15%,#000 94%,transparent)}
+.guardian-window img {width:282%; left:-153%; clip-path:inset(0 0 72% 0)}
+.haechi-hero-bar {display:flex; flex-wrap:wrap; align-items:center; gap:10px; position:absolute; top:20px; right:2.6%; flex-direction:column; padding:6px 9px; border-radius:8px; background:#051731ed; color:#ecf5ff; font-size:12px; font-weight:600}
+.haechi-hero-bar .environment-tag {color:#e7f4ff; background:#124392; border-color:#478dee; letter-spacing:.06em}
+.haechi-hero-copy {padding:14px clamp(20px,3vw,54px); width:54%}
+.hero-identity {display:flex; align-items:center; gap:16px}
+.hero-identity .haechi-emblem {width:clamp(60px,5.3vw,88px)}
+.haechi-hero h1 {color:#fff; line-height:1; font-size:clamp(30px,2.7vw,46px); margin:0; letter-spacing:-.035em}
+.hero-identity h1 span {display:block}
+.module-mark {color:#075af0; flex:none}
+.core-module-grid .module-mark {display:block; margin-bottom:8px}
 .overview-tile {position:relative}
-.overview-tile .metric-label {padding-right:30px}
-.core-module-grid .module-mark {display:block; margin-bottom:10px}
-.haechi-module-label {color: #c3dcff; font-size: 12px; font-weight: 650}
-.haechi-hero-bar .environment-tag {margin-left: auto; color: #eaf4ff; border-color: #4678bf; border-radius: 99px; background: #10356a}
-.haechi-hero-banner {position: relative; isolation: isolate; min-height: 242px; display: flex; align-items: center}
-.haechi-hero-art {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 63% 10%;
-  z-index: -2;
-}
-.haechi-hero-banner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg,#020e24 0%,#020e24bd 33%,transparent 58%);
-  pointer-events: none;
-}
-.haechi-hero-copy {padding: 22px clamp(16px,3.3vw,46px) 23px; max-width: 54%}
+.overview-tile .module-mark {position:absolute; top:15px; left:14px}
+.overview-grid .overview-tile {padding-left:48px}
 .haechi-hero a:focus-visible {outline-color:#a7ddff}
 .haechi-hero h1 {color:white; margin: 0 0 4px; font-size: clamp(27px,4vw,48px); font-weight: 780; letter-spacing: -.05em; line-height: 1.08}
-.haechi-hero .haechi-hero-headline {margin: 3px 0 7px; font-style:italic; color: #e0edff; font-size: clamp(17px,2vw,23px); font-weight: 680; letter-spacing: -.023em}
-.haechi-hero .haechi-hero-description {color: #bed5f6; margin: 0; max-width: 42ch; font-size: 13px}
-.haechi-hero-action {display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 14px; padding: 7px 14px; border-radius: 8px; background: #0954d8; color: #fff; font-size: 13px; font-weight: 650; text-decoration: none}
+.haechi-hero .haechi-hero-headline {margin: 5px 0 9px; font-style:italic; color: #e0edff; font-size: clamp(18px,1.9vw,32px); font-weight: 680; letter-spacing: -.023em}
+.haechi-hero .haechi-hero-description {color: #bed5f6; margin: 0; max-width: 64ch; font-size: 13px}
+.haechi-hero-action {display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 10px; padding: 7px 14px; border-radius: 8px; background: #0954d8; color: #fff; font-size: 13px; font-weight: 650; text-decoration: none}
 .haechi-hero-action:hover {background: #0742ac; text-decoration: underline}
 
 .issue-shell .journey-guide {padding: 12px; margin: 12px 0 0; border: 1px solid #122f61; border-radius: 13px; background: #061a3b; color: #f5f7fc}
@@ -228,10 +214,10 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
   .trustflow-evidence .source-grid {grid-template-columns: repeat(2,minmax(0,1fr))}
 }
 @media(min-width: 1260px) {
-  .with-review-rail {display: grid; grid-template-columns: clamp(180px,13.2vw,222px) minmax(0,1fr); grid-template-areas: "rail banner" "rail console"; column-gap: 15px; align-items: start}
+  .with-review-rail {display: grid; grid-template-columns: clamp(180px,13.2vw,222px) minmax(0,1fr); grid-template-areas: "banner banner" "rail console"; column-gap: 15px; align-items: start}
   .issue-shell>.haechi-hero {grid-area: banner}
   .issue-shell>.console-body {grid-area: console}
-  .with-review-rail>.journey-guide {grid-area: rail; position: sticky; top: 14px; max-height: calc(100vh - 28px); margin: 0; padding: 13px; overflow: auto; background: linear-gradient(155deg,#071e45,#051634 74%,#0b2a5c)}
+  .with-review-rail>.journey-guide {grid-area: rail; position: sticky; top: 14px; max-height: calc(100vh - 28px); margin: 13px 0 0; padding: 13px; overflow: auto; background: linear-gradient(155deg,#071e45,#051634 74%,#0b2a5c)}
   .rail-brand,.rail-modules {display: block; padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px solid #606b7c}
   .rail-brand .haechi-wordmark {padding: 3px 0 6px}
   .rail-brand small {color: #e1e7f3}
@@ -241,7 +227,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
   .rail-modules a {display: grid; min-height: 44px; align-content: center; color: #f3f6fc; padding: 4px 6px; border-radius: 6px; text-decoration: none; font-size: 12px; line-height: 1.25}
   .rail-modules a small {margin-top: 2px; color: #d7e0ef}
   .rail-modules a:hover,.workspace-settings:hover {background: #193e78; text-decoration: underline}
-  .with-review-rail>.haechi-hero .haechi-wordmark {display: none}
+
 }
 @media(min-width: 1380px) {
   .trustflow-command>form {grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 5px 8px}
@@ -258,14 +244,6 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
 @media(max-width: 800px) {.core-module-grid {grid-template-columns: repeat(2,minmax(0,1fr))}}
 @media(max-width: 580px) {
   .shell {padding: 8px 8px 36px}
-  .haechi-hero-bar {padding: 7px 10px; gap: 6px 12px}
-  .haechi-module-label {display: none}
-  .haechi-hero-banner {min-height: 200px}
-  .haechi-hero-art {height: 152px; object-position: 71% 0}
-  .haechi-hero-banner::after {background: linear-gradient(180deg,transparent 80px,#020e24 152px)}
-  .haechi-hero-copy {max-width: 100%; padding: 130px 16px 16px}
-  .haechi-hero h1 {font-size: clamp(25px,7vw,34px)}
-  .haechi-hero .haechi-hero-description {max-width: 33ch}
   .issue-shell .journey-guide {padding: 8px}
   .overview-grid {gap: 6px; margin: 9px 0}
   .overview-tile {padding: 8px 9px; min-height: 88px}
@@ -279,4 +257,53 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
   .graph-view-switch button {flex: 1 1 0}
   .trustflow-proof .conflict-focus .graph-scroll {height: 258px}
   .graph-scroll-help {display: block; margin: 4px 0; font-size: 12px; color: var(--muted)}
+}
+
+.haechi-hero-headline::after {content:""; display:block; width:86%; height:2px; background:linear-gradient(90deg,transparent,#145dff 46%,#a8eaff 66%,#145dff 72%,transparent); margin-top:4px}
+.journey-guide .module-mark {color:#d7e9ff; width:18px}
+.journey-rail .journey-step {display:flex; align-items:center; position:relative; background:transparent; border-color:transparent}
+.journey-step .journey-dot {position:absolute; right:7px; top:9px; width:6px; height:6px}
+.journey-rail .journey-step.suggested {background:linear-gradient(115deg,#0660da,#1348b5)}
+.journey-guide .rail-modules a {display:grid; grid-template-columns:24px minmax(0,1fr); align-items:center; align-content:center}
+.rail-modules .module-mark {grid-row:span 2}
+.rail-modules a small {grid-column:2}
+.console-body>.review-workspace {background:#eef4ff; padding:clamp(8px,1.2vw,16px)}
+.review-workspace .trustflow-command,.review-workspace>.workspace-panel,.console-body>.settings-section {background:linear-gradient(122deg,#fff,#f6f9ff); border:1px solid #c5d5ed; border-radius:12px; padding:14px; box-shadow:0 4px 14px #0730700b}
+.workspace-panel>h3:first-child,.settings-section>h2:first-child {display:flex; gap:10px; align-items:center; background:linear-gradient(105deg,#071e43,#123769); color:white; margin:-14px -14px 14px; padding:12px 15px; border-radius:11px 11px 0 0; font-size:15px}
+.workspace-panel h3 .module-mark,.settings-section h2 .module-mark {color:#8ac6ff}
+.console-footer {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:12px 18px; border-radius:12px; background:#081e42; color:white}
+.console-footer a {color:white; padding:12px 0}
+@media(max-width:1259px){
+ .rail-modules {display:block; margin-top:10px}
+ .rail-modules ul {list-style:none; padding:0; margin:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+ .rail-modules a {color:white; text-decoration:none; min-height:48px; border-radius:7px; padding:4px 7px; font-size:12px; background:#112e5b; overflow-wrap:anywhere}
+ .rail-modules a:hover {background:#164ca2}
+ .rail-modules a small {color:#dceaff}
+}
+@media(max-width:1400px){
+ .guardian-window {width:54%;right:-3%}
+ .haechi-hero-bar {top:auto;bottom:10px; right:12px; flex-direction:row}
+}
+@media(max-width:1050px){
+ .guardian-window {height:auto;aspect-ratio:593/260;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 94%,transparent),linear-gradient(black 76%,transparent);mask-composite:intersect}
+ .haechi-hero-bar {bottom:14px; flex-direction:column}
+ .overview-grid .overview-tile {padding:12px}
+ .overview-tile .module-mark {position:static}
+}
+@media(max-width:700px){
+ .haechi-hero-banner {display:block}
+ .guardian-window {width:66%; right:-3%}
+ .haechi-hero-copy {width:100%; padding:15px}
+ .hero-identity {display:block; width:42%; min-height:26vw}
+ .hero-identity .haechi-emblem {width:40px}
+ .haechi-hero h1 {font-size:clamp(19px,5vw,29px); margin-top:4px}
+ .haechi-hero-bar {position:static; flex-direction:row; padding:8px 15px; justify-content:space-between}
+ .haechi-hero-headline::after {width:100%}
+ .journey-rail .journey-step {gap:5px; padding:6px; overflow-wrap:anywhere}
+ .journey-step .journey-dot {position:static; flex:none}
+ .journey-step .module-mark {display:none}
+ .project-shell .hero-identity {width:100%; display:flex; align-items:flex-end; min-height:29vw}
+ .project-shell .hero-identity h1 {font-size:clamp(18px,4vw,24px); padding:4px; background:#051731ed; border-radius:6px}
+ .journey-guide .rail-modules a {grid-template-columns:19px minmax(0,1fr); font-size:11px}
+ .rail-modules .module-mark {width:15px}
 }

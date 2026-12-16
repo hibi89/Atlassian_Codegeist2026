@@ -22,13 +22,13 @@ export function Mark({index}:{index:number}) {
   return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" className="module-mark" aria-hidden="true"><path d={marks[index]}/></svg>;
 }
 
+function Emblem() {
+  return <span className="haechi-emblem" aria-hidden="true"><img src={artwork} alt=""/></span>;
+}
+
 export function HaechiWordmark() {
   return <div className="haechi-wordmark">
-    <svg className="haechi-emblem" width="38" height="42" viewBox="0 0 40 44" aria-hidden="true">
-      <path d="M20 2Q28 7 38 8V23Q38 33 20 42Q2 33 2 23V8Q12 7 20 2Z" fill="#071933" stroke="#c2d8ff" strokeWidth="2"/>
-      <path fill="#edf5ff" d="M5 10L15 14L20 9L25 14L35 10L30 17L22 20L20 24L18 20L10 17ZM6 18L15 23L20 29L25 23L34 18L31 28L24 31L20 37L16 31L9 28Z"/>
-      <path fill="#40bbff" d="M10 19L16 21L18 25L12 23ZM30 19L24 21L22 25L28 23Z"/>
-    </svg>
+    <Emblem/>
     <div><strong>HAE TrustFlow</strong><small>Evidence governance</small></div>
   </div>;
 }
@@ -42,15 +42,20 @@ export function HaechiHero({label,title,headline,description,environment,action}
   action?: { href: string; text: string };
 }) {
   return <header className="hero haechi-hero">
-    <div className="haechi-hero-bar"><HaechiWordmark/><span className="haechi-module-label">{label}</span>{environment&&<span className="environment-tag">{environment}</span>}</div>
     <div className="haechi-hero-banner">
-      <img src={artwork} className="haechi-hero-art" alt="" width={2172} height={724} fetchPriority="high"/>
+      <div className="guardian-window" aria-hidden="true">
+        <img src={artwork} className="haechi-hero-art" alt="" width={1672} height={941} fetchPriority="high"/>
+      </div>
       <div className="haechi-hero-copy">
-        <h1>{title}</h1>
+        <div className="hero-identity"><Emblem/><h1>{title==="HAE TrustFlow"?<>HAE <span>TrustFlow</span></>:title}</h1></div>
         <p className="haechi-hero-headline">{headline}</p>
         <p className="haechi-hero-description">{description}</p>
         {action&&<a className="haechi-hero-action" href={action.href}>{action.text}<span aria-hidden="true">→</span></a>}
       </div>
+    </div>
+    <div className="haechi-hero-bar">
+      <span className="haechi-module-label">{label}</span>
+      {environment&&<span className="environment-tag">{environment}</span>}
     </div>
   </header>;
 }

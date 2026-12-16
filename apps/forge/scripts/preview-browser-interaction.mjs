@@ -80,7 +80,7 @@ export async function browserInteraction(browser,{captureDir=null,initialSmoke=n
    await c("Page.navigate",{url});
    await until(()=>ev("location.href==="+JSON.stringify(url)+"&&document.readyState==='complete'&&!!document.querySelector('#root h1')"),"INTERACTION_PAGE_NOT_READY");
    await waitText("body","LOCAL SYNTHETIC PREVIEW","INTERACTION_BANNER_MISSING");
-   await until(()=>ev(`(()=>{const art=document.querySelector('.haechi-hero-art');return art?.complete&&art.naturalWidth===2172&&art.naturalHeight===724&&art.getAttribute('src')==='./haechi-guardian.jpg'})()`),"INTERACTION_LOCAL_HERO_ART_NOT_LOADED");
+   await until(()=>ev(`(()=>{const art=document.querySelector('.haechi-hero-art');return art?.complete&&art.naturalWidth===1672&&art.naturalHeight===941&&art.getAttribute('src')==='./haechi-guardian.jpg'})()`),"INTERACTION_LOCAL_HERO_ART_NOT_LOADED");
   }
   async function noOverflow(){
    if(!await ev("document.documentElement.scrollWidth<=window.innerWidth+2"))throw Error("INTERACTION_PAGE_OVERFLOW");
@@ -126,7 +126,8 @@ export async function browserInteraction(browser,{captureDir=null,initialSmoke=n
    if(metrics.viewport[0]!==width||metrics.viewport[1]!==height||metrics.dpr!==1)throw Error("INTERACTION_CAPTURE_VIEWPORT_MISMATCH");
    if(metrics.theme!=="light")throw Error("INTERACTION_HAECHI_THEME_MISSING");
    if(view==="issue"&&selector===".issue-shell"){
-    metrics.desktopRail=await ev(`(()=>{const rail=document.querySelector('.journey-guide'),banner=document.querySelector('.haechi-hero');return !!rail&&!!banner&&getComputedStyle(rail).position==='sticky'&&rail.getBoundingClientRect().right<banner.getBoundingClientRect().left})()`);
+    metrics.desktopRail=await ev(`(()=>{const rail=document.querySelector('.journey-guide'),banner=document.querySelector('.haechi-hero');return !!rail&&!!banner&&getComputedStyle(rail).position==='sticky'&&rail.getBoundingClientRect().right<document.querySelector('.console-body').getBoundingClientRect().left&&banner.getBoundingClientRect().bottom<=rail.getBoundingClientRect().top+1})()`);
+    if(!await ev("Array.from(document.querySelectorAll('.rail-modules a')).filter(a=>a.getClientRects().length).length===5"))throw Error("INTERACTION_MODULES_NOT_VISIBLE");
     if(metrics.desktopRail!==(width>=1260))throw Error("INTERACTION_HAECHI_RAIL_LAYOUT_INVALID");
     if(!await ev(`Array.from(document.querySelectorAll('.journey-guide a')).every(link=>document.querySelector(link.hash))`))throw Error("INTERACTION_WORKBENCH_LINK_TARGET_MISSING");
    }
