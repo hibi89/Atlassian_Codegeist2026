@@ -1,10 +1,10 @@
 # HAE TrustFlow — owner-selected Digital Haechi design reference (2026-12-16 KST)
 
-Decision CG-REF-20261216-HAECHI: OWNER_APPROVED_DIRECTION. The owner explicitly selected the three generated Haechi references for Codegeist 2026 ("3개 2026 깃헙에저장해라 저걸로 할라니까"). This supersedes WhiteTiger as the forward visual direction only; preserve all old references, functional code, verification history and the existing Development installation. Implementation and visual acceptance are NOT_RUN; RELEASE HOLD.
+Decision CG-REF-20261216-HAECHI: OWNER_APPROVED_DIRECTION. The owner explicitly selected the three generated Haechi references for Codegeist 2026 ("3개 2026 깃헙에저장해라 저걸로 할라니까"). This supersedes WhiteTiger as the forward visual direction only; preserve all old references, functional code, verification history and the existing Development installation. Implementation verified in Development. Independent visual acceptance remains open. RELEASE HOLD.
 
 ## Original image manifest
 
-All three originals are 1672 × 941 PNG. The original files were verified locally and bundled without modification. Binary upload to GitHub is currently BLOCKED: direct Git access cannot resolve github.com in the execution environment; the connected GitHub blob API requires actual base64 bytes, while the image reader supplies only opaque image handles. Do not claim the images are in GitHub until the exact hashes below are verified against committed binary files.
+All three originals are 1672 × 941 PNG. The original files were verified locally and bundled without modification. The owner supplied the ZIP again. All three byte counts and hashes matched. Commit 5863ce645dbaec781d4499dd0acf5ed770263ede contains all originals, verified against the fetched branch tree. See [Development evidence](submission/HAECHI_380_20261216.md).
 
 Target directory: `docs/design/haechi-20261216/`.
 
@@ -14,7 +14,7 @@ Target directory: `docs/design/haechi-20261216/`.
 | 02-haechi-shield-identity.png | Shield emblem and visual identity reference | 1978626 | 287efdf027a61eb433cab175fd5be643587f00878137689ad3ea51654f909c24 |
 | 03-haechi-dashboard-reference.png | Dashboard and component styling reference | 1986723 | c997bb16292b66ca9c6f9f8cc091973dd14ea1e131b2a0772734583908917689 |
 
-Original archive: HAE_TrustFlow_Haechi_20261216.zip, delivered in the originating ChatGPT conversation. Extract to the target directory, verify all three SHA-256 hashes, commit the PNGs without re-encoding, verify remote tree and update this manifest to reflect actual upload. Do not replace originals with thumbnails.
+Original archive: HAE_TrustFlow_Haechi_20261216.zip, delivered in the originating ChatGPT conversation. Archive SHA-256 801c8c8cf40fe16e4022ed8eb8db15cb52e10506fb363d1147b45287b9290032. Original PNGs preserved without re-encoding.
 
 ## Implementation interpretation (proposed mapping, not a separate owner approval)
 - Use 01 and 02 for visual identity and 03 for UI style. White/silver stone guardian, deep navy, cobalt accents, legible enterprise UI, slogan "Where Truth Governs Action."
