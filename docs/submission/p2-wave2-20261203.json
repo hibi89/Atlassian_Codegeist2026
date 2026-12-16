@@ -1,0 +1,97 @@
+{
+  "date_kst": "2026-12-03",
+  "source_sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+  "run_id": 47043333414,
+  "job_id": 144036881619,
+  "status": "SUCCESS",
+  "scope": "SAME_AUTHOR_NATIVE_AND_LOCAL_SYNTHETIC_REPLAY_NOT_LIVE",
+  "native": {
+    "smoke_pass": 121,
+    "regression_pass": 68,
+    "submission_pass": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "version": "Google Chrome 158.0.8127.36",
+    "interaction_cases_pass": 5,
+    "initial_render_views_pass": 2,
+    "live_forge": "NOT_RUN",
+    "reference_comparison": "NOT_RUN",
+    "independent_ux": "NOT_RUN"
+  },
+  "judge_abc": {
+    "journeys": 3,
+    "admission_slots": 24,
+    "peak_physical_reads": 46,
+    "peak_physical_writes": 10,
+    "report_digest_verified": true,
+    "transport": "SYNTHETIC",
+    "live_forge": "NOT_RUN"
+  },
+  "paired_benchmark": {
+    "total_pairs": 60,
+    "decision_equal_pairs": 60,
+    "rows": [
+      {
+        "scenario": "unchanged",
+        "pairs": 20,
+        "full_ms": 24.056,
+        "selective_ms": 42.27,
+        "reused_groups": 8,
+        "decision_equal": true
+      },
+      {
+        "scenario": "changed",
+        "pairs": 20,
+        "full_ms": 15.771,
+        "selective_ms": 22.934,
+        "reused_groups": 4,
+        "decision_equal": true
+      },
+      {
+        "scenario": "denied",
+        "pairs": 20,
+        "full_ms": 8.562,
+        "selective_ms": 8.619,
+        "reused_groups": 0,
+        "decision_equal": true
+      }
+    ],
+    "speed_advantage": "NOT_DEMONSTRATED"
+  },
+  "commits": [
+    {
+      "sha": "bedaf4a350efad4de4e819a5a9febfb829c5a556",
+      "run_id": 47042850447,
+      "result": "SUCCESS",
+      "scope": "foreign key prefilter plus project ID check, enrollment final revocation recheck, unknown outcome contract"
+    },
+    {
+      "sha": "e7bcccb3b37ceab401a70dc00b10bbf0574f787b",
+      "run_id": 47042954590,
+      "result": "SUCCESS",
+      "scope": "signed Korean A/B/C report journeys, same-installation cap, actor and unknown result tests"
+    },
+    {
+      "sha": "67ca8a236d6730138de668ca079c4200b2f4eceb",
+      "run_id": 47043230061,
+      "result": "SUCCESS",
+      "scope": "real Forge transport code with injected synthetic requests; local-block proof, exact immutable ID, deadline and permissions"
+    },
+    {
+      "sha": "81a9aae6679c9e6914b7ade30d38b4c436468ae8",
+      "run_id": 47043333414,
+      "result": "SUCCESS",
+      "scope": "invalid/rollback receipt clock cannot persist a terminal result"
+    }
+  ],
+  "limitations": [
+    "Native tests and injected synthetic transport are not actual Forge execution.",
+    "Matching project key prefix is only a prefilter; immutable project ID must still match the actual response.",
+    "Final observation and remote POST cannot be claimed atomic across Jira/KVS; independent review and live timing remain mandatory.",
+    "No real key, grant, permission, configuration, scope, production, deployment or data changes.",
+    "SHA transcription error on initial reads and expected-head check corrected before any write; no stale ref update."
+  ],
+  "independent_review": "NOT_RUN"
+}

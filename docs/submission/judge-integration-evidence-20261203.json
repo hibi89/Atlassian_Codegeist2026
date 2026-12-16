@@ -1,0 +1,52 @@
+{
+  "date_kst": "2026-12-03",
+  "source_sha": "f7237da7e8cfcb34d9fe69654479192a76b884e1",
+  "run_id": 47039913717,
+  "job_id": 144025362871,
+  "status": "SUCCESS",
+  "native": {
+    "smoke_pass": 113,
+    "regression_pass": 68,
+    "submission_pass": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "synthetic_judge": {
+    "registered": true,
+    "real_core_report": true,
+    "stale_mock_post_count": 0,
+    "fresh_mock_post_count": 1,
+    "concurrent_revocation_mock_post_count": 0,
+    "readback": "SYNTHETIC_TRANSPORT",
+    "foreign_project_denied": true,
+    "live_forge": "NOT_RUN"
+  },
+  "browser": {
+    "scope": "EXPLORATORY_SYNTHETIC_INITIAL_STATE_ONLY",
+    "browser": "Google Chrome 158.0.8127.88",
+    "views": [
+      {
+        "view": "issue",
+        "width": 420,
+        "height": 900,
+        "dpr": 1,
+        "png_sha256": "c7c83aed347d8bc54e825ad13ac35d2679532a5add4f4f40b69ade67237c557a"
+      },
+      {
+        "view": "project",
+        "width": 1280,
+        "height": 960,
+        "dpr": 1,
+        "png_sha256": "9b78b09d553ab67116e8b320372b50c12bb056dcf3386bb20499f98c44c67a2f"
+      }
+    ],
+    "reference_comparison": "NOT_RUN",
+    "interaction": "NOT_RUN",
+    "screenshot_retention": "TEMPORARY_DELETED"
+  },
+  "independent_technical_review": "NOT_RUN",
+  "independent_ux_review": "NOT_RUN",
+  "production": "NOT_DEPLOYED",
+  "owner_test_approval": "RECORDED_IN_CHAT",
+  "legal": "NOT_REVIEWED"
+}

@@ -1,0 +1,23 @@
+{
+  "date_kst": "2026-11-30",
+  "source_sha": "f001de03ac05bffd25a607795c4b1623bb595914",
+  "run_id": 46296571269,
+  "job_id": 141451793271,
+  "artifact_id": 15324616049,
+  "scope": "DOWNLOADED_NATIVE_BUILD_OUTPUTS_ONLY",
+  "archive_bytes": 240185,
+  "archive_sha256": "cf2f99513bfd239d65a7e26cc636061b7d39bee489a85e796f79397bf34ab080",
+  "archive_sha256_matches_github": true,
+  "zip_crc_pass": true,
+  "unique_entries": 12,
+  "manifest_source_and_run_match": true,
+  "manifest_sha256": "6178aeed16701069212a3f476772123800aaeb6a6733de16efe1e5d546361f67",
+  "manifest_sha256_matches_ci_log": true,
+  "manifest_file_lengths_and_sha256_pass": "11/11",
+  "manifest_signature": "NONE",
+  "original_artifact_expires_utc": "2026-12-06T18:40:44Z",
+  "deployment_attestation": "NOT_RUN",
+  "browser_attempt": "BLOCKED_BY_ADMINISTRATOR_LOCAL_NAVIGATION; NOT_RUN",
+  "legal_review": "NOT_RUN",
+  "distribution": "HOLD"
+}

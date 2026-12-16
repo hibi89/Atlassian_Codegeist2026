@@ -1,0 +1,144 @@
+{
+  "date_kst": "2026-12-03",
+  "source_sha": "4a075192ad93d0bd33ce6c54657f95c8c396f1ba",
+  "run_id": 47041838534,
+  "job_id": 144031838391,
+  "status": "SUCCESS",
+  "scope": "SAME_AUTHOR_NATIVE_AND_LOCAL_SYNTHETIC_REPLAY_NOT_LIVE",
+  "native": {
+    "smoke_pass": 116,
+    "regression_pass": 68,
+    "submission_pass": 4,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "version": "Google Chrome 158.0.8127.36",
+    "initial_render": {
+      "issue": [
+        420,
+        900
+      ],
+      "project": [
+        1280,
+        960
+      ]
+    },
+    "interaction_cases": [
+      {
+        "scenario": "stable",
+        "view": "issue",
+        "checks": [
+          "KEYBOARD_READ",
+          "PREVIEW",
+          "SAVE",
+          "RECHECK",
+          "DECISION_DELTA",
+          "NO_PAGE_OVERFLOW"
+        ]
+      },
+      {
+        "scenario": "changed",
+        "view": "issue",
+        "checks": [
+          "KEYBOARD_READ",
+          "PREVIEW",
+          "SAVE",
+          "RECHECK",
+          "DECISION_DELTA",
+          "NO_PAGE_OVERFLOW",
+          "NEW_REVIEW_ID",
+          "FRESH_APPROVAL_NOTICE"
+        ]
+      },
+      {
+        "scenario": "changed",
+        "view": "project",
+        "checks": [
+          "KEYBOARD_LOAD",
+          "THREE_ROWS",
+          "REPORT_FILTER_EMPTY",
+          "NO_PAGE_OVERFLOW"
+        ]
+      },
+      {
+        "scenario": "conflict",
+        "view": "issue",
+        "checks": [
+          "KEYBOARD_READ",
+          "CONFLICT_VISIBLE"
+        ]
+      },
+      {
+        "scenario": "denied",
+        "view": "issue",
+        "checks": [
+          "KEYBOARD_READ",
+          "DENIAL_VISIBLE"
+        ]
+      }
+    ],
+    "screenshot_retention": "TEMPORARY_DELETED",
+    "visual_reference_comparison": "NOT_RUN",
+    "live_forge": "NOT_RUN",
+    "independent_ux": "NOT_RUN"
+  },
+  "paired_benchmark": {
+    "scope": "FIXED_SYNTHETIC_CASES_NOT_LIVE_LATENCY",
+    "rows": [
+      {
+        "scenario": "unchanged",
+        "pairs": 20,
+        "full_ms": 28.207,
+        "selective_ms": 49.167,
+        "reused_groups": 8,
+        "decision_equal": true
+      },
+      {
+        "scenario": "changed",
+        "pairs": 20,
+        "full_ms": 18.503,
+        "selective_ms": 26.57,
+        "reused_groups": 4,
+        "decision_equal": true
+      },
+      {
+        "scenario": "denied",
+        "pairs": 20,
+        "full_ms": 9.357,
+        "selective_ms": 9.422,
+        "reused_groups": 0,
+        "decision_equal": true
+      }
+    ],
+    "total_pairs": 60,
+    "decision_equal_pairs": 60,
+    "speed_advantage": "NOT_DEMONSTRATED"
+  },
+  "fixed_defects": [
+    "JUDGE_UI_EXPIRED_SESSION_DISPLAY",
+    "LOCAL_CHROME_KEYBOARD_EVENT",
+    "LOCAL_CHROME_PROCESS_PROFILE_ISOLATION",
+    "JUDGE_KVS_EXPIRY_TYPE_AND_SINGLE_CLOCK",
+    "JUDGE_DISPATCH_REMAINING_TIME_CHECK"
+  ],
+  "review": "SAME_AUTHOR_NOT_INDEPENDENT",
+  "live_forge": "NOT_RUN",
+  "failed_history": [
+    {
+      "sha": "96b98054ab4c1a42bbc63bc8cc674d754852bd3e",
+      "run_id": 47041269699,
+      "result": "FAIL_INTERACTION_ISSUE_NOT_VISIBLE"
+    },
+    {
+      "sha": "569f1f2fd0d078e5074abebbddafa2b14bfc3256",
+      "run_id": 47041433098,
+      "result": "FAIL_BROWSER_EXECUTION_INTERACTION_NOT_RUN"
+    },
+    {
+      "sha": "5a3897ee4cbb3d9bd0a8699c647974745e10418a",
+      "run_id": 47041579928,
+      "result": "SUCCESS_BOTH_BROWSER_AND_NATIVE"
+    }
+  ]
+}
