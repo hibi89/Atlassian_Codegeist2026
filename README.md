@@ -1,5 +1,9 @@
 # HAE TrustFlow for Atlassian — Codegeist 2026
 
+![HAE TrustFlow — electric shield, Atlas and the Parthenon](docs/brand/hae-trustflow.png)
+
+[Official artwork and usage](docs/brand/README.md)
+
 ## 2026-12-13 KST — Development 3.6.0 and self-service candidate
 
 Application source `ae80ba1dfa089459329939d2187a47fd0ce29316`. [Verification and independent review](docs/submission/DEVELOPMENT_360_20261213.md) · [English testing guide](docs/submission/JUDGE_SELF_SERVICE_20261213.md). CG-SWU-24/25/26, CG-19/20/21/22/23. P1 28/28 candidates. Current P2 evidence assessment 2 PASS, 11 PARTIAL, 2 NOT_RUN. Weighted rates UNASSESSED. Historical ledger snapshots remain intact. RELEASE HOLD.

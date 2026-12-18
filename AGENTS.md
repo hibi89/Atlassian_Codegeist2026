@@ -1,5 +1,7 @@
 # AGENTS — Atlassian Codegeist 2026 product-local instructions
 
+> Current identity selected by the owner on 2026-12-19. Use [Electric Shield](docs/brand/README.md) for active HAE TrustFlow assets. Earlier design references and dated evidence are historical. This selection does not authorize publication.
+
 > **Digital Haechi | Development 3.8.0 | 2026-12-16 KST.** [Verification and remaining gates](docs/submission/HAECHI_380_20261216.md). Source c00adba3d6be87304bcddc449e26c86b924d566a. Original PNGs verified on origin. Windows 214/214, Chrome and Edge, live HTF-2 A/B/C previews and C receipt recovery passed. 9/24 daily slots used. No comment attempted. Independent acceptance, live recording, hosting continuity, distribution and submission remain open. RELEASE HOLD. Earlier entries are historical.
 
 > **2026-12-09 KST — owner-selected WhiteTiger AI frontend.** Use the two owner-supplied light WhiteTiger references for the active HAE TrustFlow frontend. The [reference record](docs/FRONTEND_REFERENCE_WHITETIGER_20261209.md) supersedes the dark R2-B design direction. Keep the existing Forge behavior, bounded data and approvals. Independent review, production, distribution and submission still require their established gates.
