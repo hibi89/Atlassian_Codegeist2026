@@ -6,6 +6,23 @@
 
 HAE TrustFlow was submitted in **Apps for Software Teams**. The Electric Shield build at `143fe71` was deployed to Forge Production 2.6.0 and Development 3.11.0. The demo includes earlier test runs identified by version.
 
+### Codegeist 2026 schedule
+
+| Milestone | Korea (KST) | US Pacific (PST) |
+| --- | --- | --- |
+| Submission and editing deadline | 2026-12-23 05:00 | 2026-12-22 12:00 |
+| Judging starts | 2027-01-06 06:00 | 2027-01-05 13:00 |
+| Judging ends | 2027-02-04 10:00 | 2027-02-03 17:00 |
+| Winners announced (approximate) | 2027-02-16 02:00 | 2027-02-15 09:00 |
+
+[Official rules and dates](https://codegeist2026.devpost.com/rules) · Checked December 19, 2026. The submission is complete. No resubmission is planned.
+
+### Judging checklist
+
+- Keep the public demo, Forge distribution link and judge access available through the end of judging. Check access before judging starts without consuming a judge session.
+- Monitor the registered inbox for organizer requests. If winner forms are sent, return them within 10 business days of dispatch.
+- Keep credentials in the private submission fields only.
+
 Earlier submission holds below are historical. Independent review and release checks retain their recorded status.
 
 > **Digital Haechi | Development 3.8.0 | 2026-12-16 KST.** [Verification and remaining gates](docs/submission/HAECHI_380_20261216.md). Source c00adba3d6be87304bcddc449e26c86b924d566a. Original PNGs verified on origin. Windows 214/214, Chrome and Edge, live HTF-2 A/B/C previews and C receipt recovery passed. 9/24 daily slots used. No comment attempted. Independent acceptance, live recording, hosting continuity, distribution and submission remain open. RELEASE HOLD. Earlier entries are historical.
