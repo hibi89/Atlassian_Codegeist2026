@@ -189,8 +189,11 @@ test("isolated judge observer uses server context, exact immutable IDs and scope
  const structured={cloudId:site.split("/").at(-1),resourceOwner:"jira"};
  const withContext=(entry,installationId=ins)=>({...deps,getContext:()=>({...runtime,installation:{ari:{installationId},contexts:[entry]}})});
  assert.ok(await readJudgeObservation(ctx,withContext(structured)));
- assert.ok(await readJudgeObservation(ctx,withContext({...structured,toString:()=>"ari:cloud:jira:"+structured.cloudId+":site/"+structured.cloudId})));
- assert.equal(await readJudgeObservation(ctx,withContext({...structured,toString:()=>"ari:cloud:jira:"+env+":site/"+structured.cloudId})),null);
+ const workspace={...structured,workspaceId:app,toString:()=>"ari:cloud:jira:"+structured.cloudId+":workspace/"+app};
+ assert.ok(await readJudgeObservation(ctx,withContext(workspace)));
+ for(const entry of [{...workspace,workspaceId:env},{...workspace,resourceOwner:"confluence"},{...workspace,toString:()=>"ari:cloud:jira:"+env+":workspace/"+app},{...workspace,workspaceId:undefined}]){
+  assert.equal(await readJudgeObservation(ctx,withContext(entry)),null);
+ }
  for(const entry of [{...structured,resourceOwner:"confluence"},{cloudId:structured.cloudId},{...structured,cloudId:env},{...structured,toString:()=>site.replaceAll("d","e")}]){
   assert.equal(await readJudgeObservation(ctx,withContext(entry)),null);
  }

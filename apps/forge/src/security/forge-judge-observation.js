@@ -16,11 +16,14 @@ function matchesSite(value,expected){
  if(value?.cloudId!==undefined&&value.cloudId!==cloud)return false;
  if(value?.resourceOwner!==undefined&&value.resourceOwner!=="jira")return false;
  if(full===expected)return true;
- if(value?.cloudId!==cloud||value?.resourceOwner!=="jira"||value?.workspaceId)return false;
- // ContextAri exposes product and cloud independently. The canonical
- // context can also have the cloud UUID in the tenancy component.
- return full==="[object Object]"||full==="ari:cloud:jira:"+cloud+":site/"+cloud||
-  full==="ari:cloud:jira:"+cloud+":site"||full==="ari:cloud:jira:"+cloud+":context/"+cloud;
+ if(value?.cloudId!==cloud||value?.resourceOwner!=="jira")return false;
+ if(full==="[object Object]")return !value.workspaceId;
+ // Jira's workspace ARI uses the cloud UUID as tenant, while resolver
+ // installContext uses the site ARI. Bind both to the same server cloud,
+ // and require the workspace resource to match its structured UUID.
+ const workspace=value.workspaceId;
+ return typeof workspace==="string"&&new RegExp("^"+uuid+"$","i").test(workspace)&&
+   full==="ari:cloud:jira:"+cloud+":workspace/"+workspace;
 }
 function matchesInstallation(value,expected){
  const full=value?.toString?.(),id=expected.split("/").at(-1);
@@ -56,12 +59,7 @@ export async function readJudgeObservation(context,{campaign=false,getContext,re
    if(!items.length)return stop("SITE_EMPTY");
    if(!items.some(c=>c?.cloudId===context.installContext.split("/").at(-1)))return stop("SITE_CLOUD_MISMATCH");
    if(!items.some(c=>c?.resourceOwner==="jira"))return stop("SITE_PRODUCT_MISMATCH");
-   const entry=items.find(c=>c?.cloudId===context.installContext.split("/").at(-1)&&c?.resourceOwner==="jira");
-   if(!entry)return stop("SITE_SPLIT");
-   const repr=entry.toString();
-   const shape=repr.replace(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/ig,"ID");
-   const safe=shape.split(/[:/]/).map(segment=>["ari","cloud","jira","site","workspace","context","ID","installation",""].includes(segment)?segment:"OTHER").slice(0,9).join("_").toUpperCase();
-   return stop("SITE_SHAPE_"+safe+(entry.workspaceId?"_WORKSPACE":""));
+   return stop("SITE_BINDING");
   }
   if(!matchesInstallation(runtime.installation.ari,installation))return stop("INSTALLATION_BINDING");
   if(context.environmentId!==undefined&&context.environmentId!==env.split("/").at(-1))return stop("ENVIRONMENT_BINDING");
