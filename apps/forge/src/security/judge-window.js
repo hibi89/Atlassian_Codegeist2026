@@ -4,7 +4,8 @@ import {judgeBinding,judgeGrantBytes,judgeMonotonicClock,createIsolatedJudgeAdmi
 import {createJudgeKvsStore} from "./judge-endpoint.js";
 import {reserveDailySlot} from "../state/daily-budget.js";
 
-export const opens=Date.parse("2027-01-05T21:00:00Z"), closes=Date.parse("2027-02-04T01:00:00Z");
+// Include time for authorized clean-site acceptance before the submission deadline.
+export const opens=Date.parse("2026-12-18T16:00:00Z"), closes=Date.parse("2027-02-04T01:00:00Z");
 const day=86400000;
 const hash=value=>createHash("sha256").update(value).digest();
 const deny=code=>({ok:false,code,authorization:"NONE",execution:"DISABLED"});

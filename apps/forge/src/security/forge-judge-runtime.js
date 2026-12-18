@@ -17,7 +17,7 @@ import {createForgeCommentTransport} from "../executor/forge-comment.js";
 const denied=code=>({ok:false,code,authorization:"NONE",execution:"DISABLED"});
 function config(context){
  try{
-  const publicKey=process.env.TRUSTFLOW_JUDGE_PUBLIC_KEY;
+  const publicKey=process.env.TRUSTFLOW_JUDGE_PUBLIC_KEY?.replaceAll("\\n","\n");
   const production=getAppContext().environmentType==="PRODUCTION";
   const target=principal(context,digest)?.target==="HTF-2";
   const requested=["TRUSTFLOW_JUDGE_WINDOW","TRUSTFLOW_CAMPAIGN_PKCS8","TRUSTFLOW_INVITE_SHA256","TRUSTFLOW_JUDGE_REVOKED"].some(k=>Object.hasOwn(process.env,k));

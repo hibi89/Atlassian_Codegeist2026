@@ -30,13 +30,22 @@ function fixture(){
  const business=runtime(config,observe),manual=runtime(null,async()=>({...await observe(),campaign:false}));
  return {call,prove,state,actor,rows,env,publicKey,business,manual,config};
 }
+test("pre-submission acceptance requires the same proof and ends at UTC midnight",async()=>{
+ const {call,prove,state}=fixture();
+ state.now=Date.parse("2026-12-18T16:20:00Z");
+ assert.equal((await call("start",await prove("start","0".repeat(64)))).ok,false);
+ const session=await call("start",await prove("start"));
+ assert.equal(session.ok,true);
+ assert.equal(session.expires_at,Date.parse("2026-12-19T00:00:00Z"));
+});
 test("campaign defaults off and requires a matching independent signing key",()=>{
  const {env,publicKey}=fixture();
  for(const field of Object.keys(env))assert.equal(campaignConfig({...env,[field]:""},publicKey),null);
  assert.equal(campaignConfig(env,fixture().publicKey),null);
 });
 test("campaign conditional grant, inspect-only recovery, real business boundary and revocation",async()=>{
- const {call,prove,rows,business,actor}=fixture();
+ const {call,prove,rows,business,actor,state}=fixture();
+ state.now=Date.parse("2027-01-05T21:00:00Z");
  const input=await prove("start"),r=await call("start",input);
  assert.equal(r.ok,true);assert.equal(r.expires_at,Date.parse("2027-01-06T00:00Z"));
  assert.equal((await call("start",input)).ok,false);
