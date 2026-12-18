@@ -8,6 +8,21 @@ const id=x=>typeof x==="string"&&/^[1-9][0-9]{0,29}$/.test(x);
 const uuid="[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const ari=(kind,value)=>typeof value==="string"&&new RegExp("^ari:cloud:ecosystem::"+kind+"/"+uuid+(kind==="environment"?"/"+uuid:"")+"$","i").test(value);
 const site=value=>typeof value==="string"&&new RegExp("^ari:cloud:jira::site/"+uuid+"$","i").test(value);
+// Forge may supply a serialized ContextAri instead of an instance with a
+// working toString. Accept structured server fields only when both product
+// and cloud ID match. A contradictory serialized ARI always wins denial.
+function matchesSite(value,expected){
+ const full=value?.toString?.(),cloud=expected.split("/").at(-1);
+ if(value?.cloudId!==undefined&&value.cloudId!==cloud)return false;
+ if(value?.resourceOwner!==undefined&&value.resourceOwner!=="jira")return false;
+ if(full===expected)return true;
+ return full==="[object Object]"&&value.cloudId===cloud&&value.resourceOwner==="jira"&&!value.workspaceId;
+}
+function matchesInstallation(value,expected){
+ const full=value?.toString?.(),id=expected.split("/").at(-1);
+ if(value?.installationId!==undefined&&value.installationId!==id)return false;
+ return full===expected||(full==="[object Object]"&&value.installationId===id);
+}
 const cap=32768;
 async function boundedJson(response){
  if(response?.status!==200)return null;
@@ -32,8 +47,14 @@ export async function readJudgeObservation(context,{campaign=false,getContext,re
   if(runtime?.environmentType!=="PRODUCTION"||!ari("app",app)||!ari("environment",env)||!ari("installation",installation))return stop("RUNTIME_ARI");
   if(!env.startsWith("ari:cloud:ecosystem::environment/"+app.split("/").at(-1)+"/"))return stop("APP_BINDING");
   if(!Array.isArray(runtime.installation?.contexts)||runtime.installation.contexts.length>8)return stop("INSTALLATION_CONTEXTS");
-  if(!runtime.installation.contexts.some(c=>c?.toString()===context.installContext))return stop("SITE_BINDING");
-  if(runtime.installation.ari?.toString()!==installation)return stop("INSTALLATION_BINDING");
+  if(!runtime.installation.contexts.some(c=>matchesSite(c,context.installContext))){
+   const items=runtime.installation.contexts;
+   if(!items.length)return stop("SITE_EMPTY");
+   if(!items.some(c=>c?.cloudId===context.installContext.split("/").at(-1)))return stop("SITE_CLOUD_MISMATCH");
+   if(!items.some(c=>c?.resourceOwner==="jira"))return stop("SITE_PRODUCT_MISMATCH");
+   return stop("SITE_BINDING");
+  }
+  if(!matchesInstallation(runtime.installation.ari,installation))return stop("INSTALLATION_BINDING");
   if(context.environmentId!==undefined&&context.environmentId!==env.split("/").at(-1))return stop("ENVIRONMENT_BINDING");
   stage="ISSUE_READ";
   const issue=await boundedJson(await readIssue(hint.key));
