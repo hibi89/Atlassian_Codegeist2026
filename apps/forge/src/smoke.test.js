@@ -186,6 +186,13 @@ test("isolated judge observer uses server context, exact immutable IDs and scope
  const calls=[];let now=1000000;
  const deps={clock:()=>now,getContext:()=>runtime,readIssue:async key=>{calls.push(["issue",key]);return response({key,id:"200",fields:{project:{id:"100"}}})},readProjectPermissions:async id=>{calls.push(["project",id]);return response({permissions:{ADMINISTER_PROJECTS:perm("ADMINISTER_PROJECTS"),BROWSE_PROJECTS:perm("BROWSE_PROJECTS")}})},readIssuePermissions:async id=>{calls.push(["permission",id]);return response({permissions:{BROWSE_PROJECTS:perm("BROWSE_PROJECTS")}})}};
  const o=await readJudgeObservation(ctx,deps);assert.ok(judgeBinding(o,now,{admin:true}));assert.deepEqual(calls,[["issue","DEMO-1"],["project","100"],["permission","200"]]);
+ const structured={cloudId:site.split("/").at(-1),resourceOwner:"jira"};
+ const withContext=(entry,installationId=ins)=>({...deps,getContext:()=>({...runtime,installation:{ari:{installationId},contexts:[entry]}})});
+ assert.ok(await readJudgeObservation(ctx,withContext(structured)));
+ for(const entry of [{...structured,resourceOwner:"confluence"},{cloudId:structured.cloudId},{...structured,cloudId:env},{...structured,toString:()=>site.replaceAll("d","e")}]){
+  assert.equal(await readJudgeObservation(ctx,withContext(entry)),null);
+ }
+ assert.equal(await readJudgeObservation(ctx,withContext(structured,env)),null);
  assert.equal(await readJudgeObservation({...ctx,accountType:"anonymous"},deps),null);
  assert.equal(await readJudgeObservation({...ctx,installContext:site.replaceAll("d","e")},deps),null);
  assert.equal(await readJudgeObservation(ctx,{...deps,getContext:()=>({...runtime,environmentType:"DEVELOPMENT"})}),null);
