@@ -39,16 +39,16 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
 .haechi-wordmark strong {font-size: 16px; letter-spacing: -.035em; line-height: 1.15}
 .haechi-wordmark small {font-size: 11px; line-height: 1.4; margin-top: 2px}
 
-/* Display only the shield and the guardian in the 1672 × 941 artwork.
-   The reference dashboard begins at y=267 and stays outside both windows. */
+/* Official 1672 x 941 cover. Use the shield inset and the right-hand
+   guardian so live headings remain accessible without duplicate lettering. */
 .haechi-emblem,.guardian-window {display:block; overflow:hidden; position:relative; flex:none; pointer-events:none}
-.haechi-emblem {width:34px; aspect-ratio:158/180; clip-path:polygon(0 20%,50% 0,100% 20%,100% 68%,83% 77%,80% 76%,74% 80%,55% 95%,55% 100%,0 76%)}
+.haechi-emblem {width:34px; aspect-ratio:1; clip-path:polygon(0 14%,44% 0,93% 5%,100% 22%,92% 70%,47% 100%,8% 75%)}
 .haechi-emblem img,.guardian-window img {display:block; position:absolute; max-width:none; height:auto; top:0}
-.haechi-emblem img {width:1058.23%; left:-47%; top:-10%}
+.haechi-emblem img {width:555.48%; left:-341.2%; top:-174.1%}
 .haechi-hero {position:relative; background:radial-gradient(ellipse at 63% 115%,#274972,#102646 43%,#041126 85%)}
 .haechi-hero-banner {position:relative; isolation:isolate; display:flex; align-items:center; min-height:clamp(222px,16vw,275px)}
 .guardian-window {position:absolute; z-index:-1; right:2%; top:0; width:46%; height:100%; mask-image:linear-gradient(90deg,transparent,#000 15%,#000 94%,transparent)}
-.guardian-window img {width:282%; left:-153%; clip-path:inset(0 0 72% 0)}
+.guardian-window img {width:184%; left:-83%; top:0}
 .haechi-hero-bar {display:flex; flex-wrap:wrap; align-items:center; gap:10px; position:absolute; top:20px; right:2.6%; flex-direction:column; padding:6px 9px; border-radius:8px; background:#051731ed; color:#ecf5ff; font-size:12px; font-weight:600}
 .haechi-hero-bar .environment-tag {color:#e7f4ff; background:#124392; border-color:#478dee; letter-spacing:.06em}
 .haechi-hero-copy {padding:14px clamp(20px,3vw,54px); width:54%}
@@ -285,16 +285,16 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
  .haechi-hero-bar {top:auto;bottom:10px; right:12px; flex-direction:row}
 }
 @media(max-width:1050px){
- .guardian-window {height:auto;aspect-ratio:593/260;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 94%,transparent),linear-gradient(black 76%,transparent);mask-composite:intersect}
+ .guardian-window {height:auto;aspect-ratio:1.59;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 94%,transparent),linear-gradient(black 76%,transparent);mask-composite:intersect}
  .haechi-hero-bar {bottom:14px; flex-direction:column}
  .overview-grid .overview-tile {padding:12px}
  .overview-tile .module-mark {position:static}
 }
 @media(max-width:700px){
  .haechi-hero-banner {display:block}
- .guardian-window {width:66%; right:-3%}
+ .guardian-window {width:60%; right:-2%; aspect-ratio:1.7}
  .haechi-hero-copy {width:100%; padding:15px}
- .hero-identity {display:block; width:42%; min-height:26vw}
+ .hero-identity {display:block; width:42%; min-height:29vw}
  .hero-identity .haechi-emblem {width:40px}
  .haechi-hero h1 {font-size:clamp(19px,5vw,29px); margin-top:4px}
  .haechi-hero-bar {position:static; flex-direction:row; padding:8px 15px; justify-content:space-between}
@@ -345,4 +345,11 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible {outline: 3px s
  .issue-shell .trustflow-draft>.draft-heading {padding:14px}
  .review-brief {margin:0 0 10px;padding:12px}
  .issue-shell .draft-heading .status-chip {white-space:normal}
+}
+
+/* Contain the shield and the face together on wide Jira surfaces. */
+@media (min-width: 701px) {
+ .guardian-window {width:50%; right:0; height:100%; aspect-ratio:auto; mask-image:linear-gradient(90deg,transparent,#000 20%)}
+ .guardian-window img {height:115%; width:auto; left:auto; right:0; mask-image:linear-gradient(90deg,transparent 47%,#000 62%)}
+ .haechi-hero-bar {top:auto;bottom:8px;right:10px;flex-direction:row;max-width:46%;gap:5px;padding:4px 6px}
 }

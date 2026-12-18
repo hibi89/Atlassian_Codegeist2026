@@ -1,6 +1,6 @@
-# HAE TrustFlow ? Electric Shield
+# HAE TrustFlow - Electric Shield
 
-[Official master PNG](hae-trustflow.png) ? selected 19 December 2026
+[Official master PNG](hae-trustflow.png) - selected 19 December 2026
 
 Use the left-facing stone Haechi on the right, blue electrical arcs inside the iron shield, Atlas, the classical temple and the existing HAE TrustFlow lettering. Keep the complete title readable. Leave the lower edge clear for captions. The app can crop the right side for the banner and shield for the emblem to avoid duplicating live text.
 
