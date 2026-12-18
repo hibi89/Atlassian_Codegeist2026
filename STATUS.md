@@ -1,5 +1,13 @@
 # STATUS — Codegeist 2026
 
+## Codegeist 2026 · Submitted on December 19, 2026 (KST)
+
+[Devpost submission](https://devpost.com/software/hae-trustflow) · [Watch the final demo (1:24)](https://www.youtube.com/watch?v=qrVIldPMJK8)
+
+HAE TrustFlow was submitted in **Apps for Software Teams**. The Electric Shield build at `143fe71` was deployed to Forge Production 2.6.0 and Development 3.11.0. The demo includes earlier test runs identified by version.
+
+Earlier submission holds below are historical. Independent review and release checks retain their recorded status.
+
 > **Digital Haechi | Development 3.8.0 | 2026-12-16 KST.** [Verification and remaining gates](docs/submission/HAECHI_380_20261216.md). Source c00adba3d6be87304bcddc449e26c86b924d566a. Original PNGs verified on origin. Windows 214/214, Chrome and Edge, live HTF-2 A/B/C previews and C receipt recovery passed. 9/24 daily slots used. No comment attempted. Independent acceptance, live recording, hosting continuity, distribution and submission remain open. RELEASE HOLD. Earlier entries are historical.
 
 ## 2026-12-13 KST — Development 3.6.0 and self-service candidate

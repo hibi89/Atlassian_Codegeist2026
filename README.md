@@ -4,6 +4,14 @@
 
 [Official artwork and usage](docs/brand/README.md)
 
+## Codegeist 2026 · Submitted on December 19, 2026 (KST)
+
+[Devpost submission](https://devpost.com/software/hae-trustflow) · [Watch the final demo (1:24)](https://www.youtube.com/watch?v=qrVIldPMJK8)
+
+HAE TrustFlow was submitted in **Apps for Software Teams**. The Electric Shield build at `143fe71` was deployed to Forge Production 2.6.0 and Development 3.11.0. The demo includes earlier test runs identified by version.
+
+Earlier submission holds below are historical. Independent review and release checks retain their recorded status.
+
 ## 2026-12-13 KST — Development 3.6.0 and self-service candidate
 
 Application source `ae80ba1dfa089459329939d2187a47fd0ce29316`. [Verification and independent review](docs/submission/DEVELOPMENT_360_20261213.md) · [English testing guide](docs/submission/JUDGE_SELF_SERVICE_20261213.md). CG-SWU-24/25/26, CG-19/20/21/22/23. P1 28/28 candidates. Current P2 evidence assessment 2 PASS, 11 PARTIAL, 2 NOT_RUN. Weighted rates UNASSESSED. Historical ledger snapshots remain intact. RELEASE HOLD.
