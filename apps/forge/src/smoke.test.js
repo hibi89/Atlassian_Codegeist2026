@@ -189,6 +189,8 @@ test("isolated judge observer uses server context, exact immutable IDs and scope
  const structured={cloudId:site.split("/").at(-1),resourceOwner:"jira"};
  const withContext=(entry,installationId=ins)=>({...deps,getContext:()=>({...runtime,installation:{ari:{installationId},contexts:[entry]}})});
  assert.ok(await readJudgeObservation(ctx,withContext(structured)));
+ assert.ok(await readJudgeObservation(ctx,withContext({...structured,toString:()=>"ari:cloud:jira:"+structured.cloudId+":site/"+structured.cloudId})));
+ assert.equal(await readJudgeObservation(ctx,withContext({...structured,toString:()=>"ari:cloud:jira:"+env+":site/"+structured.cloudId})),null);
  for(const entry of [{...structured,resourceOwner:"confluence"},{cloudId:structured.cloudId},{...structured,cloudId:env},{...structured,toString:()=>site.replaceAll("d","e")}]){
   assert.equal(await readJudgeObservation(ctx,withContext(entry)),null);
  }
