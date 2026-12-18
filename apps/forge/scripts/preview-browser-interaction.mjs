@@ -195,6 +195,12 @@ export async function browserInteraction(browser,{captureDir=null,initialSmoke=n
     }
     await capture(scenario,"issue",1672,941,".trustflow-draft");
     if(scenario==="conflict"){
+     await waitText(".review-brief","Sources disagree","INTERACTION_GUIDE_MISSING");
+     await ev("document.querySelector('.review-brief a').click()");
+     await until(()=>ev("document.querySelector('#draft-claims').open"),"INTERACTION_CLAIMS_NOT_OPEN");
+     await ev("document.querySelector('#draft-claims').open=false");
+    }
+    if(scenario==="conflict"){
      await capture(scenario,"issue",1672,941,".issue-shell","-workspace");
      await capture(scenario,"issue",1100,900,".trustflow-draft");
      await activate("All evidence");
@@ -243,7 +249,11 @@ export async function browserInteraction(browser,{captureDir=null,initialSmoke=n
    const original=await until(()=>ev("document.querySelector('#saved-id')?.value.match(/^[a-f0-9]{64}$/)?.[0]??null"),"INTERACTION_REVIEW_ID_MISSING");
    await activate("Recheck saved review");
    if(scenario==="changed")await waitText("#saved-workspace","Saved review invalidated","INTERACTION_STALE_NOT_VISIBLE");
-   await activate("Inspect saved graph and receipts");
+   if(scenario==="changed"){
+     await waitText(".change-signal","Review invalidated","INTERACTION_SIGNAL_MISSING");
+     await capture(scenario,"issue",1672,941,".change-signal","-impact");
+    }
+    await activate("Inspect saved graph and receipts");
    await waitText('[aria-label="Decision Delta"]',scenario==="changed"?"FRESH REVIEW REQUIRED":"Decision Delta","INTERACTION_DELTA_NOT_VISIBLE");
    await noOverflow();
    if(scenario==="changed"){
